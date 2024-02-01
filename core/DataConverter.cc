@@ -436,13 +436,13 @@ namespace Peregrine
             std::istringstream iss(line);
     
             uint32_t u;
-            uint32_t new_u_label[2];
-            iss >> u >> new_u_label[1];
+            uint32_t new_u_label[3];
+            iss >> u >> new_u_label[1] >> new_u_label[2];
             new_u_label[0] = ids_rev_map[u]+1;
     
             if (new_u_label[0] != 0) // ids_rev_map[u] != -1
             {
-              ofile.write(reinterpret_cast<char *>(&new_u_label[0]), 2*sizeof(uint32_t));
+              ofile.write(reinterpret_cast<char *>(&new_u_label[0]), 3*sizeof(uint32_t));
             }
           }
         }

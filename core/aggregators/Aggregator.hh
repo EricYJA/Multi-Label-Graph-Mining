@@ -18,7 +18,7 @@ namespace std
       std::size_t seed = k.size();
 
       for (auto &i : k) {
-        seed ^= i + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+        seed ^= i.concat_labels() + 0x9e3779b9 + (seed << 6) + (seed >> 2);
       }
       return seed;
     }

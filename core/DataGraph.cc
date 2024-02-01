@@ -37,7 +37,7 @@ namespace Peregrine
     vertex_count = p.num_vertices();
     edge_count = p.num_true_edges();
 
-    labels = std::make_unique<uint32_t[]>(vertex_count+1);
+    labels = std::make_unique<vLabel[]>(vertex_count+1);
     if (p.labelling == Graph::LABELLED)
     {
       labelled_graph = true;
@@ -46,9 +46,10 @@ namespace Peregrine
         labels[u+1] = p.labels[u];
       }
 
-      uint32_t min_label = *std::min_element(p.labels.cbegin(), p.labels.cend());
-      uint32_t max_label = *std::max_element(p.labels.cbegin(), p.labels.cend());
-      label_range = std::make_pair(min_label, max_label);
+      //vLabel min_label = *std::min_element(p.labels.cbegin(), p.labels.cend());
+      //vLabel max_label = *std::max_element(p.labels.cbegin(), p.labels.cend());
+      // temporary stub
+      label_range = std::make_pair(1, 1);
     }
 
 
@@ -102,7 +103,7 @@ namespace Peregrine
         cursor += data_graph[i].length;
       }
 
-      labels = std::make_unique<uint32_t[]>(vertex_count+1);
+      labels = std::make_unique<vLabel[]>(vertex_count+1);
       std::ifstream labels_file(data_graph_path / "labels.bin", std::ios::binary);
       if (labels_file)
       {
@@ -112,14 +113,15 @@ namespace Peregrine
 
         for (uint32_t i = 0; i < vertex_count; ++i)
         {
-          uint32_t buf[2];
-          labels_file.read(reinterpret_cast<char *>(buf), 2*sizeof(uint32_t));
+          uint32_t buf[3];
+          labels_file.read(reinterpret_cast<char *>(buf), 3*sizeof(uint32_t));
 
           uint32_t v = buf[0];
-          uint32_t label = buf[1];
-          min_label = std::min(min_label, label);
-          max_label = std::max(max_label, label);
-          labels[v] = label;
+          uint32_t label1 = buf[1];
+          uint32_t label2 = buf[2];
+          min_label = std::min(min_label, std::min(label1, label2));
+          max_label = std::max(max_label, std::max(label1, label2));
+          labels[v] = vLabel(label1, label2);
         }
 
         label_range = {min_label, max_label};
@@ -178,7 +180,7 @@ namespace Peregrine
     {
       new_label = std::distance(rbi.query_graph.labels.cbegin(),
           std::find(rbi.query_graph.labels.cbegin(),
-            rbi.query_graph.labels.cend(), static_cast<uint32_t>(-1))
+            rbi.query_graph.labels.cend(), vLabel(-1,-1))
           );
     }
   }
@@ -191,12 +193,12 @@ namespace Peregrine
     }
   }
 
-  void DataGraph::set_known_labels(const std::vector<uint32_t> &labels)
+  void DataGraph::set_known_labels(const std::vector<vLabel> &labels)
   {
     known_labels.insert(labels.cbegin(), labels.cend());
   }
 
-  bool DataGraph::known_label(const uint32_t label) const
+  bool DataGraph::known_label(const vLabel label) const
   {
     return known_labels.contains(label);
   }
@@ -240,7 +242,7 @@ namespace Peregrine
     return rbi.qs[vgsi];
   }
 
-  uint32_t DataGraph::label(uint32_t dv) const
+  vLabel DataGraph::label(uint32_t dv) const
   {
     return labels[dv];
   }
