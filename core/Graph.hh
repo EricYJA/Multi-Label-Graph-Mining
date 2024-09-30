@@ -21,70 +21,7 @@ namespace Peregrine
   // forward declaration to allow friendship with SmallGraph
   struct PatternGenerator;
   class DataGraph;
-
-  struct vLabel
-  {
-    vLabel() : label1(-1), label2(-1) {}
-    vLabel(uint32_t l1, uint32_t l2) : label1(l1), label2(l2) {}
-
-    uint32_t label1;
-    uint32_t label2;
-
-    //auto operator<=>(const vLabel&) const = default;
-
-    // uint32_t operator=(const uint32_t& other) 
-    // {
-    //   return other;
-    // } 
-
-    // bool operator==(const u_int32_t& other) const
-    // {
-    //   return this->concat_labels() == other;
-    // }
-
-    bool operator==(const vLabel& other) const 
-    {
-      return (label1 == other.label1) && (label2 == other.label2);
-    }
-
-    bool operator!=(const vLabel& other) const 
-    {
-      return (label1 != other.label1) || (label2 != other.label2);
-    }
-
-    bool operator<(const vLabel& other) const 
-    {
-      return (label1 == other.label1) ? (label2 < other.label2) : (label1 < other.label1);
-    }
-
-    bool operator>(const vLabel& other) const 
-    {
-      return (label1 == other.label1) ? (label2 > other.label2) : (label1 > other.label1);
-    }
-
-    bool operator<=(const vLabel& other) const 
-    {
-      return *this < other || *this == other;
-    }
-
-    bool operator>=(const vLabel& other) const 
-    {
-      return *this > other || *this == other;
-    }
-
-    uint32_t concat_labels() const
-    {
-      std::string v1 = std::to_string(static_cast<int>(label1));
-      std::string v2 = std::to_string(static_cast<int>(label2));
-
-      std::string concat = v1 + v2;
-    
-      uint32_t v = static_cast<uint32_t>(std::stoi(concat));
-    
-      return v;
-    }
-  };
-
+  
   namespace Graph
   {
     enum Labelling
@@ -104,7 +41,7 @@ namespace Peregrine
       friend class ::Peregrine::DataGraph;
       std::unordered_map<uint32_t, std::vector<uint32_t>> true_adj_list;
       std::unordered_map<uint32_t, std::vector<uint32_t>> anti_adj_list;
-      std::vector<vLabel> labels;
+      std::vector<uint32_t> labels;
       Graph::Labelling labelling = Graph::UNLABELLED;
     public:
       friend std::ostream &operator<<(std::ostream &os, const SmallGraph &p)
@@ -186,12 +123,12 @@ namespace Peregrine
         return vs;
       }
 
-      const std::vector<vLabel> &get_labels() const
+      const std::vector<uint32_t> &get_labels() const
       {
         return labels;
       }
 
-      vLabel label(uint32_t qv) const
+      uint32_t label(uint32_t qv) const
       {
         return labels[qv-1];
       }
@@ -213,7 +150,7 @@ namespace Peregrine
         {
           for (size_t i = 0; i < num_vertices(); i++)
           {
-              bliss_qg.add_vertex(labels[i].concat_labels());
+              bliss_qg.add_vertex(labels[i]);
           }
         }
         else
@@ -254,16 +191,16 @@ namespace Peregrine
         {
           for (uint32_t u = 1; u <= num_vertices(); ++u)
           {
-            vLabel l1 = label(u);
+            uint32_t l1 = label(u);
             const auto &nbrs = true_adj_list.at(u);
             for (auto v : nbrs)
             {
               if (u > v) continue;
-              vLabel l2 = label(v);
+              uint32_t l2 = label(v);
               res += "[";
-              res += std::to_string(u) + ",(" + std::to_string(l1.label1) + "," + std::to_string(l1.label2) + ")";
+              res += std::to_string(u) + "," + std::to_string(l1);
               res += "-";
-              res += std::to_string(v) + ",(" + std::to_string(l2.label1) + "," + std::to_string(l2.label2) + ")";
+              res += std::to_string(v) + "," + std::to_string(l2);
               res += "]";
             }
 
@@ -271,11 +208,11 @@ namespace Peregrine
             for (auto v : anbrs)
             {
               if (u > v) continue;
-              vLabel l2 = label(v);
+              uint32_t l2 = label(v);
               res += "(";
-              res += std::to_string(u) + ",(" + std::to_string(l1.label1) + "," + std::to_string(l1.label2) + ")";
+              res += std::to_string(u) + "," + std::to_string(l1);
               res += "~";
-              res += std::to_string(v) + ",(" + std::to_string(l2.label1) + "," + std::to_string(l2.label2) + ")";
+              res += std::to_string(v) + "," + std::to_string(l2);
               res += ")";
             }
           }
@@ -312,7 +249,7 @@ namespace Peregrine
 
       SmallGraph() {}
 
-      SmallGraph(const SmallGraph &other, const std::vector<vLabel> &labels)
+      SmallGraph(const SmallGraph &other, const std::vector<uint32_t> &labels)
         : true_adj_list(other.true_adj_list),
           anti_adj_list(other.anti_adj_list),
           labels(labels),
@@ -327,9 +264,9 @@ namespace Peregrine
           Graph::Labelling l = Graph::LABELLED;
 
           uint32_t v = 1;
-          for (vLabel label : labels)
+          for (uint32_t l : labels)
           {
-            if (label == vLabel(-1, -1) && !is_anti_vertex(v))
+            if (l == static_cast<uint32_t>(-1) && !is_anti_vertex(v))
             {
               l = Graph::PARTIALLY_LABELLED;
             }
@@ -362,7 +299,7 @@ namespace Peregrine
        * Note: no anti-edges are passed!
        */
       SmallGraph(const std::unordered_map<uint32_t, std::vector<uint32_t>> &adj,
-          const std::vector<vLabel> &labels = {})
+          const std::vector<uint32_t> &labels = {0})
         : true_adj_list(adj),
           labels(labels)
       {
@@ -370,7 +307,7 @@ namespace Peregrine
         {
           labelling = Graph::UNLABELLED;
         }
-        else if (utils::search(labels, vLabel(-1,-1)))
+        else if (utils::search(labels, static_cast<uint32_t>(-1)))
         {
           labelling = Graph::PARTIALLY_LABELLED;
         }
@@ -404,24 +341,24 @@ namespace Peregrine
                 anti_adj_list[b].push_back(a);
               } else if (vs.size() == 4) { // edge with labelled vertices
                 labelling = Graph::LABELLED;
-                //uint32_t alabel, blabel;
+                uint32_t alabel, blabel;
                 a = vs[0]; b = vs[2];
-                //alabel = vs[1]; blabel = vs[3];
+                alabel = vs[1]; blabel = vs[3];
                 true_adj_list[a].push_back(b);
                 true_adj_list[b].push_back(a);
                 labels.resize(std::max({(uint32_t)labels.size(), a, b}));
-                labels[a-1] = vLabel(-1,-1);
-                labels[b-1] = vLabel(-1,-1);
+                labels[a-1] = alabel;
+                labels[b-1] = blabel;
               } else if (vs.size() == 5) { // anti-edge with labelled vertices
                 labelling = Graph::LABELLED;
-                //uint32_t alabel, blabel;
+                uint32_t alabel, blabel;
                 a = vs[0]; b = vs[2];
-                //alabel = vs[1]; blabel = vs[3];
+                alabel = vs[1]; blabel = vs[3];
                 anti_adj_list[a].push_back(b);
                 anti_adj_list[b].push_back(a);
                 labels.resize(std::max({(uint32_t)labels.size(), a, b}));
-                labels[a-1] = vLabel(-1,-1);
-                labels[b-1] = vLabel(-1,-1);
+                labels[a-1] = alabel;
+                labels[b-1] = blabel;
               }
           }
 
@@ -430,7 +367,7 @@ namespace Peregrine
           }
 
           // check if labelled or partially labelled
-          if (utils::search(labels, vLabel(-1,-1)))
+          if (utils::search(labels, static_cast<uint32_t>(-1)))
           {
             labelling = Graph::PARTIALLY_LABELLED;
           }
@@ -455,7 +392,7 @@ namespace Peregrine
           // may have added a anti-vertex: in which case we need to give it a label
           if (v > num_vertices())
           {
-            labels.push_back(vLabel(-1,-1));
+            labels.push_back(static_cast<uint32_t>(-1));
           }
         }
 
@@ -478,7 +415,7 @@ namespace Peregrine
           // may have added a vertex: in which case we need to give it a label
           if (v > num_vertices())
           {
-            labels.push_back(vLabel(-3,-3)); // just some random label
+            labels.push_back(static_cast<uint32_t>(-3)); // just some random label
           }
         }
 
@@ -488,13 +425,13 @@ namespace Peregrine
         return *this;
       }
 
-      SmallGraph &set_label(uint32_t u, vLabel l)
+      SmallGraph &set_label(uint32_t u, uint32_t l)
       {
         // resize always: don't assume all edges have already been added
         labels.resize(std::max({u, num_vertices(), static_cast<uint32_t>(labels.size())}));
 
         labels[u-1] = l;
-        labelling = l == vLabel(-1,-1) ? Graph::PARTIALLY_LABELLED : Graph::LABELLED;
+        labelling = l == static_cast<uint32_t>(-1) ? Graph::PARTIALLY_LABELLED : Graph::LABELLED;
 
         return *this;
       }
@@ -650,7 +587,7 @@ namespace Peregrine
         {
           uint32_t l = std::count(query_graph.labels.cbegin(),
               query_graph.labels.cend(),
-              vLabel(-1,-1));
+              static_cast<uint32_t>(-1));
 
           if (l > 1)
           {
@@ -1103,7 +1040,7 @@ namespace Peregrine
           {
             for (size_t i = 0; i < max_v; i++)
             {
-              bliss_qg.add_vertex(query_graph.labels[sorted_v[i]].concat_labels());
+              bliss_qg.add_vertex(query_graph.labels[sorted_v[i]]);
             }
           }
           else
@@ -1714,15 +1651,6 @@ namespace std
     bool operator()(const Peregrine::SmallGraph &lhs, const Peregrine::SmallGraph &rhs) const
     {
       return lhs.bliss_graph()->cmp(*rhs.bliss_graph()) == 0;
-    }
-  };
-
-  template<>
-  struct hash<Peregrine::vLabel>
-  {
-    std::size_t operator()(const Peregrine::vLabel &l) const
-    {
-      return l.concat_labels();
     }
   };
 }

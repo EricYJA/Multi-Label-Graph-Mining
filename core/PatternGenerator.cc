@@ -79,7 +79,7 @@ namespace Peregrine
   std::vector<SmallGraph> PatternGenerator::extend(const std::vector<SmallGraph> &from, bool vertex_based, bool overwrite_anti_edges)
   {
     std::vector<SmallGraph> result;
-    std::unordered_set<vLabel> label_set;
+    std::unordered_set<uint32_t> label_set;
     for (const auto &p : from)
     {
       // if labels
@@ -87,7 +87,7 @@ namespace Peregrine
     }
 
     // partially-labelled
-    label_set.insert(vLabel(-1,-1));
+    label_set.insert(static_cast<uint32_t>(-1));
 
     if (vertex_based)
     {
@@ -111,9 +111,9 @@ namespace Peregrine
             new_adj[i+1].push_back(new_v);
             if (p.labelling == Graph::LABELLED)
             {
-              for (vLabel label : label_set)
+              for (uint32_t label : label_set)
               {
-                std::vector<vLabel> labels(p.labels);
+                std::vector<uint32_t> labels(p.labels);
                 labels.push_back(label);
                 result.emplace_back(new_adj, labels);
               }
@@ -161,9 +161,9 @@ namespace Peregrine
               {
                 if (p.labelling == Graph::LABELLED)
                 {
-                  for (vLabel label : label_set)
+                  for (uint32_t label : label_set)
                   {
-                    std::vector<vLabel> labels(p.labels);
+                    std::vector<uint32_t> labels(p.labels);
                     labels.push_back(label);
                     result.emplace_back(new_adj, labels);
                   }
@@ -184,9 +184,9 @@ namespace Peregrine
                 // finished one extension
                 if (p.labelling == Graph::LABELLED)
                 {
-                  for (vLabel label : label_set)
+                  for (uint32_t label : label_set)
                   {
-                    std::vector<vLabel> labels(p.labels);
+                    std::vector<uint32_t> labels(p.labels);
                     labels.push_back(label);
                     result.emplace_back(new_adj, labels);
                   }
@@ -379,10 +379,10 @@ namespace Peregrine
           // hard case: If n distinct labels, then will get n labelled extensions
           // and 1 partially-labelled extension per symmetric vertex set
 
-          //std::unordered_set<vLabel> label_set(p.labels.begin(), p.labels.end());
+          //std::unordered_set<uint32_t> label_set(p.labels.begin(), p.labels.end());
 
           // partially-labelled
-          //label_set.insert(vLabel(-1,-1));
+          //label_set.insert(static_cast<uint32_t>(-1));
 
           uint32_t new_vid = p.num_vertices() + 1;
           for (const auto &indset : indsets)
@@ -392,9 +392,9 @@ namespace Peregrine
             new_adj[src].push_back(new_vid);
             new_adj[new_vid].push_back(src);
             // extend with every possible label
-            for (vLabel l : label_set)
+            for (uint32_t l : label_set)
             {
-              std::vector<vLabel> labels(p.labels);
+              std::vector<uint32_t> labels(p.labels);
               labels.push_back(l);
               result.emplace_back(new_adj, labels);
             }

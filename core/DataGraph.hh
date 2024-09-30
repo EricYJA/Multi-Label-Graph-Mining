@@ -33,8 +33,8 @@ namespace Peregrine
 
     void set_rbi(const AnalyzedPattern &rbi);
     void set_known_labels(const std::vector<SmallGraph> &patterns);
-    void set_known_labels(const std::vector<vLabel> &labels);
-    bool known_label(const vLabel label) const;
+    void set_known_labels(const std::vector<uint32_t> &labels);
+    bool known_label(const uint32_t label) const;
 
     const std::vector<uint32_t> &get_upper_bounds(uint32_t v) const;
     const std::vector<uint32_t> &get_lower_bounds(uint32_t v) const;
@@ -46,7 +46,7 @@ namespace Peregrine
     const SmallGraph &get_pattern() const;
     const std::vector<std::vector<uint32_t>> &get_qs(unsigned fi) const;
     uint32_t vmap_at(unsigned fi, uint32_t v, unsigned qsi) const;
-    vLabel label(uint32_t dv) const;
+    uint32_t label(uint32_t dv) const;
     const std::vector<uint32_t> &get_qo(uint32_t fi) const;
     uint32_t original_id(uint32_t v) const;
     const std::pair<uint32_t, uint32_t> &get_label_range() const;
@@ -60,12 +60,12 @@ namespace Peregrine
     uint64_t edge_count;
     unsigned forest_count;
     bool labelled_graph = false;
-    std::unique_ptr<vLabel[]> labels;
+    std::unique_ptr<uint32_t[]> labels;
     std::pair<uint32_t, uint32_t> label_range;
     std::unique_ptr<uint32_t[]> ids;
     std::unique_ptr<adjlist[]> data_graph;
     std::unique_ptr<uint32_t[]> graph_in_memory;
-    std::unordered_set<vLabel> known_labels;
+    std::unordered_set<uint32_t> known_labels;
   };
 }
 

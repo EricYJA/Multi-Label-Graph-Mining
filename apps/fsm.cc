@@ -77,29 +77,16 @@ int main(int argc, char *argv[])
     auto psupps = Peregrine::match<Peregrine::Pattern, DiscoveryDomain<1>, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
     for (const auto &[p, supp] : psupps)
     {
-      std::cout << "checking: 0:" << p.to_string() << ":" << supp << std::endl;
       if (supp >= threshold)
       {
-        std::cout << "confirm: 0:" << p.to_string() << ":" << supp << std::endl;
         freq_patterns.push_back(p);
         supports.push_back(supp);
       }
-      std::cout << "~~~~~~~~~~~~~~~" << std::endl;
     }
   }
 
-  int i = 0;
-  for (const auto p : freq_patterns) {
-    std::cout << "freq pattern " << i << ": " << p.to_string() << std::endl;
-    i++;
-  }
   std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy);
-  i = 0;
-  for (const auto p : patterns) {
-    std::cout << "extended pattern " << i << ": " << p.to_string() << std::endl;
-    i++;
-  }
-  
+
   const auto process = [](auto &&a, auto &&cm) {
     a.map(cm.pattern, cm.mapping);
   };
@@ -112,27 +99,14 @@ int main(int argc, char *argv[])
 
     for (const auto &[p, supp] : psupps)
     {
-      std::cout << "checking: " << step << ":" << p.to_string() << ":" << supp << std::endl;
       if (supp >= threshold)
       {
-        std::cout << "confirm: " << step << ":" << p.to_string() << ":" << supp << std::endl;
         freq_patterns.push_back(p);
         supports.push_back(supp);
       }
-      std::cout << "~~~~~~~~~~~~~~~" << std::endl;
     }
 
-    int i = 0;
-    for (const auto p : freq_patterns) {
-      std::cout << "freq pattern " << i << ": " << p.to_string() << std::endl;
-      i++;
-    }
     patterns = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy);
-    i = 0;
-    for (const auto p : patterns) {
-      std::cout << step << ": extended pattern " << i << ": " << p.to_string() << std::endl;
-      i++;
-    }
     step += 1;
   }
   auto t2 = utils::get_timestamp();

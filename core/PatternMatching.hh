@@ -4,7 +4,6 @@
 #include <vector>
 #include <execution>
 
-//#include "Graph.hh"
 #include "DataGraph.hh"
 
 #include "utils.hh"
@@ -30,8 +29,8 @@
   }\
   else if constexpr (L == Graph::PARTIALLY_LABELLED)\
   {\
-    if ((p.label(qv) == vLabel(-1,-1) && gpb->known_label(gpb->label(dv)))\
-        || (p.label(qv) != vLabel(-1,-1) && gpb->label(dv) != p.label(qv)))\
+    if ((p.label(qv) == static_cast<uint32_t>(-1) && gpb->known_label(gpb->label(dv)))\
+        || (p.label(qv) != static_cast<uint32_t>(-1) && gpb->label(dv) != p.label(qv)))\
     {\
       continue;\
     }\
@@ -41,8 +40,8 @@
 #define MAP2(match, qv, dv) {\
   if constexpr (L == Graph::PARTIALLY_LABELLED)\
   {\
-    if ((p.label(qv) == vLabel(-1,-1) && gpb->known_label(gpb->label(dv)))\
-        || (p.label(qv) != vLabel(-1,-1) && gpb->label(dv) != p.label(qv)))\
+    if ((p.label(qv) == static_cast<uint32_t>(-1) && gpb->known_label(gpb->label(dv)))\
+        || (p.label(qv) != static_cast<uint32_t>(-1) && gpb->label(dv) != p.label(qv)))\
     {\
       continue;\
     }\
@@ -58,8 +57,8 @@
   }\
   else if constexpr (L == Graph::PARTIALLY_LABELLED)\
   {\
-    if ((p.label(qv) == vLabel(-1,-1) && gpb->known_label(gpb->label(dv)))\
-        || (p.label(qv) != vLabel(-1,-1) && gpb->label(dv) != p.label(qv)))\
+    if ((p.label(qv) == static_cast<uint32_t>(-1) && gpb->known_label(gpb->label(dv)))\
+        || (p.label(qv) != static_cast<uint32_t>(-1) && gpb->label(dv) != p.label(qv)))\
     {\
       continue;\
     }\
@@ -149,7 +148,7 @@ namespace Peregrine
 
   // XXX: this is a weak alias. is there any way to make this a strong typedef
   // without a performance degradation?
-  using Pattern = std::vector<vLabel>;
+  using Pattern = std::vector<uint32_t>;
   Pattern unused_labels;
 
   struct CompleteMatch
@@ -167,18 +166,18 @@ namespace Peregrine
   template <Graph::Labelling L>
   struct partial_match
   {
-    partial_match(size_t n) : mapping(n, 0), labels(n, vLabel(0,0)) {}
+    partial_match(size_t n) : mapping(n, 0), labels(n, 0) {}
 
     uint32_t at(uint32_t u) const {
       return mapping[u - 1];
     }
 
-    void map(uint32_t u, uint32_t v, vLabel l) {
+    void map(uint32_t u, uint32_t v, uint32_t l) {
       mapping[u-1] = v;
       labels[u-1] = l;
     }
 
-    void map_label(uint32_t u, vLabel l)
+    void map_label(uint32_t u, uint32_t l)
     {
       labels[u-1] = l;
     }
@@ -187,7 +186,7 @@ namespace Peregrine
       mapping[u-1] = v;
     }
 
-    vLabel label(uint32_t u) const
+    uint32_t label(uint32_t u) const
     {
       return labels[u-1];
     }
@@ -220,7 +219,7 @@ namespace Peregrine
     }
 
     std::vector<uint32_t> mapping;
-    std::vector<vLabel> labels;
+    std::vector<uint32_t> labels;
   };
 
   template <>
@@ -240,7 +239,7 @@ namespace Peregrine
       mapping[u-1] = v;
     }
 
-    void map_label(uint32_t , vLabel)
+    void map_label(uint32_t , uint32_t)
     {
       assert(false);
     }
@@ -298,7 +297,7 @@ namespace Peregrine
       mapping[u-1] = v;
     }
 
-    void map_label(uint32_t , vLabel)
+    void map_label(uint32_t , uint32_t)
     {
       assert(false);
     }
@@ -434,7 +433,7 @@ namespace Peregrine
           {
             // if pattern is labelled or we're discovering labels, then an
             // unlabelled anti-vertex is the same as in the unlabelled pattern case
-            if (p.label(av) == vLabel(-1,-1))
+            if (p.label(av) == static_cast<uint32_t>(-1))
             {
               if (anti_parents.size() == p.num_vertices()) return false;
 
@@ -450,7 +449,7 @@ namespace Peregrine
             else
             {
               // otherwise, we just need no element with its label in the candidate set
-              vLabel undesirlable = p.label(av); // I think I'm funny
+              uint32_t undesirlable = p.label(av); // I think I'm funny
 
               // count number of pattern vertices with same label
               uint32_t c = std::count(std::execution::unseq,
@@ -633,7 +632,7 @@ namespace Peregrine
           auto end = candidates.end();
           if constexpr (L == Graph::LABELLED)
           {
-            vLabel l = p.label(qv);
+            uint32_t l = p.label(qv);
             end = std::remove_if(std::execution::unseq,
                 candidates.begin(),
                 candidates.end(),
@@ -641,8 +640,8 @@ namespace Peregrine
           }
           else if constexpr (L == Graph::PARTIALLY_LABELLED)
           {
-            vLabel l = p.label(qv);
-            if (l == vLabel(-1,-1))
+            uint32_t l = p.label(qv);
+            if (l == static_cast<uint32_t>(-1))
             {
               end = std::remove_if(std::execution::unseq,
                   candidates.begin(),
@@ -699,7 +698,7 @@ namespace Peregrine
 
           if constexpr (L == Graph::LABELLED)
           {
-            vLabel l = p.label(unmatched.front());
+            uint32_t l = p.label(unmatched.front());
             // remove labels not present in this sibling group
             auto e = std::remove_if(std::execution::unseq,
                 candidates.begin(),
@@ -771,7 +770,7 @@ namespace Peregrine
 
           if constexpr (L == Graph::LABELLED)
           {
-            vLabel l = p.label(sibgroups.front());
+            uint32_t l = p.label(sibgroups.front());
             // remove labels not present in this sibling group
             cands1.erase(std::remove_if(std::execution::unseq,
                 cands1.begin(),
@@ -798,8 +797,8 @@ namespace Peregrine
 
             // to make things easier, have cands1 always point to candidates for labelled vertex,
             // and cands2 point to candidates for -1 labelled vertex
-            vLabel l = p.label(sibgroups.front());
-            if (l == vLabel(-1,-1))
+            uint32_t l = p.label(sibgroups.front());
+            if (l == static_cast<uint32_t>(-1))
             {
               cands1 = cands[vgs_sz + 1];
               cands2 = cands[vgs_sz];
@@ -1176,7 +1175,7 @@ namespace Peregrine
       // remove bad labels
       if constexpr (L == Graph::LABELLED)
       {
-        vLabel label = vgs.label(qo[idx]);
+        uint32_t label = vgs.label(qo[idx]);
         xsection.erase(std::remove_if(std::execution::unseq,
               xsection.begin(),
               xsection.end(),
@@ -1223,14 +1222,14 @@ namespace Peregrine
       {
         uint32_t qu = rbi.vmap[0][1][0];
         uint32_t u = m.mapping[qu-1];
-        vLabel ulab = m.labels[qu-1];
+        uint32_t ulab = m.labels[qu-1];
         const adjlist &cands = gpb->get_adj(u);
         uint32_t *end = cands.ptr + cands.length;
         uint32_t *start = std::lower_bound(cands.ptr, end, u);
 
         for (uint32_t *v = start; v < end; ++v)
         {
-          vLabel vlab = gpb->label(*v);
+          uint32_t vlab = gpb->label(*v);
 
           if (ulab <= vlab)
           {
@@ -1256,11 +1255,11 @@ namespace Peregrine
         for (uint32_t i = 0; i < cands.length; ++i)
         {
           uint32_t u = cands.ptr[i];
-          vLabel ulab = gpb->label(u);
+          uint32_t ulab = gpb->label(u);
           for (uint32_t j = i + 1; j < cands.length; ++j)
           {
             uint32_t v = cands.ptr[j];
-            vLabel vlab = gpb->label(v);
+            uint32_t vlab = gpb->label(v);
             if (ulab <= vlab)
             {
               m.mapping[left] = u;
@@ -1320,8 +1319,8 @@ namespace Peregrine
       }
       else if constexpr (L == Graph::PARTIALLY_LABELLED)
       {
-        if ((vgs.label(qo[0]) == vLabel(-1,-1) && gpb->known_label(gpb->label(vertex_id)))
-            || (vgs.label(qo[0]) != vLabel(-1,-1) && gpb->label(vertex_id) != vgs.label(qo[0])))
+        if ((vgs.label(qo[0]) == static_cast<uint32_t>(-1) && gpb->known_label(gpb->label(vertex_id)))
+            || (vgs.label(qo[0]) != static_cast<uint32_t>(-1) && gpb->label(vertex_id) != vgs.label(qo[0])))
         {
           return;
         }
@@ -1502,7 +1501,7 @@ namespace Peregrine
           {
             // if pattern is labelled or we're discovering labels, then an
             // unlabelled anti-vertex is the same as in the unlabelled pattern case
-            if (p.label(av) == vLabel(-1,-1))
+            if (p.label(av) == static_cast<uint32_t>(-1))
             {
               if (anti_parents.size() == p.num_vertices()) return false;
 
@@ -1518,7 +1517,7 @@ namespace Peregrine
             else
             {
               // otherwise, we just need no element with its label in the candidate set
-              vLabel undesirlable = p.label(av); // I think I'm funny
+              uint32_t undesirlable = p.label(av); // I think I'm funny
 
               // count number of pattern vertices with same label
               uint32_t c = std::count(std::execution::unseq,
@@ -1678,11 +1677,11 @@ namespace Peregrine
             if constexpr (L == Graph::LABELLED || L == Graph::PARTIALLY_LABELLED)
             {
               uint32_t qv = unmatched.front();
-              vLabel label = p.label(qv);
+              uint32_t label = p.label(qv);
 
               uint64_t n;
 
-              if (label == vLabel(-1,-1))
+              if (label == static_cast<uint32_t>(-1))
               {
                 auto counter = [this, qv, &m](uint32_t dv)
                 {
@@ -1752,11 +1751,11 @@ namespace Peregrine
           }
           else if constexpr (L == Graph::LABELLED || L == Graph::PARTIALLY_LABELLED)
           {
-            vLabel label = p.label(unmatched.front());
+            uint32_t label = p.label(unmatched.front());
 
             uint64_t n;
 
-            if (label != vLabel(-1,-1))
+            if (label != static_cast<uint32_t>(-1))
             {
               n = std::count_if(std::execution::unseq,
                 candidates.cbegin(),
@@ -1798,7 +1797,7 @@ namespace Peregrine
           uint32_t n = candidates.size();
           if constexpr (L == Graph::LABELLED)
           {
-            vLabel label = p.label(unmatched.front());
+            uint32_t label = p.label(unmatched.front());
             // one ordg => one label
             // so count how many have same label
             n = std::count_if(std::execution::unseq,
@@ -2058,8 +2057,8 @@ namespace Peregrine
       }
       else if constexpr (L == Graph::PARTIALLY_LABELLED)
       {
-        if ((vgs.label(qo[0]) == vLabel(-1,-1) && gpb->known_label(gpb->label(vertex_id)))
-            || (vgs.label(qo[0]) != vLabel(-1,-1) && gpb->label(vertex_id) != vgs.label(qo[0])))
+        if ((vgs.label(qo[0]) == static_cast<uint32_t>(-1) && gpb->known_label(gpb->label(vertex_id)))
+            || (vgs.label(qo[0]) != static_cast<uint32_t>(-1) && gpb->label(vertex_id) != vgs.label(qo[0])))
         {
           return 0;
         }

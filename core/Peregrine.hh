@@ -477,21 +477,20 @@ namespace Peregrine
 
       for (const auto &p : patterns)
       {
-        // Graph::Labelling l = p.get_labelling();
-        // switch (l)
-        // {
-        //   case Graph::LABELLED:
-        //   case Graph::UNLABELLED:
-        //     // single.emplace_back(p);
-        //     // break;
-        //   case Graph::PARTIALLY_LABELLED:
-        //     vector.emplace_back(p);
-        //     break;
-        //   case Graph::DISCOVER_LABELS:
-        //     multi.emplace_back(p);
-        //     break;
-        // }
-        multi.emplace_back(p);
+        Graph::Labelling l = p.get_labelling();
+        switch (l)
+        {
+          case Graph::LABELLED:
+          case Graph::UNLABELLED:
+            single.emplace_back(p);
+            break;
+          case Graph::PARTIALLY_LABELLED:
+            vector.emplace_back(p);
+            break;
+          case Graph::DISCOVER_LABELS:
+            multi.emplace_back(p);
+            break;
+        }
       }
 
       if (!single.empty()
@@ -502,11 +501,11 @@ namespace Peregrine
           << "WARNING: If you are counting, Peregrine::count() is much faster!\n";
       }
 
-      // result = match_single<AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, single);
-      // result = match_vector<AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, vector);
+      result = match_single<AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, single);
+      auto vector_result = match_vector<AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, vector);
       auto multi_result = match_multi<AggKeyT, AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, multi);
 
-      // result.insert(result.end(), vector_result.begin(), vector_result.end());
+      result.insert(result.end(), vector_result.begin(), vector_result.end());
       result.insert(result.end(), multi_result.begin(), multi_result.end());
 
       return result;
@@ -515,7 +514,7 @@ namespace Peregrine
     {
       result = match_multi<AggKeyT, AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, patterns);
     }
-    //result = match_multi<AggKeyT, AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, patterns);
+
     if constexpr (!std::is_same_v<std::decay_t<DataGraphT>, DataGraph> && !std::is_same_v<std::decay_t<DataGraphT>, DataGraph *>)
     {
       delete Context::data_graph;
@@ -941,12 +940,12 @@ namespace Peregrine
         aggregator.get_result();
       }
 
-      std::vector<vLabel> ls(p.get_labels().cbegin(), p.get_labels().cend());
+      std::vector<uint32_t> ls(p.get_labels().cbegin(), p.get_labels().cend());
       uint32_t pl = dg->new_label;
       uint32_t l = 0;
       for (auto &m : aggregator.latest_result)
       {
-        ls[pl] = aggregator.VEC_AGG_OFFSET;
+        ls[pl] = aggregator.VEC_AGG_OFFSET + l;
         if constexpr (Output == DISK)
         {
           results.emplace_back(SmallGraph(p, ls), m.load(), OutputManager<DISK>::get_path());

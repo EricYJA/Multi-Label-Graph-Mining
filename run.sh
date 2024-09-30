@@ -1,18 +1,33 @@
 #!/bin/bash
 
+# Check if logs directory exists, if not create it
+mkdir -p logs
+
 # Load the TBB environment variables
 source tbb2020/bin/tbbvars.sh intel64
 
-# log file name
-LOG_FILE=bin-pa-flat-fsm-600.log
+# Get the command input from the terminal
+COMMAND="$@"
 
-# Start your program in the background and redirect its output to a log file
-bin/fsm data/cite-flat-normalized 3 600 16 > >(tee -a $LOG_FILE) 2>&1 &
+# Extract the base command name (for the log file)
+BASE_COMMAND=$(basename "$1")
 
-# Get the PID of your program
+# Replace spaces and slashes in the command arguments with underscores for the log file name
+ARGS=$(echo "$@" | sed 's/[ \/]/_/g')
+
+# Generate the log file name based on the base command, arguments, and the current timestamp
+LOG_FILE="logs/${BASE_COMMAND}_${ARGS}_$(date +'%Y-%m-%d_%H-%M-%S').log"
+
+# Record the full command at the first line of the log file
+echo "Command: $COMMAND" | tee -a $LOG_FILE
+
+# Start the provided program in the background and redirect its output to the log file
+$COMMAND > >(tee -a $LOG_FILE) 2>&1 &
+
+# Get the PID of the program
 PID=$!
 
-# Monitor memory usage every second and append to the log file
+# Monitor memory usage every 3 seconds and append it to the log file
 while kill -0 $PID 2>/dev/null; do
     echo "$(date +'%Y-%m-%d %H:%M:%S') Memory Usage: $(ps -o rss= -p $PID) KB" | tee -a $LOG_FILE
     sleep 3
@@ -20,4 +35,3 @@ done
 
 # Wait for the program to finish
 wait $PID
-
