@@ -60,39 +60,48 @@ int main(int argc, char *argv[])
   std::vector<uint64_t> supports;
   std::vector<Peregrine::SmallGraph> freq_patterns;
 
+  printf("Modified unlabeled based matching\n");
+
   std::cout << k << "-FSM with threshold " << threshold << std::endl;
 
   Peregrine::DataGraph dg(data_graph_name);
 
   // initial discovery
-  auto t1 = utils::get_timestamp();
+  // auto t1 = utils::get_timestamp();
+  // {
+  //   const auto process = [](auto &&a, auto &&cm) {
+  //     uint32_t merge = cm.pattern[0] == cm.pattern[1] ? 0 : 1;
+  //     a.map(cm.pattern, std::make_pair(cm.mapping, merge));
+  //   };
+
+  //   std::vector<Peregrine::SmallGraph> patterns = {Peregrine::PatternGenerator::star(2)};
+  //   patterns.front().set_labelling(Peregrine::Graph::DISCOVER_LABELS);
+  //   auto psupps = Peregrine::match<Peregrine::Pattern, DiscoveryDomain<1>, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
+  //   for (const auto &[p, supp] : psupps)
+  //   {
+  //     if (supp >= threshold)
+  //     {
+  //       freq_patterns.push_back(p);
+  //       supports.push_back(supp);
+  //     }
+  //   }
+  // }
+
+  // std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy);
+  std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(k, extension_strategy, false);
+
+  for (auto &p : patterns)
   {
-    const auto process = [](auto &&a, auto &&cm) {
-      uint32_t merge = cm.pattern[0] == cm.pattern[1] ? 0 : 1;
-      a.map(cm.pattern, std::make_pair(cm.mapping, merge));
-    };
-
-    std::vector<Peregrine::SmallGraph> patterns = {Peregrine::PatternGenerator::star(2)};
-    patterns.front().set_labelling(Peregrine::Graph::DISCOVER_LABELS);
-    auto psupps = Peregrine::match<Peregrine::Pattern, DiscoveryDomain<1>, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
-    for (const auto &[p, supp] : psupps)
-    {
-      if (supp >= threshold)
-      {
-        freq_patterns.push_back(p);
-        supports.push_back(supp);
-      }
-    }
+    p.set_labelling(Peregrine::Graph::DISCOVER_LABELS);
+    printf("Initial ALL pattern: %s\n", p.to_string().c_str());
   }
-
-  std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy);
 
   const auto process = [](auto &&a, auto &&cm) {
     a.map(cm.pattern, cm.mapping);
   };
 
-  while (step < k && !patterns.empty())
-  {
+  // while (step < k && !patterns.empty())
+  // {
     freq_patterns.clear();
     supports.clear();
     auto psupps = Peregrine::match<Peregrine::Pattern, Domain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
@@ -108,8 +117,8 @@ int main(int argc, char *argv[])
 
     patterns = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy);
     step += 1;
-  }
-  auto t2 = utils::get_timestamp();
+  // }
+  // auto t2 = utils::get_timestamp();
 
   std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;
   for (uint32_t i = 0; i < freq_patterns.size(); ++i)
@@ -117,6 +126,6 @@ int main(int argc, char *argv[])
     std::cout << freq_patterns[i].to_string() << ": " << supports[i] << std::endl;
   }
 
-  std::cout << "finished in " << (t2-t1)/1e6 << "s" << std::endl;
+  // std::cout << "finished in " << (t2-t1)/1e6 << "s" << std::endl;
   return 0;
 }

@@ -1,0 +1,19 @@
+Command: bin/fsm data/citeseer 1 100 8
+1-FSM with threshold 100
+Initial ALL pattern: [1-2]
+-------
+all patterns finished after 0.000437s
+12 frequent patterns: 
+[1,0-2,4]: 117
+[1,2-2,2]: 572
+[1,1-2,1]: 567
+[1,1-2,5]: 245
+[1,0-2,0]: 520
+[1,0-2,3]: 126
+[1,1-2,2]: 247
+[1,5-2,5]: 462
+[1,3-2,3]: 119
+[1,4-2,4]: 438
+[1,3-2,5]: 165
+[1,0-2,5]: 109
+2024-09-30 18:03:30 Memory Usage:  KB
