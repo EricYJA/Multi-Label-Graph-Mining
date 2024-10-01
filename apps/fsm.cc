@@ -66,6 +66,9 @@ int main(int argc, char *argv[])
 
   Peregrine::DataGraph dg(data_graph_name);
 
+  printf("Data graph: %s\n", data_graph_name.c_str());
+  printf("#v: %d\n#e: %d\n", dg.get_vertex_count(), dg.get_edge_count());
+
   // initial discovery
   // auto t1 = utils::get_timestamp();
   // {
@@ -97,6 +100,8 @@ int main(int argc, char *argv[])
   }
 
   const auto process = [](auto &&a, auto &&cm) {
+    printf("Complete Match: %s\n", cm.to_string().c_str());
+
     a.map(cm.pattern, cm.mapping);
   };
 
