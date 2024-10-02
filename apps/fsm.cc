@@ -109,7 +109,7 @@ int main(int argc, char *argv[])
   // {
     freq_patterns.clear();
     supports.clear();
-    auto psupps = Peregrine::match<Peregrine::Pattern, Domain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
+    auto psupps = Peregrine::match<Peregrine::Pattern, TestDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
 
     for (const auto &[p, supp] : psupps)
     {
