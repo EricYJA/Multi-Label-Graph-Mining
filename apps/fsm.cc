@@ -102,7 +102,10 @@ int main(int argc, char *argv[])
   const auto process = [](auto &&a, auto &&cm) {
     printf("Complete Match: %s\n", cm.to_string().c_str());
 
+    // TODO: construct the small graph here and generate the automorphism mapping
+
     a.map(cm.pattern, cm.mapping);
+    
   };
 
   // while (step < k && !patterns.empty())

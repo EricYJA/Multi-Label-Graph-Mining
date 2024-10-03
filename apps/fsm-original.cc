@@ -90,6 +90,7 @@ int main(int argc, char *argv[])
 
   const auto process = [](auto &&a, auto &&cm) {
     a.map(cm.pattern, cm.mapping);
+    printf("Complete Match: %s\n", cm.to_string().c_str());
   };
 
   while (step < k && !patterns.empty())
