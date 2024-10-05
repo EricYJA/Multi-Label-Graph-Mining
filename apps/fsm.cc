@@ -95,17 +95,28 @@ int main(int argc, char *argv[])
 
   for (auto &p : patterns)
   {
-    p.set_labelling(Peregrine::Graph::DISCOVER_LABELS);
+    p.set_labelling(Peregrine::Graph::UNLABELLED);
     printf("Initial ALL pattern: %s\n", p.to_string().c_str());
   }
 
-  const auto process = [](auto &&a, auto &&cm) {
-    printf("Complete Match: %s\n", cm.to_string().c_str());
+  const auto process = [&](auto &&a, auto &&cm) {
+    std::string original_mapping_str;
+    std::vector<uint32_t> labels(cm.mapping.size());
 
-    // TODO: construct the small graph here and generate the automorphism mapping
+    // for (auto v : cm.mapping)
+    // {
+    //   original_mapping_str += std::to_string(dg.original_id(v)) + " ";
+    //   labels.append(dg.label(v));
+    // }
 
-    a.map(cm.pattern, cm.mapping);
+    // printf("Complete Match: %s | %s\n", original_mapping_str.c_str(), cm.to_string().c_str());
+
+    // SmallGraph current(patterns.front());
+
+    // // 
     
+
+    a.map(current, cm.mapping);    
   };
 
   // while (step < k && !patterns.empty())

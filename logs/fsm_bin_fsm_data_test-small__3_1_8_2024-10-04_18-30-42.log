@@ -1,0 +1,4 @@
+Command: bin/fsm data/test-small/ 3 1 8
+Modified unlabeled based matching
+3-FSM with threshold 1
+2024-10-04 18:30:42 Memory Usage:  5444 KB

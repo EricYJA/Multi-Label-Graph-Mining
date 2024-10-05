@@ -574,6 +574,8 @@ namespace Peregrine
     auto t1 = utils::get_timestamp();
     for (const auto &p : patterns)
     {
+
+      printf("Pattern matching: %s\n", p.to_string().c_str());
       // reset state
       Context::task_ctr = 0;
 
