@@ -165,7 +165,7 @@ struct TestDomain
   /**
    * Default constructor is needed by Peregrine.
    */
-  TestDomain() : sets(Peregrine::Context::current_pattern->query_graph.num_vertices())
+  TestDomain() : sets(Peregrine::Context::current_pattern->query_graph.num_vertices() > 5 ? Peregrine::Context::current_pattern->num_aut_sets() : 5)  
   {}
 
   /**
@@ -212,6 +212,7 @@ struct TestDomain
     {
       uint32_t u = m[i];
       uint32_t set = i; //Peregrine::Context::current_pattern->aut_map[i];
+      // printf("Simple Check setsize: %d, curset %d\n", sets.size(), set);
       sets[set].add(u);
     }
 

@@ -103,20 +103,20 @@ int main(int argc, char *argv[])
     std::string original_mapping_str;
     std::vector<uint32_t> labels(cm.mapping.size());
 
-    // for (auto v : cm.mapping)
-    // {
-    //   original_mapping_str += std::to_string(dg.original_id(v)) + " ";
-    //   labels.append(dg.label(v));
-    // }
+    for (auto v : cm.mapping)
+    {
+      original_mapping_str += std::to_string(dg.original_id(v)) + " ";
+      labels.push_back(dg.label(v));
+    }
 
-    // printf("Complete Match: %s | %s\n", original_mapping_str.c_str(), cm.to_string().c_str());
+    printf("Complete Match: %s | %s\n", original_mapping_str.c_str(), cm.to_string().c_str());
 
     // SmallGraph current(patterns.front());
 
     // // 
     
 
-    a.map(current, cm.mapping);    
+    a.map(cm.pattern, cm.mapping);    
   };
 
   // while (step < k && !patterns.empty())
