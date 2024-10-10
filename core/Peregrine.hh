@@ -482,7 +482,8 @@ namespace Peregrine
         {
           case Graph::LABELLED:
           case Graph::UNLABELLED:
-            single.emplace_back(p);
+          // Eric: temporary fix for the multi
+            multi.emplace_back(p);
             break;
           case Graph::PARTIALLY_LABELLED:
             vector.emplace_back(p);
@@ -648,6 +649,11 @@ namespace Peregrine
       }
 
       printf("Pattern matching multi finished: %s, result: %d\n", p.to_string().c_str(), aggregator.latest_result.size());
+
+      for (const auto &[k, v] : aggregator.latest_result)
+      {
+        printf("Result: %s, %d\n", vec_to_string(k).c_str(), v);
+      }
 
       for (auto &[k, v] : aggregator.latest_result)
       {

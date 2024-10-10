@@ -97,7 +97,7 @@ int main(int argc, char *argv[])
 
   for (auto &p : patterns)
   {
-    p.set_labelling(Peregrine::Graph::DISCOVER_LABELS);
+    p.set_labelling(Peregrine::Graph::UNLABELLED);
     printf("Initial ALL pattern: %s\n", p.to_string().c_str());
   }
 
@@ -125,18 +125,25 @@ int main(int argc, char *argv[])
 
     std::string current_aut_map_str = Peregrine::vec_to_string(current_ap.aut_map);
 
-    printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n", original_mapping_str.c_str(), cm.to_string().c_str(), current.to_string().c_str(), current_aut_map_str.c_str());
-  
+    std::string pattern_str;
+    for (auto v : cm.pattern)
+    {
+      pattern_str += std::to_string(v) + " ";
+    }
 
+
+    printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n Current pattern: %s", original_mapping_str.c_str(), cm.to_string().c_str(), current.to_string().c_str(), current_aut_map_str.c_str(), pattern_str.c_str());
+
+    
   
-    a.map(cm.pattern, cm.mapping);    
+    a.map(labels, cm.mapping);    
   };
 
   // while (step < k && !patterns.empty())
   // {
     freq_patterns.clear();
     supports.clear();
-    auto psupps = Peregrine::match<Peregrine::Pattern, TestDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
+    auto psupps = Peregrine::match<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
 
     for (const auto &[p, supp] : psupps)
     {

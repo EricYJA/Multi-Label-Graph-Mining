@@ -6,6 +6,7 @@ bin/*
 data/*
 !data/citeseer/
 !data/test-small/
+!data/test-tiny/
 *.png
 .vscode
 logs/*.txt

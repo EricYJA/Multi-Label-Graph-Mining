@@ -160,6 +160,11 @@ namespace Peregrine
       curr[k] += v;
     }
 
+    void map_with_aut(const auto &k, const auto &v, const auto &aut)
+    {
+      curr[k] += v;
+    }
+
     void reset()
     {
       curr.clear();

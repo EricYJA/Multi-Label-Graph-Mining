@@ -257,7 +257,7 @@ struct IndyDomain
   /**
    * Default constructor is needed by Peregrine.
    */
-  IndyDomain(uint32_t k) : sets(k)  
+  IndyDomain() : sets(5)  
   {}
 
   /**
@@ -280,7 +280,7 @@ struct IndyDomain
    * Avoids building Roaring bitsets with a single element just so they can
    * be added to another Domain. Add new elements directly.
    */
-  TestDomain &operator+=(const std::vector<uint32_t> &m)
+  IndyDomain &operator+=(const std::vector<uint32_t> &m)
   {
     for (uint32_t i = 0; i < m.size(); ++i)
     {
@@ -312,6 +312,7 @@ struct IndyDomain
     uint64_t s = sets.front().cardinality();
     for (uint32_t i = 1; i < sets.size(); ++i)
     {
+      if (sets[i].cardinality() == 0) continue; // skip empty sets
       s = std::min(s, sets[i].cardinality());
     }
 
