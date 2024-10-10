@@ -69,6 +69,8 @@ int main(int argc, char *argv[])
   printf("Data graph: %s\n", data_graph_name.c_str());
   printf("#v: %d\n#e: %d\n", dg.get_vertex_count(), dg.get_edge_count());
 
+  std::unordered_map<Peregrine::SmallGraph, TestDomain> mni_tables;
+
   // initial discovery
   // auto t1 = utils::get_timestamp();
   // {
@@ -101,21 +103,32 @@ int main(int argc, char *argv[])
 
   const auto process = [&](auto &&a, auto &&cm) {
     std::string original_mapping_str;
-    std::vector<uint32_t> labels(cm.mapping.size());
+    std::vector<uint32_t> labels;
 
-    // for (auto v : cm.mapping)
-    // {
-    //   original_mapping_str += std::to_string(dg.original_id(v)) + " ";
-    //   labels.append(dg.label(v));
-    // }
+    for (auto v : cm.mapping)
+    {
+      original_mapping_str += std::to_string(dg.original_id(v)) + " ";
+      labels.push_back(dg.label(v));
+    }
 
-    // printf("Complete Match: %s | %s\n", original_mapping_str.c_str(), cm.to_string().c_str());
+    original_mapping_str += " | ";
 
-    // SmallGraph current(patterns.front());
+    for (auto l : labels)
+    {
+      original_mapping_str += std::to_string(l) + " ";
+    }
 
-    // // 
-    
+    // copy constructor
+    Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, labels);
 
+    Peregrine::AnalyzedPattern current_ap(current);
+
+    std::string current_aut_map_str = Peregrine::vec_to_string(current_ap.aut_map);
+
+    printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n", original_mapping_str.c_str(), cm.to_string().c_str(), current.to_string().c_str(), current_aut_map_str.c_str());
+  
+
+  
     a.map(cm.pattern, cm.mapping);    
   };
 

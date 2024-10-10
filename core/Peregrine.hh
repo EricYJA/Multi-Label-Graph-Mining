@@ -647,6 +647,8 @@ namespace Peregrine
         aggregator.get_result();
       }
 
+      printf("Pattern matching multi finished: %s, result: %d\n", p.to_string().c_str(), aggregator.latest_result.size());
+
       for (auto &[k, v] : aggregator.latest_result)
       {
         if constexpr (std::is_same_v<AggKeyT, Pattern>)
@@ -810,6 +812,8 @@ namespace Peregrine
       {
         results.emplace_back(p, v);
       }
+
+      printf("Pattern matching single finished: %s, result: %d\n", p.to_string().c_str(), results.size());
     }
     auto t2 = utils::get_timestamp();
 
@@ -962,6 +966,8 @@ namespace Peregrine
         }
         l += 1;
       }
+
+      printf("Pattern matching vector finished: %s, result: %d\n", p.to_string().c_str(), aggregator.latest_result.size());
     }
     auto t2 = utils::get_timestamp();
 
