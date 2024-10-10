@@ -95,7 +95,7 @@ int main(int argc, char *argv[])
 
   for (auto &p : patterns)
   {
-    p.set_labelling(Peregrine::Graph::UNLABELLED);
+    p.set_labelling(Peregrine::Graph::DISCOVER_LABELS);
     printf("Initial ALL pattern: %s\n", p.to_string().c_str());
   }
 
@@ -116,7 +116,7 @@ int main(int argc, char *argv[])
     // // 
     
 
-    a.map(current, cm.mapping);    
+    a.map(cm.pattern, cm.mapping);    
   };
 
   // while (step < k && !patterns.empty())

@@ -5,6 +5,7 @@ bin/*
 !bin/.gitkeep
 data/*
 !data/citeseer/
+!data/test-small/
 *.png
 .vscode
 logs/*.txt

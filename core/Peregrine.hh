@@ -493,6 +493,8 @@ namespace Peregrine
         }
       }
 
+      printf("Single: %d, Vector: %d, Multi: %d\n", single.size(), vector.size(), multi.size());
+
       if (!single.empty()
           && std::is_integral_v<GivenAggValueT>
           && Stoppable == UNSTOPPABLE && OnTheFly == AT_THE_END)
@@ -678,7 +680,7 @@ namespace Peregrine
     }
 
     utils::Log{} << "-------" << "\n";
-    utils::Log{} << "all patterns finished after " << (t2-t1)/1e6 << "s" << "\n";
+    utils::Log{} << "ENGINE: match_multi finished after " << (t2-t1)/1e6 << "s" << "\n";
 
     return results;
   }
@@ -823,7 +825,7 @@ namespace Peregrine
     }
 
     utils::Log{} << "-------" << "\n";
-    utils::Log{} << "all patterns finished after " << (t2-t1)/1e6 << "s" << "\n";
+    utils::Log{} << "ENGINE: match_single finished after " << (t2-t1)/1e6 << "s" << "\n";
 
     return results;
   }
@@ -975,7 +977,7 @@ namespace Peregrine
     }
 
     utils::Log{} << "-------" << "\n";
-    utils::Log{} << "all patterns finished after " << (t2-t1)/1e6 << "s" << "\n";
+    utils::Log{} << "ENGINE: match_vector finished after " << (t2-t1)/1e6 << "s" << "\n";
 
     return results;
   }
@@ -1122,8 +1124,7 @@ namespace Peregrine
       delete dg;
     }
 
-    utils::Log{} << "-------" << "\n";
-    utils::Log{} << "all patterns finished after " << (t2-t1)/1e6 << "s" << "\n";
+    utils::Log{} << "ENGINE: count after " << (t2-t1)/1e6 << "s" << "\n";
 
 
     return results;
