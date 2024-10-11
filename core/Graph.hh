@@ -1134,6 +1134,7 @@ namespace Peregrine
         else
         {
           uint32_t v_count = query_graph.num_vertices();
+          // printf("get_rbi_v v_count: %d\n", v_count);
           for (int32_t i = 1; i <= (1 << query_graph.num_vertices()) - 1; i++)
           {
             status = 0;
@@ -1478,6 +1479,7 @@ namespace Peregrine
       {
           get_rbi_v();
           std::vector<uint32_t> core_v(rbi_v.v_list());
+          // printf("build_rbi_graph core_v: %d\n", core_v.size());
 
           // special case for stars
           if (core_v.size() == 1) {

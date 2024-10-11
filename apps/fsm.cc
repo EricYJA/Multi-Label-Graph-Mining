@@ -120,8 +120,11 @@ int main(int argc, char *argv[])
 
     // copy constructor
     Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, labels);
+    current.set_labelling(Peregrine::Graph::LABELLED);
 
     Peregrine::AnalyzedPattern current_ap(current);
+    current_ap.build_rbi_graph();
+
 
     std::string current_aut_map_str = Peregrine::vec_to_string(current_ap.aut_map);
 
@@ -131,12 +134,39 @@ int main(int argc, char *argv[])
       pattern_str += std::to_string(v) + " ";
     }
 
+    std::string rbi_v_pattern_str;
+    for (auto v : current_ap.rbi_v.get_labels())
+    {
+      rbi_v_pattern_str += std::to_string(v) + " ";
+    }
 
-    printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n Current pattern: %s", original_mapping_str.c_str(), cm.to_string().c_str(), current.to_string().c_str(), current_aut_map_str.c_str(), pattern_str.c_str());
+// print analyzed pattern rbi_v
+    std::vector<uint32_t> aut_labels(labels.size());
+    for (int i = 0; i < aut_labels.size(); i++)
+    {
+      aut_labels[i] = labels[current_ap.aut_map[i]];
+    }
+
+    std::string aut_labels_str;
+    for (auto l : aut_labels)
+    {
+      aut_labels_str += std::to_string(l) + " ";
+    }
+
+
+
+    printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n Current pattern: %s\n aut labels: %d | %s\n", 
+            original_mapping_str.c_str(), 
+            cm.to_string().c_str(), 
+            current.to_string().c_str(), 
+            current_aut_map_str.c_str(), 
+            pattern_str.c_str(),
+            aut_labels.size(),
+            aut_labels_str.c_str());
 
     
   
-    a.map(labels, cm.mapping);    
+    a.map(aut_labels, cm.mapping);    
   };
 
   // while (step < k && !patterns.empty())
