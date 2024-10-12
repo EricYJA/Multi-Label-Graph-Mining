@@ -138,18 +138,20 @@ int main(int argc, char *argv[])
       canonical_labels[canonical_labeling_mapping[i]] = labels[i];
     }
 
-    Peregrine::SmallGraph aut(current, aut_labels);
-    printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n Current aut pattern: %s | %s\n canonical labeling string: %s | %s\n \n", 
+    Peregrine::AnalyzedPattern usg_ap(Peregrine::Context::current_pattern->query_graph);
+    printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n unlabeled aut pattern: %s | %s\n canonical labeling string: %s | %s\n \n", 
             original_mapping_str.c_str(), 
             cm.to_string().c_str(), 
             current.to_string().c_str(), 
             current_aut_map_str.c_str(), 
-            aut.to_string().c_str(), 
-            Peregrine::vec_to_string(aut_labels).c_str(), 
+            Peregrine::Context::current_pattern->query_graph.to_string().c_str(), 
+            Peregrine::vec_to_string(usg_ap.aut_map).c_str(), 
             canonical_labeling_mapping_str.c_str(),
             Peregrine::vec_to_string(canonical_labels).c_str());
 
-    a.map_with_aut(aut_labels, cm.mapping, current_ap.aut_map);    
+    // TODO cnonical labeling with a check on the graph structure and label pattern
+
+    a.map_with_aut(labels, cm.mapping, current_ap.aut_map);    
   };
 
   // while (step < k && !patterns.empty())
