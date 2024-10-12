@@ -158,6 +158,12 @@ namespace Peregrine
     {
       curr[k[new_label_idx] - VEC_AGG_OFFSET] += v;
     }
+    
+    // Eric: workaround to include the automorphism mapping into the MNI table aggregation
+    void map_with_aut(const auto &k, const auto &v, const auto &aut)
+    {
+      curr[k[new_label_idx] - VEC_AGG_OFFSET].add(v, aut);
+    }
   
     void reset()
     {

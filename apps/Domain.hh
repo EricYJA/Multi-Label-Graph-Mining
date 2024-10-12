@@ -212,7 +212,7 @@ struct TestDomain
     {
       uint32_t u = m[i];
       uint32_t set = i; //Peregrine::Context::current_pattern->aut_map[i];
-      // printf("Simple Check setsize: %d, curset %d\n", sets.size(), set);
+      // printf("Simple Check setsize: %ld, curset %ld\n", sets.size(), set);
       sets[set].add(u);
     }
 
@@ -286,11 +286,23 @@ struct IndyDomain
     {
       uint32_t u = m[i];
       uint32_t set = i; //Peregrine::Context::current_pattern->aut_map[i];
-      // printf("Simple Check setsize: %d, curset %d\n", sets.size(), set);
+      // printf("Simple Check setsize: %ld, curset %ld\n", sets.size(), set);
       sets[set].add(u);
     }
 
     return *this;
+  }
+
+    void add(const std::vector<uint32_t> &m, const std::vector<uint32_t> &aut_map)
+  {
+    for (uint32_t i = 0; i < m.size(); ++i)
+    {
+      uint32_t u = m[i];
+      uint32_t set = aut_map[i];
+      printf("Simple Check setsize: %ld, curset %ld, u:%ld\n", sets.size(), set, u);
+      printf("get_support: %ld\n", get_support());
+      sets[set].add(u);
+    }
   }
 
   /**
@@ -310,11 +322,15 @@ struct IndyDomain
   uint64_t get_support()
   {
     uint64_t s = sets.front().cardinality();
+    uint64_t m = sets.front().cardinality();
     for (uint32_t i = 1; i < sets.size(); ++i)
     {
       if (sets[i].cardinality() == 0) continue; // skip empty sets
       s = std::min(s, sets[i].cardinality());
+      m = std::max(m, sets[i].cardinality());
     }
+
+    printf("Support: %ld, Max: %ld\n", s, m);
 
     return s;
   }
@@ -325,6 +341,7 @@ struct IndyDomain
   }
 
   std::vector<Roaring> sets;
+  uint32_t aut_map_size;
 };
 
 
