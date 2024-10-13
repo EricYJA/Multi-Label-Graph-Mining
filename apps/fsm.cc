@@ -135,7 +135,7 @@ int main(int argc, char *argv[])
     std::vector<unsigned int> canonical_labeling_mapping = current.bliss_canonical_labeling();
 
     std::string canonical_labeling_mapping_str;
-    for (uint32_t i = 0; i < current.num_vertices() + 5; ++i)
+    for (uint32_t i = 0; i < canonical_labeling_mapping.size(); ++i)
     {
       canonical_labeling_mapping_str += std::to_string(canonical_labeling_mapping[i]) + " ";
     }

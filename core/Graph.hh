@@ -185,7 +185,7 @@ namespace Peregrine
           canonical_labeling_str += std::to_string(canonical_labeling[i]) + " ";
         }
 
-        printf("Canonical labeling: %s\n", canonical_labeling_str.c_str());
+        printf("Canonical labeling: %s bliss hash: %s\n", canonical_labeling_str.c_str(), std::to_string(bliss_qg.get_hash()).c_str());
         
         // Copy the canonical labeling into a vector to avoid pointer lifetime issues
         std::vector<unsigned int> canonical_labeling_vec(canonical_labeling, canonical_labeling + bliss_qg.get_nof_vertices());
@@ -1146,6 +1146,21 @@ namespace Peregrine
           }
 
           auto autsets = PO::automorphicSets(bliss_qg);
+
+          printf("Graph Automorphism group size: %d\n", autsets.size());
+          for (auto &&f : autsets)
+          {
+            utils::print_vector(f);
+          }
+
+          std::string sorted_v_str;
+          for (auto v : sorted_v)
+          {
+            sorted_v_str += std::to_string(v) + " ";
+          }
+          printf("sorted_v: %s\n", sorted_v_str.c_str());
+
+
           aut_map.resize(query_graph.num_vertices());
           for (const auto &set : autsets)
           {
