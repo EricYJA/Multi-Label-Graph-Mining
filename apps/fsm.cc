@@ -67,32 +67,9 @@ int main(int argc, char *argv[])
   Peregrine::DataGraph dg(data_graph_name);
 
   printf("Data graph: %s\n", data_graph_name.c_str());
-  printf("#v: %d\n#e: %d\n", dg.get_vertex_count(), dg.get_edge_count());
+  printf("#v: %ld\n#e: %ld\n", dg.get_vertex_count(), dg.get_edge_count());
 
-  std::unordered_map<Peregrine::SmallGraph, TestDomain> mni_tables;
 
-  // initial discovery
-  // auto t1 = utils::get_timestamp();
-  // {
-  //   const auto process = [](auto &&a, auto &&cm) {
-  //     uint32_t merge = cm.pattern[0] == cm.pattern[1] ? 0 : 1;
-  //     a.map(cm.pattern, std::make_pair(cm.mapping, merge));
-  //   };
-
-  //   std::vector<Peregrine::SmallGraph> patterns = {Peregrine::PatternGenerator::star(2)};
-  //   patterns.front().set_labelling(Peregrine::Graph::DISCOVER_LABELS);
-  //   auto psupps = Peregrine::match<Peregrine::Pattern, DiscoveryDomain<1>, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
-  //   for (const auto &[p, supp] : psupps)
-  //   {
-  //     if (supp >= threshold)
-  //     {
-  //       freq_patterns.push_back(p);
-  //       supports.push_back(supp);
-  //     }
-  //   }
-  // }
-
-  // std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy);
   std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(k, extension_strategy, false);
 
   for (auto &p : patterns)
@@ -140,33 +117,49 @@ int main(int argc, char *argv[])
       rbi_v_pattern_str += std::to_string(v) + " ";
     }
 
-// print analyzed pattern rbi_v
-    std::vector<uint32_t> aut_labels(labels.size());
-    for (int i = 0; i < aut_labels.size(); i++)
+    // printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n Current pattern: %s", original_mapping_str.c_str(), cm.to_string().c_str(), current.to_string().c_str(), current_aut_map_str.c_str(), pattern_str.c_str());
+
+
+    
+    /* ------------------------------ */
+
+    // eliminate the automorphism mapping from the labels
+    std::vector<uint32_t> aut_labels(labels.size(), 0);
+    for (uint32_t i = 0; i < labels.size(); ++i)
     {
       aut_labels[i] = labels[current_ap.aut_map[i]];
     }
 
-    std::string aut_labels_str;
-    for (auto l : aut_labels)
+    Peregrine::vec_to_string(aut_labels);
+
+    std::vector<unsigned int> canonical_labeling_mapping = current.bliss_canonical_labeling();
+
+    std::string canonical_labeling_mapping_str;
+    for (uint32_t i = 0; i < current.num_vertices() + 5; ++i)
     {
-      aut_labels_str += std::to_string(l) + " ";
+      canonical_labeling_mapping_str += std::to_string(canonical_labeling_mapping[i]) + " ";
     }
 
+    std::vector<uint32_t> canonical_labels(labels.size(), 0);
+    for (uint32_t i = 0; i < labels.size(); ++i)
+    {
+      canonical_labels[canonical_labeling_mapping[i]] = labels[i];
+    }
 
-
-    printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n Current pattern: %s\n aut labels: %d | %s\n", 
+    Peregrine::AnalyzedPattern usg_ap(Peregrine::Context::current_pattern->query_graph);
+    printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n unlabeled aut pattern: %s | %s\n canonical labeling string: %s | %s\n \n", 
             original_mapping_str.c_str(), 
             cm.to_string().c_str(), 
             current.to_string().c_str(), 
             current_aut_map_str.c_str(), 
-            pattern_str.c_str(),
-            aut_labels.size(),
-            aut_labels_str.c_str());
+            Peregrine::Context::current_pattern->query_graph.to_string().c_str(), 
+            Peregrine::vec_to_string(usg_ap.aut_map).c_str(), 
+            canonical_labeling_mapping_str.c_str(),
+            Peregrine::vec_to_string(canonical_labels).c_str());
 
-    
-  
-    a.map(aut_labels, cm.mapping);    
+    // TODO cnonical labeling with a check on the graph structure and label pattern
+
+    a.map_with_aut(labels, cm.mapping, current_ap.aut_map);    
   };
 
   // while (step < k && !patterns.empty())
@@ -183,9 +176,6 @@ int main(int argc, char *argv[])
         supports.push_back(supp);
       }
     }
-
-    patterns = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy);
-    step += 1;
   // }
   // auto t2 = utils::get_timestamp();
 

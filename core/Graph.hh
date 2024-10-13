@@ -143,6 +143,58 @@ namespace Peregrine
         return labelling;
       }
 
+      // TODO: test use this for canonical labeling
+      // should return a canonical labeling of the graph (a bijection on {0,...,get_nof_vertices()-1}) 
+      // this should be very expensive which is peregrine is trying to avoid
+      // ref: https://users.aalto.fi/~tjunttil/bliss/cppapi/classbliss_1_1AbstractGraph.html#aab45de5e63170a838726f9f805dd536b
+      std::vector<unsigned int> bliss_canonical_labeling(bool use_labels = true) const
+      {
+        bliss::Graph bliss_qg;
+        if (use_labels && labelling != Graph::UNLABELLED && labelling != Graph::DISCOVER_LABELS)
+        {
+          for (size_t i = 0; i < num_vertices(); i++)
+          {
+              // printf("Adding vertex %ld with label %ld\n", i, labels[i]);
+              bliss_qg.add_vertex(labels[i]);
+          }
+        }
+        else
+        {
+          for (size_t i = 0; i < num_vertices(); i++)
+          {
+              bliss_qg.add_vertex();
+          }
+        }
+
+        for (const auto &[u, nbrs] : true_adj_list)
+        {
+          for (uint32_t v : nbrs)
+          {
+            if (u < v)
+            {
+              bliss_qg.add_edge(u - 1, v - 1);
+            }
+          }
+        }
+
+        bliss::Stats s;
+        const unsigned int *canonical_labeling = bliss_qg.canonical_form(s, NULL, NULL);
+        std::string canonical_labeling_str;
+        for (uint32_t i = 0; i < bliss_qg.get_nof_vertices(); ++i)
+        {
+          canonical_labeling_str += std::to_string(canonical_labeling[i]) + " ";
+        }
+
+        printf("Canonical labeling: %s\n", canonical_labeling_str.c_str());
+        
+        // Copy the canonical labeling into a vector to avoid pointer lifetime issues
+        std::vector<unsigned int> canonical_labeling_vec(canonical_labeling, canonical_labeling + bliss_qg.get_nof_vertices());
+
+
+        return canonical_labeling_vec;
+      }
+
+
       std::unique_ptr<bliss::Graph> bliss_graph(bool use_labels = true) const
       {
         bliss::Graph bliss_qg;
