@@ -67,7 +67,7 @@ int main(int argc, char *argv[])
   Peregrine::DataGraph dg(data_graph_name);
 
   printf("Data graph: %s\n", data_graph_name.c_str());
-  printf("#v: %ld\n#e: %ld\n", dg.get_vertex_count(), dg.get_edge_count());
+  printf("#v: %u\n#e: %u\n", dg.get_vertex_count(), dg.get_edge_count());
 
 
   std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(k, extension_strategy, false);
@@ -100,7 +100,8 @@ int main(int argc, char *argv[])
     current.set_labelling(Peregrine::Graph::LABELLED);
 
     Peregrine::AnalyzedPattern current_ap(current);
-    current_ap.build_rbi_graph();
+    current_ap.get_canonical_labeling();
+
 
 
     std::string current_aut_map_str = Peregrine::vec_to_string(current_ap.aut_map);
@@ -132,30 +133,12 @@ int main(int argc, char *argv[])
 
     Peregrine::vec_to_string(aut_labels);
 
-    std::vector<unsigned int> canonical_labeling_mapping = current.bliss_canonical_labeling();
-
-    std::string canonical_labeling_mapping_str;
-    for (uint32_t i = 0; i < canonical_labeling_mapping.size(); ++i)
-    {
-      canonical_labeling_mapping_str += std::to_string(canonical_labeling_mapping[i]) + " ";
-    }
-
-    std::vector<uint32_t> canonical_labels(labels.size(), 0);
-    for (uint32_t i = 0; i < labels.size(); ++i)
-    {
-      canonical_labels[canonical_labeling_mapping[i]] = labels[i];
-    }
-
-    Peregrine::AnalyzedPattern usg_ap(Peregrine::Context::current_pattern->query_graph);
-    printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n unlabeled aut pattern: %s | %s\n canonical labeling string: %s | %s\n \n", 
+    printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n unlabeled aut pattern: %s | \n \n", 
             original_mapping_str.c_str(), 
             cm.to_string().c_str(), 
             current.to_string().c_str(), 
             current_aut_map_str.c_str(), 
-            Peregrine::Context::current_pattern->query_graph.to_string().c_str(), 
-            Peregrine::vec_to_string(usg_ap.aut_map).c_str(), 
-            canonical_labeling_mapping_str.c_str(),
-            Peregrine::vec_to_string(canonical_labels).c_str());
+            Peregrine::Context::current_pattern->query_graph.to_string().c_str());
 
     // TODO cnonical labeling with a check on the graph structure and label pattern
 

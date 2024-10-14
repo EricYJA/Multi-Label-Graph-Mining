@@ -494,7 +494,7 @@ namespace Peregrine
         }
       }
 
-      printf("Single: %d, Vector: %d, Multi: %d\n", single.size(), vector.size(), multi.size());
+      printf("Single: %ld, Vector: %ld, Multi: %ld\n", single.size(), vector.size(), multi.size());
 
       if (!single.empty()
           && std::is_integral_v<GivenAggValueT>
@@ -648,11 +648,11 @@ namespace Peregrine
         aggregator.get_result();
       }
 
-      printf("Pattern matching multi finished: %s, result: %d\n", p.to_string().c_str(), aggregator.latest_result.size());
+      printf("Pattern matching multi finished: %s, result: %ld\n", p.to_string().c_str(), aggregator.latest_result.size());
 
       for (const auto &[k, v] : aggregator.latest_result)
       {
-        printf("Result: %s, %d\n", vec_to_string(k).c_str(), v);
+        printf("Result: %s, %ld\n", vec_to_string(k).c_str(), v);
       }
 
       for (auto &[k, v] : aggregator.latest_result)
@@ -819,7 +819,7 @@ namespace Peregrine
         results.emplace_back(p, v);
       }
 
-      printf("Pattern matching single finished: %s, result: %d\n", p.to_string().c_str(), results.size());
+      printf("Pattern matching single finished: %s, result: %ld\n", p.to_string().c_str(), results.size());
     }
     auto t2 = utils::get_timestamp();
 
@@ -973,7 +973,7 @@ namespace Peregrine
         l += 1;
       }
 
-      printf("Pattern matching vector finished: %s, result: %d\n", p.to_string().c_str(), aggregator.latest_result.size());
+      printf("Pattern matching vector finished: %s, result: %ld\n", p.to_string().c_str(), aggregator.latest_result.size());
     }
     auto t2 = utils::get_timestamp();
 

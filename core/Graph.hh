@@ -1160,7 +1160,7 @@ namespace Peregrine
           }
           printf("sorted_v: %s\n", sorted_v_str.c_str());
 
-
+          // update aut_map here: this is for automorphism with labels
           aut_map.resize(query_graph.num_vertices());
           for (const auto &set : autsets)
           {
@@ -1185,6 +1185,95 @@ namespace Peregrine
         {
           cond_adj[cond.first-1].push_back(cond.second-1);
           cond_adj[cond.second-1].push_back(cond.first-1);
+        }
+
+        return result;
+      }
+
+      // copied from get_conditions, used to generate the canonical order ot labels for the query graph
+      std::vector<uint32_t> get_canonical_labeling()
+      {
+        std::vector<uint32_t> result;
+        
+        bliss::Graph bliss_qg;
+        uint32_t max_v = query_graph.num_vertices();
+
+        std::vector<uint32_t> mapping(max_v);
+        // construct bliss graph with vertices sorted by degree
+        std::vector<uint32_t> degs(max_v);
+        // regular vertex anti-edges should not
+
+        std::vector<std::vector<uint32_t>> nbr_degs(max_v);
+
+        for (const auto &[u, nbrs] : query_graph.true_adj_list)
+        {
+          // anti-vertices will still be in true_adj_list with empty lists
+          if (!nbrs.empty())
+          {
+            degs[u-1] = nbrs.size();
+            for (uint32_t v : nbrs)
+            {
+              nbr_degs[u-1].push_back(v);
+            }
+          }
+        }
+
+        std::vector<uint32_t> sorted_v(max_v);
+        for (uint32_t i = 0; i < max_v; ++i)
+        {
+          sorted_v[i] = i;
+        }
+
+
+        std::sort(sorted_v.begin(), sorted_v.end(),
+            [&degs, &nbr_degs](uint32_t a, uint32_t b)
+            {
+              return degs[a] > degs[b]
+                || (degs[a] == degs[b] && nbr_degs[a] > nbr_degs[b]);
+                //|| (degs[a] == degs[b] && nbr_degs[a] == nbr_degs[b] && a > b);
+            });
+
+        for (uint32_t i = 0; i < max_v; ++i)
+        {
+          mapping[sorted_v[i]] = i;
+        }
+
+        // add vertex as unlabeled
+        for (size_t i = 0; i < max_v; i++)
+        {
+            bliss_qg.add_vertex(0);
+        }
+
+
+        for (const auto &[u, nbrs] : query_graph.true_adj_list)
+        {
+          for (uint32_t v : nbrs)
+          {
+            if (u < v)
+            {
+              bliss_qg.add_edge(mapping[u - 1], mapping[v - 1]);
+            }
+          }
+        }
+
+        // give anti-vertices special label
+        uint32_t vv = max_v;
+        for (uint32_t av : anti_vertices)
+        {
+          bliss_qg.add_vertex(static_cast<uint32_t>(-2));
+          for (uint32_t avn : query_graph.anti_adj_list.at(av))
+          {
+            bliss_qg.add_edge(vv, mapping[avn - 1]);
+          }
+          vv += 1;
+        }
+
+        auto aut_label_mappings = PO::getAutomorphisms(bliss_qg);
+        
+        printf("Unlabeled Automorphism group size: %d\n", aut_label_mappings.size());
+        for (auto &&f : aut_label_mappings)
+        {
+          utils::print_vector(f);
         }
 
         return result;

@@ -95,12 +95,6 @@ namespace PO
       }
     }
 
-    printf("Automorphism group size: %d\n", result.size());
-    for (auto &&f : result)
-    {
-      utils::print_vector(f);
-    }
-
     return result;
   }
 
