@@ -69,8 +69,24 @@ int main(int argc, char *argv[])
   printf("Data graph: %s\n", data_graph_name.c_str());
   printf("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
 
+  /*----- Params for pruning ----- */
+  std::unordered_set<uint64_t> frequent_edges_hash;
+  std::unordered_set<uint64_t> frequent_patterns_hash;
+
   while (step <= k)
   {
+    /* ---------- Get Candidate Patterns ---------- */
+    if (!freq_patterns.empty()) {
+      std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false /* TODO: add frequent edges here */);
+      for (auto &c : candidates)
+      {
+        c.set_labelling(Peregrine::Graph::LABELLED);
+        printf("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
+        frequent_patterns_hash.insert(c.bliss_hash());
+      }
+    }
+
+
     /* ---------- Generate Unlabeled Patterns ---------- */
     std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(step, extension_strategy, false);
 
@@ -83,45 +99,35 @@ int main(int argc, char *argv[])
     /* ---------- Set User Process Function Handeling Complete Match ---------- */
     const auto process = [&](auto &&a, auto &&cm)
     {
-      std::string original_mapping_str;
+      
       std::vector<uint32_t> labels;
 
+      std::string original_mapping_str;
       for (auto v : cm.mapping)
       {
         original_mapping_str += std::to_string(dg.original_id(v)) + " ";
         labels.push_back(dg.label(v));
       }
 
-      original_mapping_str += " | ";
-
-      for (auto l : labels)
+      Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, labels);
+      if (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end())
       {
-        original_mapping_str += std::to_string(l) + " ";
+        // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
+        printf("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
+        return;
       }
+      Peregrine::AnalyzedPattern current_ap(current);
 
       std::vector<uint32_t> canonical_labeling = Peregrine::Context::current_pattern->get_canonical_labeling(labels);
 
-      // copy constructor
-      Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, labels);
-      current.set_labelling(Peregrine::Graph::LABELLED);
-
-      Peregrine::AnalyzedPattern current_ap(current);
-      // std::vector<uint32_t> canonical_labeling = current_ap.get_canonical_labeling();
-
-      std::string current_aut_map_str = Peregrine::vec_to_string(current_ap.aut_map);
-
-      std::string pattern_str;
-      for (auto v : cm.pattern)
-      {
-        pattern_str += std::to_string(v) + " ";
-      }
-
-      printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n unlabeled aut pattern: %s | \n canonical labeling: %s \n\n",
+      printf("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n\n",
              original_mapping_str.c_str(),
              cm.to_string().c_str(),
+             Peregrine::vec_to_string(labels).c_str(),
              current.to_string().c_str(),
-             current_aut_map_str.c_str(),
-             Peregrine::Context::current_pattern->query_graph.to_string().c_str(),
+             current.bliss_hash(),
+             (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end()),
+             Peregrine::vec_to_string(current_ap.aut_map).c_str(),
              Peregrine::vec_to_string(canonical_labeling).c_str());
 
       a.map_with_aut(canonical_labeling, cm.mapping, current_ap.aut_map);
@@ -138,6 +144,12 @@ int main(int argc, char *argv[])
       {
         freq_patterns.push_back(p);
         supports.push_back(supp);
+
+        if (step == 1 && extension_strategy == Peregrine::PatternGenerator::EDGE_BASED)
+        {
+          // default edge induced, step 1 means one edge
+          frequent_edges_hash.insert(p.bliss_hash());
+        }
       }
     }
 

@@ -91,6 +91,7 @@ namespace Peregrine
 
     if (vertex_based)
     {
+      // ignore the extension for vertex based for now
       for (const auto &p : from)
       {
         const AnalyzedPattern rbi(p);
@@ -280,6 +281,9 @@ namespace Peregrine
     }
     else // edge-based
     {
+
+      
+
       for (const auto &p : from)
       {
         const AnalyzedPattern rbi(p);
