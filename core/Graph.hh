@@ -1147,18 +1147,18 @@ namespace Peregrine
 
           auto autsets = PO::automorphicSets(bliss_qg);
 
-          printf("Graph Automorphism group size: %d\n", autsets.size());
-          for (auto &&f : autsets)
-          {
-            utils::print_vector(f);
-          }
+          // printf("Graph Automorphism group size: %d\n", autsets.size());
+          // for (auto &&f : autsets)
+          // {
+          //   utils::print_vector(f);
+          // }
 
-          std::string sorted_v_str;
-          for (auto v : sorted_v)
-          {
-            sorted_v_str += std::to_string(v) + " ";
-          }
-          printf("sorted_v: %s\n", sorted_v_str.c_str());
+          // std::string sorted_v_str;
+          // for (auto v : sorted_v)
+          // {
+          //   sorted_v_str += std::to_string(v) + " ";
+          // }
+          // printf("sorted_v: %s\n", sorted_v_str.c_str());
 
           // update aut_map here: this is for automorphism with labels
           aut_map.resize(query_graph.num_vertices());
@@ -1194,6 +1194,7 @@ namespace Peregrine
       std::vector<uint32_t> get_canonical_labeling()
       {
         std::vector<uint32_t> result;
+        result = query_graph.labels;
         
         bliss::Graph bliss_qg;
         uint32_t max_v = query_graph.num_vertices();
@@ -1204,6 +1205,8 @@ namespace Peregrine
         // regular vertex anti-edges should not
 
         std::vector<std::vector<uint32_t>> nbr_degs(max_v);
+
+        // TODO: add cluque check here
 
         for (const auto &[u, nbrs] : query_graph.true_adj_list)
         {
@@ -1269,12 +1272,31 @@ namespace Peregrine
         }
 
         auto aut_label_mappings = PO::getAutomorphisms(bliss_qg);
+
+        std::sort(result.begin(), result.end(), std::greater<int>());
         
         printf("Unlabeled Automorphism group size: %d\n", aut_label_mappings.size());
         for (auto &&f : aut_label_mappings)
         {
           utils::print_vector(f);
+
+          std::vector<uint32_t> mapped_labels(max_v);
+          for (size_t i = 0; i < max_v; i++)
+          {
+            mapped_labels[i] = query_graph.labels[sorted_v[f[i]]];
+          }
+          printf("mapped_labels: ");
+          utils::print_vector(mapped_labels);
+
+          if (mapped_labels < result)
+          {
+            result = mapped_labels;
+          }
         }
+
+        printf("Canonical labels: ");
+        utils::print_vector(result);
+
 
         return result;
       }

@@ -299,7 +299,7 @@ struct IndyDomain
     {
       uint32_t u = m[i];
       uint32_t set = aut_map[i];
-      printf("Simple Check setsize: %ld, curset %ld, u:%ld\n", sets.size(), set, u);
+      printf("Simple Check setsize: %lu, curset %u, u:%u\n", sets.size(), set, u);
       printf("get_support: %ld\n", get_support());
       sets[set].add(u);
     }

@@ -67,7 +67,7 @@ int main(int argc, char *argv[])
   Peregrine::DataGraph dg(data_graph_name);
 
   printf("Data graph: %s\n", data_graph_name.c_str());
-  printf("#v: %u\n#e: %u\n", dg.get_vertex_count(), dg.get_edge_count());
+  printf("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
 
 
   std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(k, extension_strategy, false);
@@ -100,7 +100,7 @@ int main(int argc, char *argv[])
     current.set_labelling(Peregrine::Graph::LABELLED);
 
     Peregrine::AnalyzedPattern current_ap(current);
-    current_ap.get_canonical_labeling();
+    std::vector<uint32_t> canonical_labeling = current_ap.get_canonical_labeling();
 
 
 
@@ -124,25 +124,18 @@ int main(int argc, char *argv[])
     
     /* ------------------------------ */
 
-    // eliminate the automorphism mapping from the labels
-    std::vector<uint32_t> aut_labels(labels.size(), 0);
-    for (uint32_t i = 0; i < labels.size(); ++i)
-    {
-      aut_labels[i] = labels[current_ap.aut_map[i]];
-    }
 
-    Peregrine::vec_to_string(aut_labels);
-
-    printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n unlabeled aut pattern: %s | \n \n", 
+    printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n unlabeled aut pattern: %s | \n canonical labeling: %s \n", 
             original_mapping_str.c_str(), 
             cm.to_string().c_str(), 
             current.to_string().c_str(), 
             current_aut_map_str.c_str(), 
-            Peregrine::Context::current_pattern->query_graph.to_string().c_str());
+            Peregrine::Context::current_pattern->query_graph.to_string().c_str(),
+            Peregrine::vec_to_string(canonical_labeling).c_str());
 
     // TODO cnonical labeling with a check on the graph structure and label pattern
 
-    a.map_with_aut(labels, cm.mapping, current_ap.aut_map);    
+    a.map_with_aut(canonical_labeling, cm.mapping, current_ap.aut_map);    
   };
 
   // while (step < k && !patterns.empty())
