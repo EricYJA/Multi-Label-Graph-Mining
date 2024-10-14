@@ -54,8 +54,8 @@ int main(int argc, char *argv[])
     }
   }
 
-
-  const auto view = [](auto &&v) { return v.get_support(); };
+  const auto view = [](auto &&v)
+  { return v.get_support(); };
 
   std::vector<uint64_t> supports;
   std::vector<Peregrine::SmallGraph> freq_patterns;
@@ -69,77 +69,65 @@ int main(int argc, char *argv[])
   printf("Data graph: %s\n", data_graph_name.c_str());
   printf("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
 
-
-  std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(k, extension_strategy, false);
-
-  for (auto &p : patterns)
+  while (step <= k)
   {
-    p.set_labelling(Peregrine::Graph::UNLABELLED);
-    printf("Initial ALL pattern: %s\n", p.to_string().c_str());
-  }
+    /* ---------- Generate Unlabeled Patterns ---------- */
+    std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(step, extension_strategy, false);
 
-  const auto process = [&](auto &&a, auto &&cm) {
-    std::string original_mapping_str;
-    std::vector<uint32_t> labels;
-
-    for (auto v : cm.mapping)
+    for (auto &p : patterns)
     {
-      original_mapping_str += std::to_string(dg.original_id(v)) + " ";
-      labels.push_back(dg.label(v));
+      p.set_labelling(Peregrine::Graph::UNLABELLED);
+      printf("Initial ALL pattern: %s\n", p.to_string().c_str());
     }
 
-    original_mapping_str += " | ";
-
-    for (auto l : labels)
+    /* ---------- Set User Process Function Handeling Complete Match ---------- */
+    const auto process = [&](auto &&a, auto &&cm)
     {
-      original_mapping_str += std::to_string(l) + " ";
-    }
+      std::string original_mapping_str;
+      std::vector<uint32_t> labels;
 
-    // copy constructor
-    Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, labels);
-    current.set_labelling(Peregrine::Graph::LABELLED);
+      for (auto v : cm.mapping)
+      {
+        original_mapping_str += std::to_string(dg.original_id(v)) + " ";
+        labels.push_back(dg.label(v));
+      }
 
-    Peregrine::AnalyzedPattern current_ap(current);
-    std::vector<uint32_t> canonical_labeling = current_ap.get_canonical_labeling();
+      original_mapping_str += " | ";
 
+      for (auto l : labels)
+      {
+        original_mapping_str += std::to_string(l) + " ";
+      }
 
+      std::vector<uint32_t> canonical_labeling = Peregrine::Context::current_pattern->get_canonical_labeling(labels);
 
-    std::string current_aut_map_str = Peregrine::vec_to_string(current_ap.aut_map);
+      // copy constructor
+      Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, labels);
+      current.set_labelling(Peregrine::Graph::LABELLED);
 
-    std::string pattern_str;
-    for (auto v : cm.pattern)
-    {
-      pattern_str += std::to_string(v) + " ";
-    }
+      Peregrine::AnalyzedPattern current_ap(current);
+      // std::vector<uint32_t> canonical_labeling = current_ap.get_canonical_labeling();
 
-    std::string rbi_v_pattern_str;
-    for (auto v : current_ap.rbi_v.get_labels())
-    {
-      rbi_v_pattern_str += std::to_string(v) + " ";
-    }
+      std::string current_aut_map_str = Peregrine::vec_to_string(current_ap.aut_map);
 
-    // printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n Current pattern: %s", original_mapping_str.c_str(), cm.to_string().c_str(), current.to_string().c_str(), current_aut_map_str.c_str(), pattern_str.c_str());
+      std::string pattern_str;
+      for (auto v : cm.pattern)
+      {
+        pattern_str += std::to_string(v) + " ";
+      }
 
+      printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n unlabeled aut pattern: %s | \n canonical labeling: %s \n\n",
+             original_mapping_str.c_str(),
+             cm.to_string().c_str(),
+             current.to_string().c_str(),
+             current_aut_map_str.c_str(),
+             Peregrine::Context::current_pattern->query_graph.to_string().c_str(),
+             Peregrine::vec_to_string(canonical_labeling).c_str());
 
-    
-    /* ------------------------------ */
+      a.map_with_aut(canonical_labeling, cm.mapping, current_ap.aut_map);
+    };
 
-
-    printf("Complete Match: %s | %s \n Current SmallGraph: %s | %s\n unlabeled aut pattern: %s | \n canonical labeling: %s \n", 
-            original_mapping_str.c_str(), 
-            cm.to_string().c_str(), 
-            current.to_string().c_str(), 
-            current_aut_map_str.c_str(), 
-            Peregrine::Context::current_pattern->query_graph.to_string().c_str(),
-            Peregrine::vec_to_string(canonical_labeling).c_str());
-
-    // TODO cnonical labeling with a check on the graph structure and label pattern
-
-    a.map_with_aut(canonical_labeling, cm.mapping, current_ap.aut_map);    
-  };
-
-  // while (step < k && !patterns.empty())
-  // {
+    /* ---------- Matching and Filtering Result ---------- */
     freq_patterns.clear();
     supports.clear();
     auto psupps = Peregrine::match<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
@@ -152,15 +140,16 @@ int main(int argc, char *argv[])
         supports.push_back(supp);
       }
     }
-  // }
-  // auto t2 = utils::get_timestamp();
 
+    step++;
+  }
+
+  /* ---------- Print Out Result ---------- */
   std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;
   for (uint32_t i = 0; i < freq_patterns.size(); ++i)
   {
     std::cout << freq_patterns[i].to_string() << ": " << supports[i] << std::endl;
   }
 
-  // std::cout << "finished in " << (t2-t1)/1e6 << "s" << std::endl;
   return 0;
 }

@@ -533,6 +533,11 @@ namespace Peregrine
       std::vector<uint32_t> aut_map;
       uint32_t nautsets = 0;
 
+      // for storing all the possible automorphism mapping for the unlabeled query graph
+      // used to generate canonical labelings when inputing labels 
+      std::vector<std::vector<uint32_t>> aut_unlabeled_mappings;
+      std::vector<uint32_t> aut_sorted_v;
+
       std::vector<uint32_t> ncore_vertices;
       std::vector<uint32_t> anti_vertices;
 
@@ -1030,6 +1035,9 @@ namespace Peregrine
           }
           aut_map.resize(query_graph.num_vertices(), 0);
           nautsets = 1;
+
+          // aut_mappings is empty here
+          // the canonical labeling of cliques is just sorting the labels
         }
         else
         {
@@ -1147,20 +1155,6 @@ namespace Peregrine
 
           auto autsets = PO::automorphicSets(bliss_qg);
 
-          // printf("Graph Automorphism group size: %d\n", autsets.size());
-          // for (auto &&f : autsets)
-          // {
-          //   utils::print_vector(f);
-          // }
-
-          // std::string sorted_v_str;
-          // for (auto v : sorted_v)
-          // {
-          //   sorted_v_str += std::to_string(v) + " ";
-          // }
-          // printf("sorted_v: %s\n", sorted_v_str.c_str());
-
-          // update aut_map here: this is for automorphism with labels
           aut_map.resize(query_graph.num_vertices());
           for (const auto &set : autsets)
           {
@@ -1173,6 +1167,13 @@ namespace Peregrine
             }
 
             nautsets += 1;
+          }
+
+          if (labelling_type() == Graph::UNLABELLED) {
+            // only the unlabeled case need to do canonical labeling generation
+            auto aut_label_mappings = PO::getAutomorphisms(bliss_qg);
+            aut_unlabeled_mappings = aut_label_mappings;
+            aut_sorted_v = sorted_v;
           }
         }
 
@@ -1190,12 +1191,9 @@ namespace Peregrine
         return result;
       }
 
-      // copied from get_conditions, used to generate the canonical order ot labels for the query graph
-      std::vector<uint32_t> get_canonical_labeling()
-      {
-        std::vector<uint32_t> result;
-        result = query_graph.labels;
-        
+      // an independent function t generate the automorphism mappings for the unlabeled query graph
+      // for query graphs that is originally unlabeled, the aut_mappings will be generated in get_conditions
+      void gen_unlabeled_autmorphism_mappings() {
         bliss::Graph bliss_qg;
         uint32_t max_v = query_graph.num_vertices();
 
@@ -1273,17 +1271,28 @@ namespace Peregrine
 
         auto aut_label_mappings = PO::getAutomorphisms(bliss_qg);
 
+        aut_unlabeled_mappings = aut_label_mappings;
+        aut_sorted_v = sorted_v;
+        
+      }
+
+      //generate the canonical order ot labels for the input labeling with the same structure
+      std::vector<uint32_t> get_canonical_labeling(std::vector<uint32_t> input_labels)
+      {
+        std::vector<uint32_t> result;
+        result = input_labels;
+
         std::sort(result.begin(), result.end(), std::greater<int>());
         
-        printf("Unlabeled Automorphism group size: %d\n", aut_label_mappings.size());
-        for (auto &&f : aut_label_mappings)
+        printf("Unlabeled Automorphism group size: %lu\n", aut_unlabeled_mappings.size());
+        for (auto &&f : aut_unlabeled_mappings)
         {
           utils::print_vector(f);
 
-          std::vector<uint32_t> mapped_labels(max_v);
-          for (size_t i = 0; i < max_v; i++)
+          std::vector<uint32_t> mapped_labels(query_graph.num_vertices());
+          for (size_t i = 0; i < query_graph.num_vertices(); i++)
           {
-            mapped_labels[i] = query_graph.labels[sorted_v[f[i]]];
+            mapped_labels[i] = input_labels[aut_sorted_v[f[i]]];
           }
           printf("mapped_labels: ");
           utils::print_vector(mapped_labels);
@@ -1296,7 +1305,6 @@ namespace Peregrine
 
         printf("Canonical labels: ");
         utils::print_vector(result);
-
 
         return result;
       }
