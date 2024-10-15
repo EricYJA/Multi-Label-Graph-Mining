@@ -76,8 +76,9 @@ int main(int argc, char *argv[])
   while (step <= k)
   {
     /* ---------- Get Candidate Patterns ---------- */
-    if (!freq_patterns.empty()) {
-      std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false /* TODO: add frequent edges here */);
+    if (!freq_patterns.empty() && !frequent_edges_hash.empty() && step > 1)
+    {
+      std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false, frequent_edges_hash);
       for (auto &c : candidates)
       {
         c.set_labelling(Peregrine::Graph::LABELLED);
@@ -85,7 +86,6 @@ int main(int argc, char *argv[])
         frequent_patterns_hash.insert(c.bliss_hash());
       }
     }
-
 
     /* ---------- Generate Unlabeled Patterns ---------- */
     std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(step, extension_strategy, false);
@@ -99,7 +99,6 @@ int main(int argc, char *argv[])
     /* ---------- Set User Process Function Handeling Complete Match ---------- */
     const auto process = [&](auto &&a, auto &&cm)
     {
-      
       std::vector<uint32_t> labels;
 
       std::string original_mapping_str;
@@ -110,11 +109,11 @@ int main(int argc, char *argv[])
       }
 
       Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, labels);
-      if (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end())
+      if (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end() && frequent_patterns_hash.size() > 0)
       {
         // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
         printf("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
-        return;
+        // return;
       }
       Peregrine::AnalyzedPattern current_ap(current);
 
@@ -145,13 +144,18 @@ int main(int argc, char *argv[])
         freq_patterns.push_back(p);
         supports.push_back(supp);
 
-        if (step == 1 && extension_strategy == Peregrine::PatternGenerator::EDGE_BASED)
+        if (p.num_vertices() == 2)
         {
           // default edge induced, step 1 means one edge
-          frequent_edges_hash.insert(p.bliss_hash());
+          uint32_t head = std::min(p.get_labels()[0], p.get_labels()[1]);
+          uint32_t tail = std::max(p.get_labels()[0], p.get_labels()[1]);
+          uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
+          frequent_edges_hash.insert(edge_hash);
         }
       }
     }
+
+    printf("freq edge hash size: %lu\n", frequent_edges_hash.size());
 
     step++;
   }

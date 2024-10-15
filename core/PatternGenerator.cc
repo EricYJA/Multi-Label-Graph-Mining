@@ -76,7 +76,7 @@ namespace Peregrine
    * Notice that only one (the last) is partially-labelled, with 3 fully-labelled
    * ones where the added vertex takes one of the pre-existing 3 labels.
    */
-  std::vector<SmallGraph> PatternGenerator::extend(const std::vector<SmallGraph> &from, bool vertex_based, bool overwrite_anti_edges)
+  std::vector<SmallGraph> PatternGenerator::extend(const std::vector<SmallGraph> &from, bool vertex_based, bool overwrite_anti_edges, std::unordered_set<uint64_t> frequent_edges_hash)
   {
     std::vector<SmallGraph> result;
     std::unordered_set<uint32_t> label_set;
@@ -88,6 +88,8 @@ namespace Peregrine
 
     // partially-labelled
     label_set.insert(static_cast<uint32_t>(-1));
+
+    printf("edge hash size: %lu\n", frequent_edges_hash.size());
 
     if (vertex_based)
     {
@@ -293,7 +295,7 @@ namespace Peregrine
 
         const auto &adj = p.true_adj_list;
 
-        // add edge between first pair of disconnected vertices in an indset
+        // 1. add edge between first pair of disconnected vertices in an indset
         for (const auto &indset : indsets)
         {
           for (uint32_t i = 0; i < indset.size(); ++i)
@@ -305,6 +307,15 @@ namespace Peregrine
               uint32_t v = indset[missing];
               if (!utils::search(adj.at(u), v))
               {
+
+                uint32_t head = std::min(p.label(u), p.label(v));
+                uint32_t tail = std::max(p.label(u), p.label(v));
+                uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
+                if (frequent_edges_hash.find(edge_hash) == frequent_edges_hash.end())
+                {
+                  continue;
+                }
+
                 // add edge here
                 auto new_adj(adj);
                 new_adj[u].push_back(v);
@@ -324,6 +335,7 @@ namespace Peregrine
           }
         }
 
+        // 2.
         // TODO: document this properly somewhere
         // add edge between disconnected vertices in different indsets if:
         //  * src vertex's indset id < dst vertex's indset id
@@ -345,6 +357,15 @@ namespace Peregrine
                 if (!utils::search(adj.at(u), v))
                 {
                   // add the edge
+
+                  uint32_t head = std::min(p.label(u), p.label(v));
+                  uint32_t tail = std::max(p.label(u), p.label(v));
+                  uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
+                  if (frequent_edges_hash.find(edge_hash) == frequent_edges_hash.end())
+                  {
+                    continue;
+                  }
+
                   auto new_adj(adj);
                   new_adj[u].push_back(v);
                   new_adj[v].push_back(u);
@@ -400,6 +421,15 @@ namespace Peregrine
             {
               std::vector<uint32_t> labels(p.labels);
               labels.push_back(l);
+
+              uint32_t head = std::min(p.label(src), l);
+              uint32_t tail = std::max(p.label(src), l);
+              uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
+              if (frequent_edges_hash.find(edge_hash) == frequent_edges_hash.end())
+              {
+                continue;
+              }
+
               result.emplace_back(new_adj, labels);
             }
           }
