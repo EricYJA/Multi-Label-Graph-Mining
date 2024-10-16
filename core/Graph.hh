@@ -39,6 +39,7 @@ namespace Peregrine
       friend class AnalyzedPattern;
       friend struct ::Peregrine::PatternGenerator;
       friend class ::Peregrine::DataGraph;
+      friend class PatternAnalyzer;
       std::unordered_map<uint32_t, std::vector<uint32_t>> true_adj_list;
       std::unordered_map<uint32_t, std::vector<uint32_t>> anti_adj_list;
       std::vector<uint32_t> labels;
