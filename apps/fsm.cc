@@ -108,7 +108,9 @@ int main(int argc, char *argv[])
         labels.push_back(dg.label(v));
       }
 
-      Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, labels);
+      std::pair<std::vector<uint32_t>, std::vector<uint32_t>> canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
+
+      Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, canonical_labeling_vseq.first);
       if (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end() && frequent_patterns_hash.size() > 0)
       {
         // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
@@ -117,9 +119,7 @@ int main(int argc, char *argv[])
       }
       Peregrine::AnalyzedPattern current_ap(current);
 
-      std::vector<uint32_t> canonical_labeling = Peregrine::Context::current_pattern->get_canonical_labeling(labels);
-
-      printf("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n\n",
+      printf("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
              original_mapping_str.c_str(),
              cm.to_string().c_str(),
              Peregrine::vec_to_string(labels).c_str(),
@@ -127,9 +127,10 @@ int main(int argc, char *argv[])
              current.bliss_hash(),
              (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end()),
              Peregrine::vec_to_string(current_ap.aut_map).c_str(),
-             Peregrine::vec_to_string(canonical_labeling).c_str());
+             Peregrine::vec_to_string(canonical_labeling_vseq.first).c_str(), 
+             Peregrine::vec_to_string(canonical_labeling_vseq.second).c_str());
 
-      a.map_with_aut(canonical_labeling, cm.mapping, current_ap.aut_map);
+      a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, current_ap.aut_map);
     };
 
     /* ---------- Matching and Filtering Result ---------- */

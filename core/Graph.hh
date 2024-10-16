@@ -1169,12 +1169,16 @@ namespace Peregrine
             nautsets += 1;
           }
 
-          if (labelling_type() == Graph::UNLABELLED) {
+          printf("Labeling type: %d\n", labelling_type());
+
+          // if (labelling_type() == Graph::UNLABELLED) {
             // only the unlabeled case need to do canonical labeling generation
-            auto aut_label_mappings = PO::getAutomorphisms(bliss_qg);
-            aut_unlabeled_mappings = aut_label_mappings;
-            aut_sorted_v = sorted_v;
-          }
+          auto aut_label_mappings = PO::getAutomorphisms(bliss_qg);
+          printf("Integrate Automorphism group size: %lu\n", aut_label_mappings.size());
+
+          aut_unlabeled_mappings = aut_label_mappings;
+          aut_sorted_v = sorted_v;
+          // }
         }
 
 
@@ -1270,43 +1274,61 @@ namespace Peregrine
         }
 
         auto aut_label_mappings = PO::getAutomorphisms(bliss_qg);
+        printf("Indy Check Unlabeled Automorphism group size: %lu\n", aut_label_mappings.size());
 
         aut_unlabeled_mappings = aut_label_mappings;
         aut_sorted_v = sorted_v;
         
       }
 
-      //generate the canonical order ot labels for the input labeling with the same structure
-      std::vector<uint32_t> get_canonical_labeling(std::vector<uint32_t> input_labels)
+      std::pair<std::vector<uint32_t>, std::vector<uint32_t>> get_canonical_labeling_and_vseq(std::vector<uint32_t> input_labels, std::vector<uint32_t> input_vseq)
       {
-        std::vector<uint32_t> result;
-        result = input_labels;
+        std::vector<uint32_t> mapped_vseq = input_vseq;
+        std::vector<uint32_t> mapped_labels = input_labels;
 
-        std::sort(result.begin(), result.end(), std::greater<int>());
-        
-        printf("Unlabeled Automorphism group size: %lu\n", aut_unlabeled_mappings.size());
-        for (auto &&f : aut_unlabeled_mappings)
-        {
-          utils::print_vector(f);
-
-          std::vector<uint32_t> mapped_labels(query_graph.num_vertices());
-          for (size_t i = 0; i < query_graph.num_vertices(); i++)
-          {
-            mapped_labels[i] = input_labels[aut_sorted_v[f[i]]];
+        if (is_clique()) {
+          std::vector<size_t> indices(input_labels.size());
+          for (size_t i = 0; i < indices.size(); ++i) {
+              indices[i] = i;
           }
-          printf("mapped_labels: ");
-          utils::print_vector(mapped_labels);
 
-          if (mapped_labels < result)
+          // Sort the indices based on the values in vector 'a'
+          std::sort(indices.begin(), indices.end(), [&input_labels](size_t i1, size_t i2) {
+              return input_labels[i1] < input_labels[i2];
+          });
+
+          // Apply the sorted order to both 'a' and 'b'
+          for (size_t i = 0; i < indices.size(); ++i) {
+              mapped_vseq[i] = input_vseq[indices[i]];
+              mapped_labels[i] = input_labels[indices[i]];
+          }
+
+        } else {
+          printf("Unlabeled Automorphism group size: %lu\n", aut_unlabeled_mappings.size());
+          for (auto &&f : aut_unlabeled_mappings)
           {
-            result = mapped_labels;
+            std::vector<uint32_t> tmp_mapped_labels(query_graph.num_vertices());
+            std::vector<uint32_t> tmp_mapped_vseq(query_graph.num_vertices());
+            for (size_t i = 0; i < query_graph.num_vertices(); i++)
+            {
+              tmp_mapped_labels[i] = input_labels[aut_sorted_v[f[i]]];
+              tmp_mapped_vseq[i] = input_vseq[aut_sorted_v[f[i]]];
+            }
+
+            if (tmp_mapped_labels < mapped_labels)
+            {
+              mapped_labels = tmp_mapped_labels;
+              mapped_vseq = tmp_mapped_vseq;
+            }
           }
         }
 
         printf("Canonical labels: ");
-        utils::print_vector(result);
+        utils::print_vector(mapped_labels);
+        printf("Canonical vseq: ");
+        utils::print_vector(mapped_vseq);
 
-        return result;
+        return std::make_pair(mapped_labels, mapped_vseq);
       }
 
       void get_rbi_v()
