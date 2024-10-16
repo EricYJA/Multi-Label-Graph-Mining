@@ -108,7 +108,7 @@ int main(int argc, char *argv[])
         labels.push_back(dg.label(v));
       }
 
-      std::pair<std::vector<uint32_t>, std::vector<uint32_t>> canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
+      std::pair<std::vector<uint32_t>, std::vector<uint32_t> > canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
 
       Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, canonical_labeling_vseq.first);
       if (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end() && frequent_patterns_hash.size() > 0)
@@ -127,7 +127,7 @@ int main(int argc, char *argv[])
              current.bliss_hash(),
              (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end()),
              Peregrine::vec_to_string(current_ap.aut_map).c_str(),
-             Peregrine::vec_to_string(canonical_labeling_vseq.first).c_str(), 
+             Peregrine::vec_to_string(canonical_labeling_vseq.first).c_str(),
              Peregrine::vec_to_string(canonical_labeling_vseq.second).c_str());
 
       a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, current_ap.aut_map);
