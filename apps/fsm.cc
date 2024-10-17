@@ -60,14 +60,14 @@ int main(int argc, char *argv[])
   std::vector<uint64_t> supports;
   std::vector<Peregrine::SmallGraph> freq_patterns;
 
-  printf("Modified unlabeled based matching\n");
+  DEBUG_PRINT("Modified unlabeled based matching\n");
 
   std::cout << k << "-FSM with threshold " << threshold << std::endl;
 
   Peregrine::DataGraph dg(data_graph_name);
 
-  printf("Data graph: %s\n", data_graph_name.c_str());
-  printf("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
+  DEBUG_PRINT("Data graph: %s\n", data_graph_name.c_str());
+  DEBUG_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
 
   /*----- Params for pruning ----- */
   std::unordered_set<uint64_t> frequent_edges_hash;
@@ -82,7 +82,7 @@ int main(int argc, char *argv[])
       for (auto &c : candidates)
       {
         c.set_labelling(Peregrine::Graph::LABELLED);
-        printf("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
+        DEBUG_PRINT("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
         frequent_patterns_hash.insert(c.bliss_hash());
       }
     }
@@ -93,7 +93,7 @@ int main(int argc, char *argv[])
     for (auto &p : patterns)
     {
       p.set_labelling(Peregrine::Graph::UNLABELLED);
-      printf("Initial ALL pattern: %s\n", p.to_string().c_str());
+      DEBUG_PRINT("Initial ALL pattern: %s\n", p.to_string().c_str());
     }
 
     /* ---------- Set User Process Function Handeling Complete Match ---------- */
@@ -114,21 +114,21 @@ int main(int argc, char *argv[])
       if (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end() && frequent_patterns_hash.size() > 0)
       {
         // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
-        printf("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
+        DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
         // return;
       }
       Peregrine::AnalyzedPattern current_ap(current);
 
-      printf("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
+      DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
              original_mapping_str.c_str(),
              cm.to_string().c_str(),
-             Peregrine::vec_to_string(labels).c_str(),
+             utils::vec_to_string(labels).c_str(),
              current.to_string().c_str(),
              current.bliss_hash(),
              (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end()),
-             Peregrine::vec_to_string(current_ap.aut_map).c_str(),
-             Peregrine::vec_to_string(canonical_labeling_vseq.first).c_str(),
-             Peregrine::vec_to_string(canonical_labeling_vseq.second).c_str());
+             utils::vec_to_string(current_ap.aut_map).c_str(),
+             utils::vec_to_string(canonical_labeling_vseq.first).c_str(),
+             utils::vec_to_string(canonical_labeling_vseq.second).c_str());
 
       a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, current_ap.aut_map);
     };
@@ -156,7 +156,7 @@ int main(int argc, char *argv[])
       }
     }
 
-    printf("freq edge hash size: %lu\n", frequent_edges_hash.size());
+    DEBUG_PRINT("freq edge hash size: %lu\n", frequent_edges_hash.size());
 
     step++;
   }

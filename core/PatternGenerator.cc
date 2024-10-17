@@ -89,7 +89,7 @@ namespace Peregrine
     // partially-labelled
     label_set.insert(static_cast<uint32_t>(-1));
 
-    printf("edge hash size: %lu\n", frequent_edges_hash.size());
+    DEBUG_PRINT("edge hash size: %lu\n", frequent_edges_hash.size());
 
     if (vertex_based)
     {

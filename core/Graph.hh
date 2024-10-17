@@ -154,7 +154,7 @@ namespace Peregrine
         {
           for (size_t i = 0; i < num_vertices(); i++)
           {
-              // printf("Adding vertex %ld with label %ld\n", i, labels[i]);
+              // DEBUG_PRINT("Adding vertex %ld with label %ld\n", i, labels[i]);
               bliss_qg.add_vertex(labels[i]);
           }
         }
@@ -185,7 +185,7 @@ namespace Peregrine
           canonical_labeling_str += std::to_string(canonical_labeling[i]) + " ";
         }
 
-        printf("Canonical labeling: %s bliss hash: %s\n", canonical_labeling_str.c_str(), std::to_string(bliss_qg.get_hash()).c_str());
+        DEBUG_PRINT("Canonical labeling: %s bliss hash: %s\n", canonical_labeling_str.c_str(), std::to_string(bliss_qg.get_hash()).c_str());
         
         // Copy the canonical labeling into a vector to avoid pointer lifetime issues
         std::vector<unsigned int> canonical_labeling_vec(canonical_labeling, canonical_labeling + bliss_qg.get_nof_vertices());
@@ -1169,12 +1169,12 @@ namespace Peregrine
             nautsets += 1;
           }
 
-          printf("Labeling type: %d\n", labelling_type());
+          DEBUG_PRINT("Labeling type: %d\n", labelling_type());
 
           // if (labelling_type() == Graph::UNLABELLED) {
             // only the unlabeled case need to do canonical labeling generation
           auto aut_label_mappings = PO::getAutomorphisms(bliss_qg);
-          printf("Integrate Automorphism group size: %lu\n", aut_label_mappings.size());
+          DEBUG_PRINT("Integrate Automorphism group size: %lu\n", aut_label_mappings.size());
 
           aut_unlabeled_mappings = aut_label_mappings;
           aut_sorted_v = sorted_v;
@@ -1274,7 +1274,7 @@ namespace Peregrine
         }
 
         auto aut_label_mappings = PO::getAutomorphisms(bliss_qg);
-        printf("Indy Check Unlabeled Automorphism group size: %lu\n", aut_label_mappings.size());
+        DEBUG_PRINT("Indy Check Unlabeled Automorphism group size: %lu\n", aut_label_mappings.size());
 
         aut_unlabeled_mappings = aut_label_mappings;
         aut_sorted_v = sorted_v;
@@ -1304,7 +1304,7 @@ namespace Peregrine
           }
 
         } else {
-          printf("Unlabeled Automorphism group size: %lu\n", aut_unlabeled_mappings.size());
+          DEBUG_PRINT("Unlabeled Automorphism group size: %lu\n", aut_unlabeled_mappings.size());
           for (auto &&f : aut_unlabeled_mappings)
           {
             std::vector<uint32_t> tmp_mapped_labels(query_graph.num_vertices());
@@ -1323,10 +1323,8 @@ namespace Peregrine
           }
         }
 
-        printf("Canonical labels: ");
-        utils::print_vector(mapped_labels);
-        printf("Canonical vseq: ");
-        utils::print_vector(mapped_vseq);
+        DEBUG_PRINT("Canonical labels: %s\n", utils::vec_to_string(mapped_labels).c_str());
+        DEBUG_PRINT("Canonical vseq: %s\n", utils::vec_to_string(mapped_vseq).c_str());
 
         return std::make_pair(mapped_labels, mapped_vseq);
       }
@@ -1342,7 +1340,7 @@ namespace Peregrine
         else
         {
           uint32_t v_count = query_graph.num_vertices();
-          // printf("get_rbi_v v_count: %d\n", v_count);
+          // DEBUG_PRINT("get_rbi_v v_count: %d\n", v_count);
           for (int32_t i = 1; i <= (1 << query_graph.num_vertices()) - 1; i++)
           {
             status = 0;
@@ -1687,7 +1685,7 @@ namespace Peregrine
       {
           get_rbi_v();
           std::vector<uint32_t> core_v(rbi_v.v_list());
-          // printf("build_rbi_graph core_v: %d\n", core_v.size());
+          // DEBUG_PRINT("build_rbi_graph core_v: %d\n", core_v.size());
 
           // special case for stars
           if (core_v.size() == 1) {

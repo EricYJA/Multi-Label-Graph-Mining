@@ -212,7 +212,7 @@ struct TestDomain
     {
       uint32_t u = m[i];
       uint32_t set = i; //Peregrine::Context::current_pattern->aut_map[i];
-      // printf("Simple Check setsize: %ld, curset %ld\n", sets.size(), set);
+      // DEBUG_PRINT("Simple Check setsize: %ld, curset %ld\n", sets.size(), set);
       sets[set].add(u);
     }
 
@@ -286,7 +286,7 @@ struct IndyDomain
     {
       uint32_t u = m[i];
       uint32_t set = i; //Peregrine::Context::current_pattern->aut_map[i];
-      // printf("Simple Check setsize: %ld, curset %ld\n", sets.size(), set);
+      // DEBUG_PRINT("Simple Check setsize: %ld, curset %ld\n", sets.size(), set);
       sets[set].add(u);
     }
 
@@ -299,8 +299,8 @@ struct IndyDomain
     {
       uint32_t u = m[i];
       uint32_t set = aut_map[i];
-      // printf("Simple Check setsize: %lu, curset %u, u:%u\n", sets.size(), set, u);
-      // printf("get_support: %ld\n", get_support());
+      // DEBUG_PRINT("Simple Check setsize: %lu, curset %u, u:%u\n", sets.size(), set, u);
+      // DEBUG_PRINT("get_support: %ld\n", get_support());
       sets[set].add(u);
     }
   }
@@ -330,7 +330,7 @@ struct IndyDomain
       m = std::max(m, sets[i].cardinality());
     }
 
-    printf("Support: %ld, Max: %ld\n", s, m);
+    DEBUG_PRINT("Support: %ld, Max: %ld\n", s, m);
 
     return s;
   }
