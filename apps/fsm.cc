@@ -75,6 +75,9 @@ int main(int argc, char *argv[])
     std::vector<Peregrine::SmallGraph> patterns = {Peregrine::PatternGenerator::star(2)};
     patterns.front().set_labelling(Peregrine::Graph::DISCOVER_LABELS);
     auto psupps = Peregrine::match<Peregrine::Pattern, DiscoveryDomain<1>, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
+
+    INFO_PRINT("Initial discovery MNI size: %lu\n", psupps.size());
+
     for (const auto &[p, supp] : psupps)
     {
       if (supp >= threshold)
@@ -83,6 +86,8 @@ int main(int argc, char *argv[])
         supports.push_back(supp);
       }
     }
+
+    INFO_PRINT("Initial discovery frequent size: %lu\n", freq_patterns.size());
   }
 
   std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy);
@@ -97,6 +102,8 @@ int main(int argc, char *argv[])
     supports.clear();
     auto psupps = Peregrine::match<Peregrine::Pattern, Domain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
 
+    INFO_PRINT("Step %u MNI size: %lu\n", step, psupps.size());
+
     for (const auto &[p, supp] : psupps)
     {
       if (supp >= threshold)
@@ -105,6 +112,8 @@ int main(int argc, char *argv[])
         supports.push_back(supp);
       }
     }
+
+    INFO_PRINT("Step %u frequent size: %lu\n", step, freq_patterns.size());
 
     patterns = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy);
     step += 1;
