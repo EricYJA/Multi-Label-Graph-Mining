@@ -111,12 +111,12 @@ int main(int argc, char *argv[])
       std::pair<std::vector<uint32_t>, std::vector<uint32_t> > canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
 
       Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, canonical_labeling_vseq.first);
-      if (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end() && frequent_patterns_hash.size() > 0)
-      {
-        // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
-        DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
-        // return;
-      }
+      // if (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end() && frequent_patterns_hash.size() > 0)
+      // {
+      //   // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
+      //   DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
+      //   // return;
+      // }
       Peregrine::AnalyzedPattern current_ap(current);
 
       DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",

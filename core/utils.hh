@@ -1,3 +1,4 @@
+#pragma once
 #ifndef UTILS_HH
 #define UTILS_HH
 
@@ -84,7 +85,7 @@ void print_vector(const std::vector<T> &v)
     std::cout << std::endl;
 }
 
-std::string vec_to_string(std::vector<uint32_t> p)
+inline std::string vec_to_string(std::vector<uint32_t> p)
 {
   std::string res;
   for (auto v : p)
