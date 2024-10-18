@@ -1,0 +1,119 @@
+Command: bin/fsm data/citeseer 4 300 8
+4-FSM with threshold 300
+2024-10-18 16:31:06 Memory Usage:  5948 KB
+-------
+ENGINE: match_multi finished after 0.145147s
+Step 1: 21 matched patterns
+Step 1: 5 frequent patterns
+-------
+ENGINE: match_multi finished after 1.84917s
+2024-10-18 16:31:09 Memory Usage:  8512 KB
+2024-10-18 16:31:12 Memory Usage: 10084 KB
+2024-10-18 16:31:15 Memory Usage: 13232 KB
+2024-10-18 16:31:18 Memory Usage: 17192 KB
+2024-10-18 16:31:21 Memory Usage: 17192 KB
+2024-10-18 16:31:24 Memory Usage: 17192 KB
+2024-10-18 16:31:28 Memory Usage: 17192 KB
+2024-10-18 16:31:31 Memory Usage: 17192 KB
+2024-10-18 16:31:34 Memory Usage: 17192 KB
+2024-10-18 16:31:37 Memory Usage: 17192 KB
+2024-10-18 16:31:40 Memory Usage: 17192 KB
+2024-10-18 16:31:43 Memory Usage: 17192 KB
+2024-10-18 16:31:46 Memory Usage: 17192 KB
+2024-10-18 16:31:49 Memory Usage: 17192 KB
+2024-10-18 16:31:52 Memory Usage: 17192 KB
+2024-10-18 16:31:55 Memory Usage: 17192 KB
+2024-10-18 16:31:59 Memory Usage: 17192 KB
+2024-10-18 16:32:02 Memory Usage: 17192 KB
+2024-10-18 16:32:05 Memory Usage: 17192 KB
+2024-10-18 16:32:08 Memory Usage: 17192 KB
+2024-10-18 16:32:11 Memory Usage: 17192 KB
+2024-10-18 16:32:14 Memory Usage: 17192 KB
+2024-10-18 16:32:17 Memory Usage: 17192 KB
+2024-10-18 16:32:20 Memory Usage: 17192 KB
+2024-10-18 16:32:23 Memory Usage: 17192 KB
+2024-10-18 16:32:26 Memory Usage: 17192 KB
+2024-10-18 16:32:30 Memory Usage: 17192 KB
+2024-10-18 16:32:33 Memory Usage: 17192 KB
+2024-10-18 16:32:36 Memory Usage: 17192 KB
+2024-10-18 16:32:39 Memory Usage: 17192 KB
+2024-10-18 16:32:42 Memory Usage: 17192 KB
+2024-10-18 16:32:45 Memory Usage: 17192 KB
+2024-10-18 16:32:48 Memory Usage: 17192 KB
+2024-10-18 16:32:51 Memory Usage: 17192 KB
+2024-10-18 16:32:54 Memory Usage: 17192 KB
+2024-10-18 16:32:57 Memory Usage: 17192 KB
+2024-10-18 16:33:00 Memory Usage: 17192 KB
+2024-10-18 16:33:04 Memory Usage: 17192 KB
+2024-10-18 16:33:07 Memory Usage: 17192 KB
+2024-10-18 16:33:10 Memory Usage: 17192 KB
+2024-10-18 16:33:13 Memory Usage: 17192 KB
+2024-10-18 16:33:16 Memory Usage: 17192 KB
+2024-10-18 16:33:19 Memory Usage: 17192 KB
+2024-10-18 16:33:22 Memory Usage: 17192 KB
+2024-10-18 16:33:25 Memory Usage: 17192 KB
+2024-10-18 16:33:28 Memory Usage: 17192 KB
+2024-10-18 16:33:31 Memory Usage: 17192 KB
+2024-10-18 16:33:34 Memory Usage: 17192 KB
+2024-10-18 16:33:38 Memory Usage: 17192 KB
+2024-10-18 16:33:41 Memory Usage: 17192 KB
+2024-10-18 16:33:44 Memory Usage: 17192 KB
+Step 2: 5 matched patterns
+Step 2: 2 frequent patterns
+-------
+ENGINE: match_multi finished after 157.838s
+2024-10-18 16:33:47 Memory Usage: 18152 KB
+2024-10-18 16:33:50 Memory Usage: 18152 KB
+2024-10-18 16:33:53 Memory Usage: 18152 KB
+2024-10-18 16:33:56 Memory Usage: 18152 KB
+2024-10-18 16:33:59 Memory Usage: 18152 KB
+2024-10-18 16:34:02 Memory Usage: 18152 KB
+2024-10-18 16:34:05 Memory Usage: 18152 KB
+2024-10-18 16:34:09 Memory Usage: 18152 KB
+2024-10-18 16:34:12 Memory Usage: 18152 KB
+2024-10-18 16:34:15 Memory Usage: 18152 KB
+2024-10-18 16:34:18 Memory Usage: 18152 KB
+2024-10-18 16:34:21 Memory Usage: 18152 KB
+2024-10-18 16:34:24 Memory Usage: 18152 KB
+2024-10-18 16:34:27 Memory Usage: 18152 KB
+2024-10-18 16:34:30 Memory Usage: 18152 KB
+2024-10-18 16:34:33 Memory Usage: 18152 KB
+2024-10-18 16:34:36 Memory Usage: 18152 KB
+2024-10-18 16:34:39 Memory Usage: 18152 KB
+2024-10-18 16:34:43 Memory Usage: 18152 KB
+2024-10-18 16:34:46 Memory Usage: 18152 KB
+2024-10-18 16:34:49 Memory Usage: 18152 KB
+2024-10-18 16:34:52 Memory Usage: 18152 KB
+2024-10-18 16:34:55 Memory Usage: 18152 KB
+2024-10-18 16:34:58 Memory Usage: 18152 KB
+2024-10-18 16:35:01 Memory Usage: 18152 KB
+2024-10-18 16:35:04 Memory Usage: 18152 KB
+2024-10-18 16:35:07 Memory Usage: 18152 KB
+2024-10-18 16:35:10 Memory Usage: 18152 KB
+2024-10-18 16:35:14 Memory Usage: 18152 KB
+2024-10-18 16:35:17 Memory Usage: 18152 KB
+2024-10-18 16:35:20 Memory Usage: 18152 KB
+2024-10-18 16:35:23 Memory Usage: 18152 KB
+2024-10-18 16:35:26 Memory Usage: 18152 KB
+2024-10-18 16:35:29 Memory Usage: 18152 KB
+2024-10-18 16:35:32 Memory Usage: 18152 KB
+2024-10-18 16:35:35 Memory Usage: 18152 KB
+2024-10-18 16:35:38 Memory Usage: 18152 KB
+2024-10-18 16:35:41 Memory Usage: 18152 KB
+2024-10-18 16:35:45 Memory Usage: 18152 KB
+2024-10-18 16:35:48 Memory Usage: 18152 KB
+2024-10-18 16:35:51 Memory Usage: 18152 KB
+2024-10-18 16:35:54 Memory Usage: 18152 KB
+2024-10-18 16:35:57 Memory Usage: 18152 KB
+2024-10-18 16:36:00 Memory Usage: 18152 KB
+2024-10-18 16:36:03 Memory Usage: 18152 KB
+2024-10-18 16:36:06 Memory Usage: 18152 KB
+2024-10-18 16:36:09 Memory Usage: 18152 KB
+2024-10-18 16:36:12 Memory Usage: 18152 KB
+2024-10-18 16:36:15 Memory Usage: 18152 KB
+2024-10-18 16:36:19 Memory Usage: 18152 KB
+2024-10-18 16:36:22 Memory Usage: 18152 KB
+2024-10-18 16:36:25 Memory Usage: 18152 KB
+2024-10-18 16:36:28 Memory Usage: 18152 KB
+2024-10-18 16:36:31 Memory Usage: 18152 KB
+2024-10-18 16:36:34 Memory Usage: 18152 KB

@@ -1,0 +1,55 @@
+Command: bin/fsm data/citeseer 3 300 8
+3-FSM with threshold 300
+2024-10-18 15:43:03 Memory Usage:  5732 KB
+-------
+ENGINE: match_multi finished after 0.075127s
+Step 1: 21 matched patterns
+Step 1: 5 frequent patterns
+-------
+ENGINE: match_multi finished after 0.963643s
+2024-10-18 15:43:06 Memory Usage: 12640 KB
+2024-10-18 15:43:09 Memory Usage: 24512 KB
+2024-10-18 15:43:12 Memory Usage: 37180 KB
+2024-10-18 15:43:15 Memory Usage: 37708 KB
+2024-10-18 15:43:18 Memory Usage: 38232 KB
+2024-10-18 15:43:21 Memory Usage: 38232 KB
+2024-10-18 15:43:24 Memory Usage: 38232 KB
+2024-10-18 15:43:27 Memory Usage: 38232 KB
+2024-10-18 15:43:30 Memory Usage: 38232 KB
+2024-10-18 15:43:33 Memory Usage: 38232 KB
+2024-10-18 15:43:36 Memory Usage: 38232 KB
+2024-10-18 15:43:39 Memory Usage: 38232 KB
+2024-10-18 15:43:42 Memory Usage: 38232 KB
+2024-10-18 15:43:45 Memory Usage: 38232 KB
+2024-10-18 15:43:48 Memory Usage: 38232 KB
+2024-10-18 15:43:51 Memory Usage: 38232 KB
+2024-10-18 15:43:55 Memory Usage: 38232 KB
+2024-10-18 15:43:58 Memory Usage: 38232 KB
+2024-10-18 15:44:01 Memory Usage: 38496 KB
+2024-10-18 15:44:04 Memory Usage: 38496 KB
+2024-10-18 15:44:07 Memory Usage: 38496 KB
+2024-10-18 15:44:10 Memory Usage: 38496 KB
+2024-10-18 15:44:13 Memory Usage: 38496 KB
+2024-10-18 15:44:16 Memory Usage: 38496 KB
+2024-10-18 15:44:19 Memory Usage: 38496 KB
+2024-10-18 15:44:22 Memory Usage: 38496 KB
+2024-10-18 15:44:25 Memory Usage: 38496 KB
+2024-10-18 15:44:28 Memory Usage: 38496 KB
+2024-10-18 15:44:31 Memory Usage: 38496 KB
+2024-10-18 15:44:34 Memory Usage: 38496 KB
+2024-10-18 15:44:37 Memory Usage: 38496 KB
+2024-10-18 15:44:40 Memory Usage: 38496 KB
+2024-10-18 15:44:43 Memory Usage: 38496 KB
+2024-10-18 15:44:46 Memory Usage: 38496 KB
+2024-10-18 15:44:49 Memory Usage: 38496 KB
+2024-10-18 15:44:52 Memory Usage: 38496 KB
+2024-10-18 15:44:55 Memory Usage: 38496 KB
+Step 2: 124 matched patterns
+Step 2: 2 frequent patterns
+-------
+ENGINE: match_multi finished after 112.992s
+Step 3: 776 matched patterns
+Step 3: 2 frequent patterns
+2 frequent patterns: 
+[1,1-2,1][1,1-4,1][2,1-3,1]: 335
+[1,0-2,0][1,0-4,0][2,0-3,0]: 303

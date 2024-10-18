@@ -1,0 +1,21 @@
+Command: bin/fsm data/test-small 3 3 8
+3-FSM with threshold 3
+-------
+ENGINE: match_multi finished after 0.000889s
+Step 1: 5 matched patterns
+Step 1: 4 frequent patterns
+-------
+ENGINE: match_multi finished after 0.00191s
+2024-10-18 15:42:48 Memory Usage:  7212 KB
+Step 2: 13 matched patterns
+Step 2: 4 frequent patterns
+-------
+ENGINE: match_multi finished after 0.009915s
+Step 3: 34 matched patterns
+Step 3: 5 frequent patterns
+5 frequent patterns: 
+[1,1-2,2][1,1-3,3][2,2-3,3]: 4
+[1,2-2,2][1,2-3,2][2,2-3,2]: 3
+[1,2-2,2][1,2-4,2][2,2-3,2]: 5
+[1,1-2,3][1,1-4,2][2,3-3,2]: 4
+[1,2-2,3][1,2-4,1][2,3-3,1]: 3
