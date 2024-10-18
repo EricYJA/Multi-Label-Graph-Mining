@@ -18,6 +18,12 @@
     #define DEBUG_PRINT(fmt, ...) // Do nothing
 #endif
 
+#ifdef INFO
+    #define INFO_PRINT(fmt, ...) printf(fmt, ##__VA_ARGS__)
+#else
+    #define INFO_PRINT(fmt, ...) // Do nothing
+#endif
+
 namespace utils
 {
 

@@ -138,6 +138,8 @@ int main(int argc, char *argv[])
     supports.clear();
     auto psupps = Peregrine::match<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
 
+    INFO_PRINT("Step %u: %lu frequent patterns\n", step, psupps.size());
+
     for (const auto &[p, supp] : psupps)
     {
       if (supp >= threshold)
