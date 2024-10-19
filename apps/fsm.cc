@@ -59,6 +59,7 @@ int main(int argc, char *argv[])
 
   std::vector<uint64_t> supports;
   std::vector<Peregrine::SmallGraph> freq_patterns;
+  std::vector<Peregrine::SmallGraph> infrequent_patterns;
 
   DEBUG_PRINT("Modified unlabeled based matching\n");
 
@@ -72,6 +73,7 @@ int main(int argc, char *argv[])
   /*----- Params for pruning ----- */
   std::unordered_set<uint64_t> frequent_edges_hash;
   std::unordered_set<uint64_t> frequent_patterns_hash;
+  std::unordered_set<uint64_t> infrequent_patterns_hash;
 
   while (step <= k)
   {
@@ -79,10 +81,29 @@ int main(int argc, char *argv[])
     if (!freq_patterns.empty() && !frequent_edges_hash.empty() && step > 1)
     {
       std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false, frequent_edges_hash);
+
+      std::vector<Peregrine::SmallGraph> candidates_unlabeled = Peregrine::PatternGenerator::extend(infrequent_patterns, extension_strategy, false, frequent_edges_hash);
+
+      // TODO: use bliss hash for pruning for now, should fine a faster isomorphic checking for unlabeled marching
+      // May use VF2++ for isomorphic checking ref https://www.sciencedirect.com/science/article/pii/S0166218X18300829
+
+      for (auto &c : candidates_unlabeled)
+      {
+        c.set_labelling(Peregrine::Graph::UNLABELLED);
+        infrequent_patterns_hash.insert(c.bliss_hash());
+      }
+
       for (auto &c : candidates)
       {
         c.set_labelling(Peregrine::Graph::LABELLED);
         DEBUG_PRINT("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
+        INFO_PRINT("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
+
+        if (infrequent_patterns_hash.find(c.bliss_hash()) != infrequent_patterns_hash.end()) {
+          // if the candidate is not frequent, skip it
+          continue;
+        }
+
         frequent_patterns_hash.insert(c.bliss_hash());
       }
     }
@@ -155,6 +176,8 @@ int main(int argc, char *argv[])
           uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
           frequent_edges_hash.insert(edge_hash);
         }
+      } else {
+        infrequent_patterns.push_back(p);
       }
     }
 
