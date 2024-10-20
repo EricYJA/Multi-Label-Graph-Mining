@@ -153,6 +153,12 @@ namespace Peregrine
     }
   }
 
+    DataGraph::DataGraph(const std::string &e_path_str, const std::string &v_multi_valued_path_str)
+  {
+    // TODO directly read from the raw file, the convert file time is negligible
+    // load the multi-valued one label file here. Do the conversion here
+  }
+
   DataGraph::DataGraph(DataGraph &&other)
     : rbi(other.rbi),
       vertex_count(other.vertex_count),
@@ -245,6 +251,16 @@ namespace Peregrine
     return labels[dv];
   }
 
+  std::vector<uint32_t> &DataGraph::extended_labels(uint32_t dv)
+  {
+    if (extended_labels_map.find(dv) == extended_labels_map.end())
+    {
+      DEBUG_PRINT("WARNING: No extended labels for vertex %u\n", dv);
+    }
+
+    return extended_labels_map[dv];
+  }
+
   uint32_t DataGraph::vmap_at(unsigned vgsi, uint32_t v, unsigned qsi) const
   {
     return rbi.vmap[vgsi][v][qsi];
@@ -269,4 +285,49 @@ namespace Peregrine
   {
     return edge_count;
   }
+
+uint32_t DataGraph::get_estimate_memory_usage() const
+{
+    uint32_t memory_usage = 0;
+
+    // Direct data members
+    memory_usage += sizeof(vertex_count);
+    memory_usage += sizeof(edge_count);
+    memory_usage += sizeof(forest_count);
+    memory_usage += sizeof(labelled_graph);
+    memory_usage += sizeof(label_range);
+    memory_usage += sizeof(known_labels);
+    memory_usage += sizeof(rbi);
+    memory_usage += sizeof(new_label);
+
+    // Labels and ids arrays, accounting for dynamic memory
+    if (labels) {
+        memory_usage += sizeof(uint32_t) * (vertex_count + 1);  // Dynamic memory for labels array
+    }
+    if (ids) {
+        memory_usage += sizeof(uint32_t) * (vertex_count + 1);  // Dynamic memory for ids array
+    }
+
+    // data_graph array
+    if (data_graph) {
+        memory_usage += sizeof(adjlist) * (vertex_count + 1);  // Dynamic memory for data_graph array
+    }
+
+    // graph_in_memory array
+    if (graph_in_memory) {
+        memory_usage += sizeof(uint32_t) * 2 * edge_count;  // Dynamic memory for graph_in_memory
+    }
+
+    // Size of known_labels unordered_set
+    memory_usage += sizeof(uint32_t) * known_labels.size();
+
+    // Extended labels map: dynamic size for each key-value pair in the map
+    for (const auto& vec : extended_labels_map) {
+        memory_usage += sizeof(uint32_t);  // Size of the key (uint32_t)
+        memory_usage += sizeof(uint32_t) * vec.second.capacity();  // Size of the vector (its dynamic array)
+    }
+
+    return memory_usage;
+}
+
 }

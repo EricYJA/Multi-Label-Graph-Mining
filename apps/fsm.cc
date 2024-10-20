@@ -67,8 +67,8 @@ int main(int argc, char *argv[])
 
   Peregrine::DataGraph dg(data_graph_name);
 
-  DEBUG_PRINT("Data graph: %s\n", data_graph_name.c_str());
-  DEBUG_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
+  INFO_PRINT("Data graph: %s estimate size: %d B\n", data_graph_name.c_str(), dg.get_estimate_memory_usage());
+  INFO_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
 
   /*----- Params for pruning ----- */
   std::unordered_set<uint64_t> frequent_edges_hash;
@@ -86,6 +86,8 @@ int main(int argc, char *argv[])
 
       // TODO: use bliss hash for pruning for now, should fine a faster isomorphic checking for unlabeled marching
       // May use VF2++ for isomorphic checking ref https://www.sciencedirect.com/science/article/pii/S0166218X18300829
+      // VF2++ can generate vertex mapping for label reordering
+      // May use eigen valus and degree sequence for isomorphic checking https://deepblue.lib.umich.edu/bitstream/handle/2027.42/135469/blms0321.pdf]
 
       for (auto &c : candidates_unlabeled)
       {

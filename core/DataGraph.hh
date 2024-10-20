@@ -27,6 +27,7 @@ namespace Peregrine
   {
    public:
     DataGraph(const std::string &data_graph_path);
+    DataGraph(const std::string &e_path_str, const std::string &v_multi_valued_path_str);
     DataGraph(const SmallGraph &p);
     DataGraph(DataGraph &&other);
     DataGraph(DataGraph &) = delete;
@@ -47,9 +48,11 @@ namespace Peregrine
     const std::vector<std::vector<uint32_t>> &get_qs(unsigned fi) const;
     uint32_t vmap_at(unsigned fi, uint32_t v, unsigned qsi) const;
     uint32_t label(uint32_t dv) const;
+    std::vector<uint32_t> &extended_labels(uint32_t dv);
     const std::vector<uint32_t> &get_qo(uint32_t fi) const;
     uint32_t original_id(uint32_t v) const;
     const std::pair<uint32_t, uint32_t> &get_label_range() const;
+    uint32_t get_estimate_memory_usage() const;
 
     AnalyzedPattern rbi;
     uint32_t new_label;
@@ -61,6 +64,7 @@ namespace Peregrine
     unsigned forest_count;
     bool labelled_graph = false;
     std::unique_ptr<uint32_t[]> labels;
+    std::unordered_map<uint32_t, std::vector<uint32_t>> extended_labels_map;
     std::pair<uint32_t, uint32_t> label_range;
     std::unique_ptr<uint32_t[]> ids;
     std::unique_ptr<adjlist[]> data_graph;
