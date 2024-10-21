@@ -186,28 +186,35 @@ namespace Peregrine
     std::vector<uint32_t> local_labels;
     std::unordered_map<uint32_t, std::vector<uint32_t>> local_extended_labels_map;
     // for reading vertices only
+    // load graph in memory and store labels
+    // TODO do not use unordered_map for storing the labels, set a fixed number to do it
     std::ifstream v_file(v_multi_valued_path_str);
     if (!v_file.is_open()) {
         std::cerr << "Error: Could not open file " << v_multi_valued_path_str << std::endl;
-        return {};
+        exit(1);
     }
 
     while (std::getline(v_file, line)) {
         std::stringstream ss(line);
         int vertexId;
         ss >> vertexId;  // First column is the vertex ID
-        std::vector<int> current_v_labels;
-        int label;
+        int num_label = 0;
 
         // Read the rest of the labels for the vertex
-        while (ss >> label) {
-            current_v_labels.push_back(label);
+        int bool_label;
+        while (ss >> bool_label) {
+          num_label++;
+          if (bool_label == 1) {
+            local_extended_labels_map[vertexId].push_back(num_label);
+          }
         }
 
         // Store the labels for the vertex in the map
-        local_labels[vertexId] = current_v_labels;
-        local_extended_labels_map[vertexId] = current_v_labels;
+        local_labels[vertexId] = local_extended_labels_map[vertexId].front();
     }
+
+    // writing to the class members
+    // Peregrine writes the data graph in memory arrays instead of files 
 
   }
 

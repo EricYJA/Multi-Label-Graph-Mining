@@ -483,6 +483,7 @@ namespace Peregrine
           case Graph::LABELLED:
           case Graph::UNLABELLED:
           // Eric: temporary fix for the multi
+          // Always use multi as it would add new entries to the MNI table map
             multi.emplace_back(p);
             break;
           case Graph::PARTIALLY_LABELLED:

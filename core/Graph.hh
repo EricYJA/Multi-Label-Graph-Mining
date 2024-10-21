@@ -1169,7 +1169,7 @@ namespace Peregrine
             nautsets += 1;
           }
 
-          DEBUG_PRINT("Labeling type: %d\n", labelling_type());
+          INFO_PRINT("Canonical gen pattern Labeling type: %d\n", labelling_type());
 
           // if (labelling_type() == Graph::UNLABELLED) {
             // only the unlabeled case need to do canonical labeling generation
@@ -1274,7 +1274,9 @@ namespace Peregrine
         }
 
         auto aut_label_mappings = PO::getAutomorphisms(bliss_qg);
-        DEBUG_PRINT("Indy Check Unlabeled Automorphism group size: %lu\n", aut_label_mappings.size());
+        DEBUG_PRINT("Function call gen canonical: Check Unlabeled Automorphism group size: %lu\n", aut_label_mappings.size());
+
+        INFO_PRINT("Function call gen canonical");
 
         aut_unlabeled_mappings = aut_label_mappings;
         aut_sorted_v = sorted_v;
