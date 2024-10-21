@@ -66,9 +66,9 @@ namespace Peregrine
     std::unique_ptr<uint32_t[]> labels;
     std::unordered_map<uint32_t, std::vector<uint32_t>> extended_labels_map;
     std::pair<uint32_t, uint32_t> label_range;
-    std::unique_ptr<uint32_t[]> ids;
-    std::unique_ptr<adjlist[]> data_graph;
-    std::unique_ptr<uint32_t[]> graph_in_memory;
+    std::unique_ptr<uint32_t[]> ids; // original id
+    std::unique_ptr<adjlist[]> data_graph; // adjacency list
+    std::unique_ptr<uint32_t[]> graph_in_memory; // intermediate storage for data_graph
     std::unordered_set<uint32_t> known_labels;
   };
 }

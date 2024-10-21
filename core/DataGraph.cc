@@ -84,6 +84,10 @@ namespace Peregrine
       uint64_t body_count = data_count-3;
       graph_in_memory = std::make_unique<uint32_t[]>(body_count);
 
+      INFO_PRINT("Data graph has %u vertices and %lu edges\n", vertex_count, edge_count);
+      INFO_PRINT("Data graph file size: %lu B\n", file_size);
+      INFO_PRINT("Data graph body size: %lu B\n", body_count);
+
       uint64_t curr_read_offset = 0;
       uint64_t read_batch_size = 2147479552;
       while (curr_read_offset/4 <= body_count)
@@ -155,8 +159,56 @@ namespace Peregrine
 
     DataGraph::DataGraph(const std::string &e_path_str, const std::string &v_multi_valued_path_str)
   {
-    // TODO directly read from the raw file, the convert file time is negligible
-    // load the multi-valued one label file here. Do the conversion here
+    std::unordered_map<uint32_t, std::vector<uint32_t>> local_adj_list;
+    // for reading edges only 
+    std::ifstream e_file(e_path_str);
+    if (!e_file.is_open()) {
+        std::cerr << "Error: Could not open file " << e_path_str << std::endl;
+        exit(1);
+    }
+
+    edge_count = 0;
+    int u, v;
+    std::string line;
+    
+    while (std::getline(e_file, line)) {
+        std::stringstream ss(line);
+        if (ss >> u >> v) {
+            // process edge u-v here
+            local_adj_list[u].push_back(v);
+            local_adj_list[v].push_back(u);
+            edge_count++;
+        }
+    }
+
+    e_file.close();
+
+    std::vector<uint32_t> local_labels;
+    std::unordered_map<uint32_t, std::vector<uint32_t>> local_extended_labels_map;
+    // for reading vertices only
+    std::ifstream v_file(v_multi_valued_path_str);
+    if (!v_file.is_open()) {
+        std::cerr << "Error: Could not open file " << v_multi_valued_path_str << std::endl;
+        return {};
+    }
+
+    while (std::getline(v_file, line)) {
+        std::stringstream ss(line);
+        int vertexId;
+        ss >> vertexId;  // First column is the vertex ID
+        std::vector<int> current_v_labels;
+        int label;
+
+        // Read the rest of the labels for the vertex
+        while (ss >> label) {
+            current_v_labels.push_back(label);
+        }
+
+        // Store the labels for the vertex in the map
+        local_labels[vertexId] = current_v_labels;
+        local_extended_labels_map[vertexId] = current_v_labels;
+    }
+
   }
 
   DataGraph::DataGraph(DataGraph &&other)
