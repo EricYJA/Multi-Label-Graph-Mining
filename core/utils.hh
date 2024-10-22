@@ -13,6 +13,8 @@
 #include <sys/time.h>
 #include <mutex>
 
+#define INVALID32 0xFFFFFFFF
+
 #ifdef DEBUG
     #define DEBUG_PRINT(fmt, ...) printf(fmt, ##__VA_ARGS__)
 #else

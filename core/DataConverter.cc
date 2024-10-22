@@ -202,7 +202,7 @@ namespace Peregrine
       }
     }
     
-    void convert_data(const std::string &edge_file, const std::string &label_file, const std::string &out_dir)
+    void convert_data(const std::string &edge_file, const std::string &label_file, const std::string &out_dir, bool is_multi_valued)
     {
       auto t1 = utils::get_timestamp();
     
@@ -421,33 +421,87 @@ namespace Peregrine
       // associate labels if they exist
       if (file_exists(label_file))
       {
-        auto t15 = utils::get_timestamp();
+        if (!is_multi_valued)
         {
-          std::ifstream ifile(label_file.c_str());
-    
-          std::string output_labels(out_dir + "/labels.bin");
-          std::ofstream ofile(output_labels.c_str(), std::ios::binary | std::ios::trunc);
-    
-          std::string line;
-          while (std::getline(ifile, line))
+          auto t15 = utils::get_timestamp();
           {
-            // easy to predict properly
-            if (line[0] == '#') continue;
-            std::istringstream iss(line);
-    
-            uint32_t u;
-            uint32_t new_u_label[2];
-            iss >> u >> new_u_label[1];
-            new_u_label[0] = ids_rev_map[u]+1;
-    
-            if (new_u_label[0] != 0) // ids_rev_map[u] != -1
+            std::ifstream ifile(label_file.c_str());
+      
+            std::string output_labels(out_dir + "/labels.bin");
+            std::ofstream ofile(output_labels.c_str(), std::ios::binary | std::ios::trunc);
+      
+            std::string line;
+            while (std::getline(ifile, line))
             {
-              ofile.write(reinterpret_cast<char *>(&new_u_label[0]), 2*sizeof(uint32_t));
+              // easy to predict properly
+              if (line[0] == '#') continue;
+              std::istringstream iss(line);
+      
+              uint32_t u;
+              uint32_t new_u_label[2];
+              iss >> u >> new_u_label[1];
+              new_u_label[0] = ids_rev_map[u]+1;
+      
+              if (new_u_label[0] != 0) // ids_rev_map[u] != -1
+              {
+                ofile.write(reinterpret_cast<char *>(&new_u_label[0]), 2*sizeof(uint32_t));
+              }
             }
           }
+          auto t16 = utils::get_timestamp();
+          utils::Log{} << "Converted single labeled labels to binary format in " << (t16-t15)/1e6 << "s" << "\n";
+        } else {
+          // process the multi-valued labels
+          // please check whether the labels are multi-hot encoded or raw labels
+          // example of multi-hot encoded labels:
+          // id: 12 labels: 1 0 0 0 0 0 1 1 0 0 0 1 
+          // example of raw labels:
+          // id: 12 labels: 1 6 7 11
+          // Here we only consider the multi-hot encoded labels and store it as raw labels format
+          auto t15 = utils::get_timestamp();
+          {
+            std::ifstream ifile(label_file.c_str());
+      
+            std::string output_labels(out_dir + "/labels.bin");
+            std::ofstream ofile(output_labels.c_str(), std::ios::binary | std::ios::trunc);
+      
+            std::string line;
+            while (std::getline(ifile, line))
+            {
+              // skip comment line 
+              if (line[0] == '#') continue;
+              std::istringstream iss(line);
+      
+              uint32_t u; // vertex id
+              std::vector<uint32_t> labels(MAX_LABELS + 1, INVALID32);
+              
+              // read the vertex id
+              iss >> u;
+
+              // Read up to MAX_LABELS labels for the vertex
+              uint32_t label_num_value = 1;
+              uint32_t label_idx = 1;
+              uint32_t tmp_label;
+              while (label_idx <= MAX_LABELS && iss >> tmp_label) {
+                  if (tmp_label == 1) {
+                      labels[label_idx] = label_num_value;
+                      label_idx++;
+                  } 
+
+                  label_num_value++;
+              }
+
+              labels[0] = ids_rev_map[u]+1;
+              
+              if (labels[0] != 0) // ids_rev_map[u] != -1
+              {
+                ofile.write(reinterpret_cast<char *>(labels.data()), (MAX_LABELS+1)*sizeof(uint32_t));
+              }
+            }
+          }
+          auto t16 = utils::get_timestamp();
+          utils::Log{} << "Converted single labeled labels to binary format in " << (t16-t15)/1e6 << "s" << "\n";
         }
-        auto t16 = utils::get_timestamp();
-        utils::Log{} << "Converted labels to binary format in " << (t16-t15)/1e6 << "s" << "\n";
       }
     
       // write ID map

@@ -10,6 +10,7 @@
 #include <stdint.h> // uint32_t
 
 #include "Graph.hh"
+#include "DataConverter.hh"
 
 namespace Peregrine
 {
@@ -27,7 +28,7 @@ namespace Peregrine
   {
    public:
     DataGraph(const std::string &data_graph_path);
-    DataGraph(const std::string &e_path_str, const std::string &v_multi_valued_path_str);
+    DataGraph(const std::string &path_str, bool is_multi_valued);
     DataGraph(const SmallGraph &p);
     DataGraph(DataGraph &&other);
     DataGraph(DataGraph &) = delete;
@@ -48,7 +49,7 @@ namespace Peregrine
     const std::vector<std::vector<uint32_t>> &get_qs(unsigned fi) const;
     uint32_t vmap_at(unsigned fi, uint32_t v, unsigned qsi) const;
     uint32_t label(uint32_t dv) const;
-    std::vector<uint32_t> &extended_labels(uint32_t dv);
+    std::vector<uint32_t> all_labels(uint32_t dv);
     const std::vector<uint32_t> &get_qo(uint32_t fi) const;
     uint32_t original_id(uint32_t v) const;
     const std::pair<uint32_t, uint32_t> &get_label_range() const;
@@ -63,8 +64,8 @@ namespace Peregrine
     uint64_t edge_count;
     unsigned forest_count;
     bool labelled_graph = false;
+    bool m_is_multi_valued = false;
     std::unique_ptr<uint32_t[]> labels;
-    std::unordered_map<uint32_t, std::vector<uint32_t>> extended_labels_map;
     std::pair<uint32_t, uint32_t> label_range;
     std::unique_ptr<uint32_t[]> ids; // original id
     std::unique_ptr<adjlist[]> data_graph; // adjacency list
