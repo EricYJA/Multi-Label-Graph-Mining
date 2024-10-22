@@ -14,12 +14,12 @@ namespace Peregrine {
         std::vector<SmallGraph> patterns;
         std::vector<std::vector<SmallGraph>> scs_graphs;
 
-        bool is_connected(const int p_index, const std::unordered_set<uint32_t> &sub_vertices);
+        bool is_connected(int p_index, const std::unordered_set<uint32_t> &sub_vertices);
         void cn_merging(int p_index, int v_index,  std::vector<uint32_t> &vertices,
                         std::unordered_map<uint32_t, std::unordered_set<uint32_t>> &adj_set,
                       std::vector<uint32_t> &n_cs,
                       std::unordered_set<uint32_t> &cs,
-                      std::unordered_set<uint32_t> &scs_hash);
+                      std::unordered_set<uint64_t> &scs_hash);
 
     public:
         PatternAnalyzer(const std::vector<SmallGraph> &ps);

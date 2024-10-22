@@ -3,7 +3,7 @@
 namespace Peregrine {
 
     // is_connected give a pattern, and set of sub vertices of the pattern, check if sub vertices are connected
-    bool PatternAnalyzer::is_connected(const int p_index, const std::unordered_set<uint32_t> &sub_vertices) {
+    bool PatternAnalyzer::is_connected(int p_index, const std::unordered_set<uint32_t> &sub_vertices) {
         if (sub_vertices.empty()) return true;
         std::unordered_set<uint32_t> visited;
         std::vector<uint32_t> stack{*sub_vertices.begin()};
@@ -29,7 +29,7 @@ namespace Peregrine {
                                      std::unordered_map<uint32_t, std::unordered_set<uint32_t>> &adj_set,  // adjacent or neighbor set
                                      std::vector<uint32_t> &n_cs,  // not connected sub vertices
                                      std::unordered_set<uint32_t> &cs, // connected sub vertices
-                                     std::unordered_set<uint32_t> &scs_hash // SCS hash for maintaining unique SCS for a particular pattern
+                                     std::unordered_set<uint64_t> &scs_hash // SCS hash for maintaining unique SCS for a particular pattern
                                      ) {
 
         // check if scs found -> SCS U N_SCS = Total vertices
@@ -39,7 +39,7 @@ namespace Peregrine {
             SmallGraph scs;
 
             // add labels to scs graph if pattern is labelled
-            if (patterns[p_index].labelling != Graph::LABELLED) {
+            if (patterns[p_index].labelling != Graph::UNLABELLED) {
                 for (auto &scs_v:cs) {
                     scs.set_label(scs_v, patterns[p_index].labels[scs_v]);
                 }
@@ -58,9 +58,8 @@ namespace Peregrine {
                 }
             }
 
-            // TODO: maybe a better way to hash?
-            // cuz creating a bliss graph and hashing will take more time
-            uint32_t hash = scs.bliss_hash();
+            // TODO: maybe a better way to hash? Check Kaleido paper
+            uint64_t hash = scs.hash();
 
             if (scs_hash.find(hash) == scs_hash.end()) {
                 scs_hash.insert(hash);
@@ -93,17 +92,21 @@ namespace Peregrine {
 
     // extract_scs extract all unique scs from all the pattern graphs
     std::vector<std::vector<SmallGraph>> PatternAnalyzer::extract_scs() {
-
+        std::unordered_map<uint32_t, std::unordered_set<uint32_t>> adj_set;
+        std::vector<uint32_t> vertices;
+        std::vector<uint32_t> n_cs;
+        std::unordered_set<uint32_t> cs;
+        std::unordered_set<uint64_t> scs_hash;
         for (int p_index = 0; p_index < patterns.size(); p_index++) {
-            std::unordered_map<uint32_t, std::unordered_set<uint32_t>> adj_set;
-            std::vector<uint32_t> vertices;
+            adj_set.clear();
+            vertices.clear();
             for (const auto &pair: patterns[p_index].true_adj_list) {
                 vertices.push_back(pair.first);
                 adj_set[pair.first] = std::unordered_set<uint32_t>(pair.second.begin(), pair.second.end());
             }
-            std::vector<uint32_t> n_cs;
-            std::unordered_set<uint32_t> cs;
-            std::unordered_set<uint32_t> scs_hash;
+            n_cs.clear();
+            cs.clear();
+            scs_hash.clear();
             cn_merging(p_index, 0, vertices, adj_set, n_cs, cs, scs_hash);
         }
 
