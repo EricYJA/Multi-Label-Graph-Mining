@@ -13,6 +13,7 @@
 #include "Graph.hh"
 #include "PatternGenerator.hh"
 #include "PatternMatching.hh"
+#include "pattern_analyzer.hh"
 
 #define CALL_COUNT_LOOP(L, has_anti_vertices)\
 {\

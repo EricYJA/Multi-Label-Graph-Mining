@@ -1,0 +1,27 @@
+Command: bin/fsm data/citeseer 3 200 8
+3-FSM with threshold 200
+-------
+all patterns finished after 0.000313s
+Initial discovery MNI size: 21
+Initial discovery frequent size: 5
+-------
+all patterns finished after 0.003556s
+-------
+all patterns finished after 0.000708s
+2024-10-18 12:47:55 Memory Usage:  6144 KB
+Step 1 MNI size: 55
+Step 1 frequent size: 4
+-------
+all patterns finished after 0.014288s
+-------
+all patterns finished after 0.001468s
+Step 2 MNI size: 84
+Step 2 frequent size: 6
+6 frequent patterns: 
+[1,2-2,2][1,2-3,2][2,2-4,2]: 272
+[1,1-2,1][1,1-3,1][2,1-3,1]: 224
+[1,1-2,1][1,1-3,1][1,1-4,1]: 235
+[1,1-2,1][1,1-3,1][2,1-4,1]: 335
+[1,0-2,0][1,0-3,0][2,0-4,0]: 303
+[1,4-2,4][1,4-3,4][2,4-4,4]: 202
+finished in 0.023539s
