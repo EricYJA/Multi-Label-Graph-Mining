@@ -185,6 +185,46 @@ namespace Peregrine
         return new_graph->get_hash();
       }
 
+      /**
+      * Only works for undirected patterns with only true edges/vertices.
+      * Hashes all the edges, if unlabelled vertex -> default label = 0
+      * More efficient and less error prone than SmallGraph::bliss_hash()
+      */
+      uint64_t hash() const
+      {
+          bliss::UintSeqHash h;
+          std::vector<uint32_t> edges;
+          for (auto & [v, es] : true_adj_list) {
+              edges = {es.begin(), es.end()};
+
+              // sort adj list
+              std::sort(edges.begin(), edges.end());
+
+              // erase duplicate edges
+              edges.erase(std::unique(edges.begin(), edges.end()), edges.end());
+              edges.shrink_to_fit();
+
+              for (auto e:edges){
+                  if (v > e) {
+                      uint32_t label_v = 0, label_e = 0;
+                      if (v < labels.size()) {
+                          label_v = labels[v];
+                      }
+                      if (e < labels.size()) {
+                          label_e = labels[e];
+                      }
+
+                      // hash edges by hashing their connecting vertex labels
+                      h.update(label_v);
+                      h.update(label_e);
+                  }
+              }
+
+          }
+          return h.get_value();
+      }
+
+
       std::string to_string() const {
         std::string res("");
         if (labelling != Graph::UNLABELLED && labelling != Graph::DISCOVER_LABELS)
