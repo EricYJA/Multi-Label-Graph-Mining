@@ -163,6 +163,8 @@ int main(int argc, char *argv[])
 
     INFO_PRINT("Step %u: %lu matched patterns\n", step, psupps.size());
 
+    INFO_PRINT("Step %u MNI size: %lu\n", step, psupps.size());
+
     for (const auto &[p, supp] : psupps)
     {
       if (supp >= threshold)
