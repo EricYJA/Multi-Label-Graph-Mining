@@ -37,11 +37,18 @@ namespace Peregrine {
 
             // convert SCS vertices to a connected graph.
             SmallGraph scs;
+            bliss::Graph bliss_qg;
 
-            // add labels to scs graph if pattern is labelled
-            if (patterns[p_index].labelling != Graph::UNLABELLED) {
-                for (auto &scs_v:cs) {
+            std::unordered_map<uint32_t, uint32_t > normalized_cs;
+            int i=0;
+            for (uint32_t scs_v:cs) {
+                normalized_cs[scs_v] =i++;
+
+                if (patterns[p_index].labelling != Graph::UNLABELLED) {
                     scs.set_label(scs_v, patterns[p_index].labels[scs_v]);
+                    bliss_qg.add_vertex(patterns[p_index].labels[scs_v]);
+                } else {
+                    bliss_qg.add_vertex();
                 }
             }
             std::unordered_set<uint32_t> visited;
@@ -52,6 +59,7 @@ namespace Peregrine {
                 visited.insert(v);
                 for (uint32_t neighbor: patterns[p_index].true_adj_list[v]) {
                     if (cs.count(neighbor) && !visited.count(neighbor)) {
+                        bliss_qg.add_edge(normalized_cs[v], normalized_cs[neighbor]);
                         scs.add_edge(v, neighbor);
                         stack.push_back(neighbor);
                     }
@@ -59,7 +67,8 @@ namespace Peregrine {
             }
 
             // TODO: maybe a better way to hash? Check Kaleido paper
-            uint64_t hash = scs.hash();
+            bliss::Stats s;
+            uint64_t hash = bliss_qg.permute(bliss_qg.canonical_form(s, NULL, NULL))->get_hash();
 
             if (scs_hash.find(hash) == scs_hash.end()) {
                 scs_hash.insert(hash);
@@ -91,7 +100,7 @@ namespace Peregrine {
     PatternAnalyzer::PatternAnalyzer(const std::vector<SmallGraph> &ps) : patterns(ps), scs_graphs(ps.size()) {}
 
     // extract_scs extract all unique scs from all the pattern graphs
-    std::vector<std::vector<SmallGraph>> PatternAnalyzer::extract_scs() {
+    void PatternAnalyzer::extract_scs() {
         std::unordered_map<uint32_t, std::unordered_set<uint32_t>> adj_set;
         std::vector<uint32_t> vertices;
         std::vector<uint32_t> n_cs;
@@ -109,8 +118,5 @@ namespace Peregrine {
             scs_hash.clear();
             cn_merging(p_index, 0, vertices, adj_set, n_cs, cs, scs_hash);
         }
-
-        // not necessary to return
-        return scs_graphs;
     }
 } // namespace Peregrine

@@ -23,7 +23,7 @@ namespace Peregrine {
 
     public:
         PatternAnalyzer(const std::vector<SmallGraph> &ps);
-        std::vector<std::vector<SmallGraph>> extract_scs();
+        void extract_scs();
     };
 
 } // namespace Peregrine
