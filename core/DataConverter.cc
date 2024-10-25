@@ -517,4 +517,106 @@ namespace Peregrine
       utils::Log{} << "Finished in " << (t18-t1)/1e6 << "s" << "\n";
     }
   }
+
+/* ---------- Label Analysis Code ----------*/
+
+/* Explanation
+ * The core idea is to build the correlation matrix and then extract the label clusters using their conditional probabilities.
+ * The clustering is pretty naive and needs to be improved. 
+ * Now is just hierarchical clustering based on the conditional probabilities to find the 
+ * largest clusters of labels that are highly correlated.
+ * The goal is to find small clusters of labels that are highly correlated and can be used to guide the pattern pruning.
+ */ 
+  
+using LabelID = int;
+using Probability = double;
+using SparseGraph = std::unordered_map<LabelID, std::vector<std::pair<LabelID, Probability>>>;
+
+  SparseGraph buildConditionalProbabilityGraph(const std::vector<std::vector<int>>& correlationMatrix, const std::vector<int>& labelCount, int numVertices, double threshold) {
+      int numLabels = correlationMatrix.size();
+      SparseGraph graph;
+
+      for (int i = 0; i < numLabels; ++i) {
+          double pA = static_cast<double>(labelCount[i]) / numVertices;
+
+          for (int j = i + 1; j < numLabels; ++j) {
+              double pAandB = static_cast<double>(correlationMatrix[i][j]) / numVertices;
+              double pB_given_A = pA > 0 ? (pAandB / pA) : 0;
+
+              if (pB_given_A > threshold) {
+                  // Add edge between label i and j with weight as conditional probability
+                  graph[i].emplace_back(j, pB_given_A);
+                  graph[j].emplace_back(i, pB_given_A);  // Assuming undirected relationship
+              }
+          }
+      }
+
+      return graph;
+  }
+
+  // Hierarchical clustering function
+  std::vector<std::vector<LabelID>> hierarchicalClustering(const std::vector<std::vector<Probability>>& similarityMatrix, int numClusters) {
+    int numLabels = similarityMatrix.size();
+
+    // Each label starts in its own cluster
+    std::vector<std::vector<LabelID>> clusters(numLabels);
+    for (int i = 0; i < numLabels; ++i) {
+        clusters[i].push_back(i);
+    }
+
+    // Keep track of active clusters
+    std::vector<bool> active(numLabels, true);
+
+    while (clusters.size() > numClusters) {
+        // Find the pair of clusters with the highest similarity
+        double maxSimilarity = -1.0;
+        int mergeA = -1, mergeB = -1;
+
+        for (int i = 0; i < numLabels; ++i) {
+            if (!active[i]) continue;
+            for (int j = i + 1; j < numLabels; ++j) {
+                if (!active[j]) continue;
+                if (similarityMatrix[i][j] > maxSimilarity) {
+                    maxSimilarity = similarityMatrix[i][j];
+                    mergeA = i;
+                    mergeB = j;
+                }
+            }
+        }
+
+        if (mergeA == -1 || mergeB == -1) {
+            break;  // No valid clusters to merge
+        }
+
+        // Merge clusters mergeA and mergeB
+        clusters[mergeA].insert(clusters[mergeA].end(), clusters[mergeB].begin(), clusters[mergeB].end());
+        active[mergeB] = false;  // Deactivate the merged cluster
+
+        // Recalculate the similarities of the merged cluster
+        for (int i = 0; i < numLabels; ++i) {
+            if (i == mergeA || !active[i]) continue;
+
+            double newSimilarity = 0.0;
+            for (LabelID labelA : clusters[mergeA]) {
+                for (LabelID labelB : clusters[i]) {
+                    newSimilarity += similarityMatrix[labelA][labelB];
+                }
+            }
+
+            newSimilarity /= (clusters[mergeA].size() * clusters[i].size());  // Average similarity
+            similarityMatrix[mergeA][i] = newSimilarity;
+            similarityMatrix[i][mergeA] = newSimilarity;
+        }
+    }
+
+    // Remove inactive clusters
+    std::vector<std::vector<LabelID>> finalClusters;
+    for (int i = 0; i < numLabels; ++i) {
+        if (active[i]) {
+            finalClusters.push_back(clusters[i]);
+        }
+    }
+
+    return finalClusters;
+  }
 }
