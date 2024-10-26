@@ -35,27 +35,37 @@ std::vector<unsigned int> canonical_perm(const Peregrine::SmallGraph &q)
   return result;
 }
 
+void print_info(auto &string_labelled_graph, int num_vertices) {
+  auto q = from_string_labelled(string_labelled_graph);
+  auto vlist= q.v_list();
+  auto c = canonical_perm(q);
+  
+  std::cout << q << ": ";
+  for (uint32_t i = 0; i < num_vertices; ++i)
+  {
+    std::cout << c[i] << " ";
+  }
+  std::cout << std::endl;
+  for (uint32_t i = 0; i < num_vertices; ++i)
+  {
+    std::cout << q.label(c[i]+1) << " ";
+  }
+  std::cout << std::endl;
+  for (uint32_t i = 0; i < num_vertices; ++i)
+  {
+    std::cout << vlist[c[i]] << " ";
+  }
+  std::cout << std::endl;
+
+  std::cout << "hash_using_label = " <<q.bliss_hash() << std::endl; // use labels
+  std::cout << "hash_using_no_label = " <<q.bliss_graph(false)->get_hash() << std::endl; // don't use labels
+}
+
 int main()
 {
-  auto q1 = from_string_labelled("[1,1-2,1][1,1-3,1][2,1-4,5][3,1-5,1]");
-  auto c1 = canonical_perm(q1);
-
-  std::cout << q1 << ": ";
-  for (uint32_t i = 0; i < 5; ++i)
-  {
-    std::cout << c1[i] << " ";
-  }
-  std::cout << std::endl;
-
-  auto q2 = from_string_labelled("[1,1-2,1][1,1-3,1][2,1-4,1][3,1-5,5]");
-  auto c2 = canonical_perm(q2);
-
-  std::cout << q2 << ": ";
-  for (uint32_t i = 0; i < 5; ++i)
-  {
-    std::cout << c2[i] << " ";
-  }
-  std::cout << std::endl;
-
+  print_info("[1,1-2,1][1,1-3,1][2,1-4,5][3,1-5,1]",5);
+  
+  print_info("[1,1-2,1][1,1-3,1][2,1-4,1][3,1-5,5]",5);
+  
   return 0;
 }
