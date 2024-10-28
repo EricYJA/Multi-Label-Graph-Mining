@@ -227,7 +227,6 @@ namespace Peregrine
         bliss::Stats s;
         return std::unique_ptr<bliss::Graph>(bliss_qg.permute(bliss_qg.canonical_form(s, NULL, NULL)));
       }
-
       /**
        * Only works for undirected patterns with only true edges/vertices.
        */
