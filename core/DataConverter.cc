@@ -622,4 +622,44 @@ using SparseGraph = std::unordered_map<LabelID, std::vector<std::pair<LabelID, P
 
     return finalClusters;
   }
+
+  // Function to find dense clusters with DFS based on a similarity threshold
+  void findDenseClusterDFS(LabelID start, const DirectedSparseGraph& graph, double threshold, 
+                          std::unordered_map<LabelID, bool>& visited, std::vector<LabelID>& cluster) {
+      std::stack<LabelID> stack;
+      stack.push(start);
+      visited[start] = true;
+
+      while (!stack.empty()) {
+          LabelID current = stack.top();
+          stack.pop();
+          cluster.push_back(current);
+
+          // Explore neighbors with weights above the threshold
+          for (const auto& [neighbor, weight] : graph.at(current)) {
+              if (!visited[neighbor] && weight > threshold) {
+                  stack.push(neighbor);
+                  visited[neighbor] = true;
+              }
+          }
+      }
+  }
+
+  // Function to find all clusters in the directed sparse graph
+  std::vector<std::vector<LabelID>> findDenseClusters(const DirectedSparseGraph& graph, double threshold) {
+      std::unordered_map<LabelID, bool> visited;
+      std::vector<std::vector<LabelID>> clusters;
+
+      for (const auto& [label, _] : graph) {
+          if (!visited[label]) {
+              std::vector<LabelID> cluster;
+              findDenseClusterDFS(label, graph, threshold, visited, cluster);
+              if (!cluster.empty()) {
+                  clusters.push_back(cluster);
+              }
+          }
+      }
+
+      return clusters;
+  }
 }
