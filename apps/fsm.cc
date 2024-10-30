@@ -75,6 +75,9 @@ int main(int argc, char *argv[])
   std::unordered_set<uint64_t> frequent_patterns_hash;
   std::unordered_set<uint64_t> infrequent_patterns_hash;
 
+  /* ----- For calculating automorphism ----- */
+  std::unordered_map<uint64_t, Peregrine::AnalyzedPattern> candidate_patterns_map; // essentially the extended frequent patterns exclude the extended infrequent patterns
+
   while (step <= k)
   {
     /* ---------- Get Candidate Patterns ---------- */
@@ -82,14 +85,14 @@ int main(int argc, char *argv[])
     {
       std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false, frequent_edges_hash);
 
-      std::vector<Peregrine::SmallGraph> candidates_unlabeled = Peregrine::PatternGenerator::extend(infrequent_patterns, extension_strategy, false, frequent_edges_hash);
+      std::vector<Peregrine::SmallGraph> infreq_candidates = Peregrine::PatternGenerator::extend(infrequent_patterns, extension_strategy, false, frequent_edges_hash);
 
       // TODO: use bliss hash for pruning for now, should fine a faster isomorphic checking for unlabeled marching
-      // May use VF2++ for isomorphic checking ref https://www.sciencedirect.com/science/article/pii/S0166218X18300829
-      // VF2++ can generate vertex mapping for label reordering
+      // May use VF2++/VF3 for isomorphic checking ref https://www.sciencedirect.com/science/article/pii/S0166218X18300829
+      // VF2++/VF3 can generate vertex mapping for label reordering
       // May use eigen valus and degree sequence for isomorphic checking https://deepblue.lib.umich.edu/bitstream/handle/2027.42/135469/blms0321.pdf]
 
-      for (auto &c : candidates_unlabeled)
+      for (auto &c : infreq_candidates)
       {
         c.set_labelling(Peregrine::Graph::UNLABELLED);
         infrequent_patterns_hash.insert(c.bliss_hash());
@@ -98,13 +101,17 @@ int main(int argc, char *argv[])
       for (auto &c : candidates)
       {
         c.set_labelling(Peregrine::Graph::LABELLED);
-        DEBUG_PRINT("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
+
         INFO_PRINT("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
 
         if (infrequent_patterns_hash.find(c.bliss_hash()) != infrequent_patterns_hash.end()) {
           // if the candidate is not frequent, skip it
           continue;
         }
+
+        candidate_patterns_map[c.bliss_hash()] = Peregrine::AnalyzedPattern(c);
+
+        printf("Candidate pattern aut map: %s\n", utils::vec_to_string(candidate_patterns_map[c.bliss_hash()].aut_map).c_str());
 
         frequent_patterns_hash.insert(c.bliss_hash());
       }
@@ -140,9 +147,12 @@ int main(int argc, char *argv[])
         DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
         return;
       }
+
+      // Peregrine::AnalyzedPattern &current_ap = candidate_patterns_map[current.bliss_hash()];
+
       Peregrine::AnalyzedPattern current_ap(current);
 
-      DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
+      INFO_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
              original_mapping_str.c_str(),
              cm.to_string().c_str(),
              utils::vec_to_string(labels).c_str(),
