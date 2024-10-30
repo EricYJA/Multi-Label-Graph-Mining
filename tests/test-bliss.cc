@@ -35,7 +35,7 @@ std::vector<unsigned int> canonical_perm(const Peregrine::SmallGraph &q)
   return result;
 }
 
-void print_info(auto &string_labelled_graph, int num_vertices) {
+void print_info(auto &string_labelled_graph, unsigned int num_vertices) {
   auto q = from_string_labelled(string_labelled_graph);
   auto vlist= q.v_list();
   auto c = canonical_perm(q);

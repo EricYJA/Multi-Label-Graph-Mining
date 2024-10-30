@@ -3,11 +3,16 @@
 bliss
 bin/*
 !bin/.gitkeep
+
 data/*
 !data/citeseer/
 !data/test-small/
 !data/test-tiny/
 !data/test-tiny-tiny/
+!data/fb-0/
+!data/fb-0-multi/
+
+
 *.png
 .vscode
 logs/*.txt

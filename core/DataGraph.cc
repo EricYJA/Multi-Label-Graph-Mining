@@ -208,7 +208,7 @@ namespace Peregrine
         cursor += data_graph[i].length;
       }
 
-      labels = std::make_unique<uint32_t[]>(vertex_count * MAX_LABELS + 1); // Allocate space for MAX_LABELS per vertex
+      labels = std::make_unique<uint32_t[]>(vertex_count * (MAX_LABELS + 1)); // Allocate space for MAX_LABELS per vertex
       std::ifstream labels_file(data_graph_path / "labels.bin", std::ios::binary);
       if (labels_file)
       {

@@ -6,7 +6,9 @@ OBJ=core/DataGraph.o core/PO.o core/utils.o core/PatternGenerator.o $(ROOT_DIR)/
 OUTDIR=bin/
 CC=g++
 
-all: bliss fsm example convert_data #test existence-query convert_data count
+all: bliss fsm test-bliss convert_data #test existence-query convert_data count
+
+tests: test-bliss test-multi-label
 
 core/roaring.o: core/roaring/roaring.c
 	gcc -c core/roaring/roaring.c -o $@ -O3 -Wall -Wextra -Wpedantic -fPIC 
@@ -16,9 +18,6 @@ core/roaring.o: core/roaring/roaring.c
 
 fsm: apps/fsm.cc $(OBJ) core/roaring.o bliss
 	$(CC) apps/fsm.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
-
-example: apps/example.cc $(OBJ) core/roaring.o bliss
-	$(CC) -g apps/example.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
 # existence-query: apps/existence-query.cc $(OBJ) bliss
 # 	$(CC) apps/existence-query.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
@@ -37,6 +36,12 @@ example: apps/example.cc $(OBJ) core/roaring.o bliss
 
 convert_data: core/convert_data.cc core/DataConverter.o core/utils.o
 	$(CC) -o $(OUTDIR)/$@ $? $(LDFLAGS) $(CFLAGS)
+
+test-bliss: tests/test-bliss.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-bliss.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-multi-label: tests/test-multi-label.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-multi-label.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
 bliss:
 	make -C ./core/bliss-0.73
