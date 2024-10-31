@@ -222,6 +222,78 @@ int main(int argc, char *argv[])
       DEBUG_PRINT("Initial ALL pattern: %s\n", p.to_string().c_str());
     }
 
+      // for propogate multiple labels
+    const auto multi_label_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels) {
+
+      std::string original_mapping_str;
+      for (auto v : cm.mapping)
+      {
+        original_mapping_str += std::to_string(dg.original_id(v)) + " ";s
+      }
+
+      std::pair<std::vector<uint32_t>, std::vector<uint32_t>> canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
+
+      Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, canonical_labeling_vseq.first);
+
+      assert(frequent_patterns_hash.size() > 0);
+
+      if (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end())
+      {
+        // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
+        DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
+        return;
+      }
+
+      // TODO: firstround have been done in the previous step, should be able to skip the first round
+      Peregrine::AnalyzedPattern &current_ap = candidate_patterns_map[current.bliss_hash()];
+
+      DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
+                  original_mapping_str.c_str(),
+                  cm.to_string().c_str(),
+                  utils::vec_to_string(labels).c_str(),
+                  current.to_string().c_str(),
+                  current.bliss_hash(),
+                  (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end()),
+                  utils::vec_to_string(current_ap.aut_map).c_str(),
+                  utils::vec_to_string(canonical_labeling_vseq.first).c_str(),
+                  utils::vec_to_string(canonical_labeling_vseq.second).c_str());
+
+      a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, current_ap.aut_map);
+    };
+
+    const auto multi_label_process = [&](auto &&a, auto &&cm) {
+      std::vector<std::vector<uint32_t>> labels_arr;
+      
+      bool continue_perm = true;
+      std::vector<uint32_t> perm_idxs(cm.mapping.size(), 0);
+      while (continue_perm) {
+        for (int i = 0; i < cm.mapping.size(); ++i) {
+          continue_perm = continue_perm && (perm_idxs[i] < dg.all_labels(cm.mapping[i]).size());
+        }
+
+        std::vector<uint32_t> current_labels;
+
+        for (int i = 0; i < cm.mapping.size(); ++i) {
+          current_labels.push_back(dg.all_labels(cm.mapping[i])[perm_idxs[i]]);
+        }
+
+        labels_arr.push_back(current_labels);
+
+        for (int i = cm.mapping.size() - 1; i >= 0; --i) {
+          perm_idxs[i] += 1;
+          if (perm_idxs[i] == dg.all_labels(cm.mapping[i]).size()) {
+            perm_idxs[i] = 0;
+          } else {
+            break;
+          }
+        }
+      }
+      
+      
+    };
+        
+
+
     /* ---------- Set User Process Function Handeling Complete Match ---------- */
     const auto process = [&](auto &&a, auto &&cm)
     {

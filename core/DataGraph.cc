@@ -363,7 +363,11 @@ namespace Peregrine
 
   std::vector<uint32_t> DataGraph::all_labels(uint32_t dv)
   {
-    return std::vector<uint32_t>(&labels[dv * MAX_LABELS], &labels[(dv + 1) * MAX_LABELS]);
+     std::vector<uint32_t> result(&labels[dv * MAX_LABELS], &labels[(dv + 1) * MAX_LABELS]);
+
+     result.erase(std::remove(result.begin(), result.end(), INVALID32), result.end());
+
+     return result;
   }
 
   uint32_t DataGraph::vmap_at(unsigned vgsi, uint32_t v, unsigned qsi) const
