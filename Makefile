@@ -1,12 +1,12 @@
 ROOT_DIR:=$(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 LDFLAGS=-L/usr/local/lib -lpthread -latomic -Ltbb2020/lib/intel64/gcc4.8 -ltbb
 BLISS_LDFLAGS=-L$(ROOT_DIR)/core/bliss-0.73/ -lbliss
-CFLAGS=-O0 -ggdb3 -std=c++2a -Wall -Wextra -Wpedantic -fPIC -fconcepts -I$(ROOT_DIR)/core/ -Itbb2020/include -DINFO -DDEBUG
+CFLAGS=-O0 -ggdb3 -std=c++2a -Wall -Wextra -Wpedantic -fPIC -fconcepts -I$(ROOT_DIR)/core/ -Itbb2020/include -DINFO
 OBJ=core/DataGraph.o core/PO.o core/utils.o core/PatternGenerator.o $(ROOT_DIR)/core/showg.o
 OUTDIR=bin/
 CC=g++
 
-all: bliss fsm test-bliss convert_data #test existence-query convert_data count
+all: bliss fsm fsm-multi test-bliss convert_data #test existence-query convert_data count
 
 tests: test-bliss test-multi-label
 
@@ -18,6 +18,9 @@ core/roaring.o: core/roaring/roaring.c
 
 fsm: apps/fsm.cc $(OBJ) core/roaring.o bliss
 	$(CC) apps/fsm.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+fsm-multi: apps/fsm-multi.cc $(OBJ) core/roaring.o bliss
+	$(CC) apps/fsm-multi.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
 # existence-query: apps/existence-query.cc $(OBJ) bliss
 # 	$(CC) apps/existence-query.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)

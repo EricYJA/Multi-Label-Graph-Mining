@@ -11,6 +11,7 @@ data/*
 !data/test-tiny-tiny/
 !data/fb-0/
 !data/fb-0-multi/
+!data/fb-107-multi/
 
 
 *.png

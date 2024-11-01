@@ -14,7 +14,6 @@ void init_edge_discovery(bool extension_strategy,
                          std::vector<Peregrine::SmallGraph> &freq_patterns,
                          std::vector<uint64_t> &supports,
                          std::unordered_set<uint64_t> &frequent_edges_hash,
-                         std::unordered_set<uint64_t> &frequent_patterns_hash,
                          const auto &view)
 {
   /* ---------- Generate Unlabeled Patterns ---------- */
@@ -47,13 +46,12 @@ void init_edge_discovery(bool extension_strategy,
     // can do better than constructing the AnalyzedPattern
     Peregrine::AnalyzedPattern current_ap(current);
 
-    DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
+    DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu \n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
                 original_mapping_str.c_str(),
                 cm.to_string().c_str(),
                 utils::vec_to_string(labels).c_str(),
                 current.to_string().c_str(),
                 current.bliss_hash(),
-                (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end()),
                 utils::vec_to_string(current_ap.aut_map).c_str(),
                 utils::vec_to_string(canonical_labeling_vseq.first).c_str(),
                 utils::vec_to_string(canonical_labeling_vseq.second).c_str());
@@ -77,14 +75,11 @@ void init_edge_discovery(bool extension_strategy,
       freq_patterns.push_back(p);
       supports.push_back(supp);
 
-      if (p.num_vertices() == 2)
-      {
-        // default edge induced, step 1 means one edge
-        uint32_t head = std::min(p.get_labels()[0], p.get_labels()[1]);
-        uint32_t tail = std::max(p.get_labels()[0], p.get_labels()[1]);
-        uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
-        frequent_edges_hash.insert(edge_hash);
-      }
+      // default edge induced, step 1 means one edge
+      uint32_t head = std::min(p.get_labels()[0], p.get_labels()[1]);
+      uint32_t tail = std::max(p.get_labels()[0], p.get_labels()[1]);
+      uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
+      frequent_edges_hash.insert(edge_hash);
     }
     else
     {
@@ -169,14 +164,14 @@ int main(int argc, char *argv[])
   /* ----- For calculating automorphism ----- */
   std::unordered_map<uint64_t, Peregrine::AnalyzedPattern> candidate_patterns_map; // essentially the extended frequent patterns exclude the extended infrequent patterns
 
-  init_edge_discovery(extension_strategy, threshold, nthreads, dg, infrequent_patterns, freq_patterns, supports, frequent_edges_hash, frequent_patterns_hash, view);
+  init_edge_discovery(extension_strategy, threshold, nthreads, dg, infrequent_patterns, freq_patterns, supports, frequent_edges_hash, view);
 
   step += 1;
 
   while (step <= k)
   {
     /* ---------- Get Candidate Patterns ---------- */
-    if (!freq_patterns.empty() && !frequent_edges_hash.empty() && step > 1)
+    if (!freq_patterns.empty())
     {
       std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false, frequent_edges_hash);
 
@@ -189,7 +184,11 @@ int main(int argc, char *argv[])
 
       for (auto &c : infreq_candidates)
       {
-        c.set_labelling(Peregrine::Graph::UNLABELLED);
+
+        // check infrequent patterns
+        DEBUG_PRINT("Initial infrequent pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
+
+        c.set_labelling(Peregrine::Graph::LABELLED);
         infrequent_patterns_hash.insert(c.bliss_hash());
       }
 
@@ -202,6 +201,7 @@ int main(int argc, char *argv[])
         if (infrequent_patterns_hash.find(c.bliss_hash()) != infrequent_patterns_hash.end())
         {
           // if the candidate is not frequent, skip it
+          DEBUG_PRINT("Skip infrequent pattern: %s\n", c.to_string().c_str());
           continue;
         }
 
@@ -228,7 +228,7 @@ int main(int argc, char *argv[])
       std::string original_mapping_str;
       for (auto v : cm.mapping)
       {
-        original_mapping_str += std::to_string(dg.original_id(v)) + " ";s
+        original_mapping_str += std::to_string(dg.original_id(v)) + " ";
       }
 
       std::pair<std::vector<uint32_t>, std::vector<uint32_t>> canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
@@ -244,8 +244,10 @@ int main(int argc, char *argv[])
         return;
       }
 
-      // TODO: firstround have been done in the previous step, should be able to skip the first round
-      Peregrine::AnalyzedPattern &current_ap = candidate_patterns_map[current.bliss_hash()];
+      // TODO: first round have been done in the previous step, should be able to skip the first round
+      // Use the canonical labeling to get the automorphism mapping
+      // the extension and the all does not have the same canonical labeling
+      Peregrine::AnalyzedPattern current_ap(current);
 
       DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
                   original_mapping_str.c_str(),
@@ -291,8 +293,6 @@ int main(int argc, char *argv[])
       
       
     };
-        
-
 
     /* ---------- Set User Process Function Handeling Complete Match ---------- */
     const auto process = [&](auto &&a, auto &&cm)
@@ -319,8 +319,10 @@ int main(int argc, char *argv[])
         return;
       }
 
-      // TODO: firstround have been done in the previous step, should be able to skip the first round
-      Peregrine::AnalyzedPattern &current_ap = candidate_patterns_map[current.bliss_hash()];
+      // TODO: first round have been done in the previous step, should be able to skip the first round
+      // Use the canonical labeling to get the automorphism mapping
+      // the extension and the all does not have the same canonical labeling
+      Peregrine::AnalyzedPattern current_ap(current);
 
       DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
                   original_mapping_str.c_str(),
@@ -351,20 +353,14 @@ int main(int argc, char *argv[])
       {
         freq_patterns.push_back(p);
         supports.push_back(supp);
-
-        if (p.num_vertices() == 2)
-        {
-          // default edge induced, step 1 means one edge
-          uint32_t head = std::min(p.get_labels()[0], p.get_labels()[1]);
-          uint32_t tail = std::max(p.get_labels()[0], p.get_labels()[1]);
-          uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
-          frequent_edges_hash.insert(edge_hash);
-        }
       }
       else
       {
         infrequent_patterns.push_back(p);
       }
+
+      // print p
+      INFO_PRINT("Step %u matched patterns: %s\n", step, p.to_string().c_str());
     }
 
     INFO_PRINT("Step %u: %lu frequent patterns\n", step, freq_patterns.size());

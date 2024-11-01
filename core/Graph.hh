@@ -1168,8 +1168,6 @@ namespace Peregrine
             nautsets += 1;
           }
 
-          INFO_PRINT("Canonical gen pattern Labeling type: %d\n", labelling_type());
-
           // if (labelling_type() == Graph::UNLABELLED) {
             // only the unlabeled case need to do canonical labeling generation
           auto aut_label_mappings = PO::getAutomorphisms(bliss_qg);

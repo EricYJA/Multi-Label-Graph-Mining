@@ -171,7 +171,7 @@ namespace Peregrine
       std::filesystem::path data_path(data_graph_path / "data.bin");
       if (!std::filesystem::exists(data_path))
       {
-        std::cerr << "ERROR: Data graph could not be opened." << std::endl;
+        std::cerr << "ERROR: Data graph could not be opened: " << data_path << std::endl;
         exit(1);
       }
 
@@ -259,7 +259,7 @@ namespace Peregrine
     }
     else
     {
-      std::cerr << "ERROR: Data graph could not be opened." << std::endl;
+      std::cerr << "ERROR: Data graph could not be opened:" << data_graph_path << std::endl;
       exit(1);
     }
   }
