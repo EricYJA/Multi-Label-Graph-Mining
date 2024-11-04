@@ -52,7 +52,10 @@ namespace Peregrine {
                 }
             }
             std::unordered_set<uint32_t> visited;
-            std::vector<uint32_t> stack{*cs.begin()};
+            std::vector<uint32_t> stack;
+            if (!cs.empty()) {
+                stack.push_back(*cs.begin());
+            }
             while (!stack.empty()) {
                 uint32_t v = stack.back();
                 stack.pop_back();
@@ -72,7 +75,7 @@ namespace Peregrine {
 
             if (scs_hash.find(hash) == scs_hash.end()) {
                 scs_hash.insert(hash);
-                scs_graphs[p_index].push_back(scs);
+                reduced_patterns[p_index].emplace_back(p_index, hash, std::vector<uint32_t>(cs.begin(), cs.end()), n_cs);
             }
             return;
         }
@@ -97,7 +100,35 @@ namespace Peregrine {
         }
     }
 
-    PatternAnalyzer::PatternAnalyzer(const std::vector<SmallGraph> &ps) : patterns(ps), scs_graphs(ps.size()) {}
+    void PatternAnalyzer::group_patterns(int p_index,
+                                         std::unordered_map<uint64_t, std::vector<ReducedPattern>>& minCombination,
+                                         std::unordered_map<uint64_t, std::vector<ReducedPattern>>& currentCombination,
+                                         uint32_t current_scs_cost, uint32_t current_mnscs_cost, uint32_t &min_cost) {
+
+        if (min_cost < current_scs_cost + current_mnscs_cost) {
+            return;
+        }
+        if (p_index == reduced_patterns.size()) {
+            minCombination = currentCombination;
+            min_cost = current_scs_cost + current_mnscs_cost;
+            return;
+        }
+
+        for (int i = 0; i < reduced_patterns[p_index].size(); ++i) {
+            const auto& reduced_pattern = reduced_patterns[p_index][i];
+            if (currentCombination.find(reduced_pattern.hash) == currentCombination.end()) {
+                currentCombination[reduced_pattern.hash].push_back(reduced_pattern);
+                group_patterns(p_index + 1, minCombination, currentCombination, current_scs_cost + reduced_pattern.scs_cost, std::max(reduced_pattern.nscs_cost, current_mnscs_cost), min_cost);
+                currentCombination.erase(reduced_pattern.hash);
+            } else {
+                currentCombination[reduced_pattern.hash].push_back(reduced_pattern);
+                group_patterns(p_index + 1, minCombination, currentCombination, current_scs_cost, std::max(reduced_pattern.nscs_cost, current_mnscs_cost), min_cost);
+                currentCombination[reduced_pattern.hash].pop_back();
+            }
+        }
+    }
+
+    PatternAnalyzer::PatternAnalyzer(const std::vector<SmallGraph> &ps) : patterns(ps), reduced_patterns(ps.size()) {}
 
     // extract_scs extract all unique scs from all the pattern graphs
     void PatternAnalyzer::extract_scs() {
@@ -118,5 +149,52 @@ namespace Peregrine {
             scs_hash.clear();
             cn_merging(p_index, 0, vertices, adj_set, n_cs, cs, scs_hash);
         }
+    }
+
+    // calculate_cost calculate cost for
+    void PatternAnalyzer::calculate_cost() {
+        for (int p_index = 0; p_index < patterns.size(); p_index++) {
+            double total_edges = 0;
+            for (const auto& [vertex, neighbors] : patterns[p_index].true_adj_list) {
+                total_edges += neighbors.size();
+            }
+            double avg_degree = total_edges / patterns[p_index].true_adj_list.size();
+
+            for (ReducedPattern &rp :reduced_patterns[p_index]) {
+                std::sort(rp.scs_vertices.begin(), rp.scs_vertices.end());
+
+                for(int i=1;i <= rp.scs_vertices.size();i++) {
+                    int v = rp.scs_vertices[i-1];
+                    int num_i = 0;
+
+                    for(int neighbor : patterns[p_index].true_adj_list[v]) {
+                        if (std::find(rp.scs_vertices.begin(), rp.scs_vertices.begin() + i - 1, neighbor) != rp.scs_vertices.begin() + i - 1) {
+                            num_i++;
+                        }
+                    }
+
+                    rp.scs_cost += num_i*std::pow(avg_degree, i-1);
+                }
+
+                double inst_k = std::pow(avg_degree, rp.scs_vertices.size());
+
+                for (int v : rp.nscs_vertices) {
+                    int num_i =0;
+                    for(int neighbor : patterns[p_index].true_adj_list[v]) {
+                        if (std::find(rp.scs_vertices.begin(), rp.scs_vertices.end(), neighbor) != rp.scs_vertices.end()) {
+                            num_i++;
+                        }
+                    }
+                    rp.nscs_cost += num_i*inst_k;
+                }
+            }
+        }
+    }
+
+    void PatternAnalyzer::group_scs_patterns() {
+        std::unordered_map<uint64_t, std::vector<ReducedPattern>> minCombination, currentCombination;
+        uint32_t min_cost = INT32_MAX;
+        group_patterns(0, minCombination, currentCombination, 0, 0, min_cost);
+        grouped_patterns = minCombination;
     }
 } // namespace Peregrine
