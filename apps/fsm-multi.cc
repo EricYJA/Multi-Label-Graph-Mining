@@ -25,6 +25,88 @@ void init_edge_discovery(bool extension_strategy,
     DEBUG_PRINT("Initial ALL pattern: %s\n", p.to_string().c_str());
   }
 
+  // for propogate multiple labels
+  const auto multi_label_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
+  {
+    std::string original_mapping_str;
+    for (auto v : cm.mapping)
+    {
+      original_mapping_str += std::to_string(dg.original_id(v)) + " ";
+    }
+
+    std::pair<std::vector<uint32_t>, std::vector<uint32_t>> canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
+
+    Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, canonical_labeling_vseq.first);
+
+    // TODO: first round have been done in the previous step, should be able to skip the first round
+    // Use the canonical labeling to get the automorphism mapping
+    // the extension and the all does not have the same canonical labeling
+    Peregrine::AnalyzedPattern current_ap(current);
+
+    DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu \n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
+                original_mapping_str.c_str(),
+                cm.to_string().c_str(),
+                utils::vec_to_string(labels).c_str(),
+                current.to_string().c_str(),
+                current.bliss_hash(),
+                utils::vec_to_string(current_ap.aut_map).c_str(),
+                utils::vec_to_string(canonical_labeling_vseq.first).c_str(),
+                utils::vec_to_string(canonical_labeling_vseq.second).c_str());
+
+    a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, current_ap.aut_map);
+  };
+
+  const auto multi_label_process = [&](auto &&a, auto &&cm)
+  {
+    std::vector<std::vector<uint32_t>> labels_arr;
+
+    bool continue_perm = true;
+    std::vector<uint32_t> perm_idxs(cm.mapping.size(), 0);
+    while (continue_perm)
+    {
+      for (uint32_t i = 0; i < cm.mapping.size(); ++i)
+      {
+        continue_perm = continue_perm && (perm_idxs[i] < dg.all_labels(cm.mapping[i]).size());
+      }
+
+      std::vector<uint32_t> current_labels;
+
+      for (uint32_t i = 0; i < cm.mapping.size(); ++i)
+      {
+        current_labels.push_back(dg.all_labels(cm.mapping[i])[perm_idxs[i]]);
+      }
+
+      DEBUG_PRINT("Current Multi-labeling: %s\n", utils::vec_to_string(current_labels).c_str());
+
+      labels_arr.push_back(current_labels);
+
+      for (uint32_t i = cm.mapping.size() - 1; i > 0; --i)
+      {
+        perm_idxs[i] += 1;
+        if (perm_idxs[i] >= dg.all_labels(cm.mapping[i]).size())
+        {
+          perm_idxs[i] = 0;
+        }
+        else
+        {
+          break;
+        }
+      }
+
+      DEBUG_PRINT("Current perm_idxs: %s\n", utils::vec_to_string(perm_idxs).c_str());
+    }
+
+    for (auto &labels : labels_arr)
+    {
+      // print labels
+      DEBUG_PRINT("Multi-labeling: %s\n", utils::vec_to_string(labels).c_str());
+
+
+      //TODO check the MIN table increase
+      multi_label_mapping(a, cm, labels);
+    }
+  };
+
   /* ---------- Set User Process Function Handeling Complete Match ---------- */
   const auto process = [&](auto &&a, auto &&cm)
   {
@@ -62,7 +144,7 @@ void init_edge_discovery(bool extension_strategy,
   /* ---------- Matching and Filtering Result ---------- */
   freq_patterns.clear();
   supports.clear();
-  auto psupps = Peregrine::match<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
+  auto psupps = Peregrine::match<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, multi_label_process, view);
 
   INFO_PRINT("Step 1: %lu matched patterns\n", psupps.size());
 
@@ -224,9 +306,9 @@ int main(int argc, char *argv[])
       DEBUG_PRINT("Initial ALL pattern: %s\n", p.to_string().c_str());
     }
 
-      // for propogate multiple labels
-    const auto multi_label_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels) {
-
+    // for propogate multiple labels
+    const auto multi_label_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
+    {
       std::string original_mapping_str;
       for (auto v : cm.mapping)
       {
@@ -265,35 +347,41 @@ int main(int argc, char *argv[])
       a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, current_ap.aut_map);
     };
 
-    const auto multi_label_process = [&](auto &&a, auto &&cm) {
+    const auto multi_label_process = [&](auto &&a, auto &&cm)
+    {
       std::vector<std::vector<uint32_t>> labels_arr;
-      
+
       bool continue_perm = true;
       std::vector<uint32_t> perm_idxs(cm.mapping.size(), 0);
-      while (continue_perm) {
-        for (int i = 0; i < cm.mapping.size(); ++i) {
+      while (continue_perm)
+      {
+        for (int i = 0; i < cm.mapping.size(); ++i)
+        {
           continue_perm = continue_perm && (perm_idxs[i] < dg.all_labels(cm.mapping[i]).size());
         }
 
         std::vector<uint32_t> current_labels;
 
-        for (int i = 0; i < cm.mapping.size(); ++i) {
+        for (int i = 0; i < cm.mapping.size(); ++i)
+        {
           current_labels.push_back(dg.all_labels(cm.mapping[i])[perm_idxs[i]]);
         }
 
         labels_arr.push_back(current_labels);
 
-        for (int i = cm.mapping.size() - 1; i >= 0; --i) {
+        for (int i = cm.mapping.size() - 1; i >= 0; --i)
+        {
           perm_idxs[i] += 1;
-          if (perm_idxs[i] == dg.all_labels(cm.mapping[i]).size()) {
+          if (perm_idxs[i] == dg.all_labels(cm.mapping[i]).size())
+          {
             perm_idxs[i] = 0;
-          } else {
+          }
+          else
+          {
             break;
           }
         }
       }
-      
-      
     };
 
     /* ---------- Set User Process Function Handeling Complete Match ---------- */
@@ -343,7 +431,7 @@ int main(int argc, char *argv[])
     /* ---------- Matching and Filtering Result ---------- */
     freq_patterns.clear();
     supports.clear();
-    auto psupps = Peregrine::match<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
+    auto psupps = Peregrine::match<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, multi_label_process, view);
 
     INFO_PRINT("Step %u: %lu matched patterns\n", step, psupps.size());
 
