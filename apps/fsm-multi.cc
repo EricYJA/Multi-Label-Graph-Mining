@@ -60,15 +60,16 @@ void init_edge_discovery(bool extension_strategy,
   {
     std::vector<std::vector<uint32_t>> labels_arr;
 
-    bool continue_perm = true;
-    std::vector<uint32_t> perm_idxs(cm.mapping.size(), 0);
-    while (continue_perm)
+    uint32_t num_perm = 1;
+    for (uint32_t i = 0; i < cm.mapping.size(); ++i)
     {
-      for (uint32_t i = 0; i < cm.mapping.size(); ++i)
-      {
-        continue_perm = continue_perm && (perm_idxs[i] < dg.all_labels(cm.mapping[i]).size());
-      }
+      num_perm *= dg.all_labels(cm.mapping[i]).size();
+    }
 
+    uint32_t num_perm_count = 0;
+    std::vector<uint32_t> perm_idxs(cm.mapping.size(), 0);
+    while (num_perm_count < num_perm)
+    {
       std::vector<uint32_t> current_labels;
 
       for (uint32_t i = 0; i < cm.mapping.size(); ++i)
@@ -80,7 +81,7 @@ void init_edge_discovery(bool extension_strategy,
 
       labels_arr.push_back(current_labels);
 
-      for (uint32_t i = cm.mapping.size() - 1; i > 0; --i)
+      for (uint32_t i = cm.mapping.size() - 1; i < INVALID32 - 1; --i)
       {
         perm_idxs[i] += 1;
         if (perm_idxs[i] >= dg.all_labels(cm.mapping[i]).size())
@@ -91,6 +92,8 @@ void init_edge_discovery(bool extension_strategy,
         {
           break;
         }
+
+        num_perm_count += 1;
       }
 
       DEBUG_PRINT("Current perm_idxs: %s\n", utils::vec_to_string(perm_idxs).c_str());
@@ -101,8 +104,7 @@ void init_edge_discovery(bool extension_strategy,
       // print labels
       DEBUG_PRINT("Multi-labeling: %s\n", utils::vec_to_string(labels).c_str());
 
-
-      //TODO check the MIN table increase
+      // TODO check the MIN table increase
       multi_label_mapping(a, cm, labels);
     }
   };
@@ -280,7 +282,7 @@ int main(int argc, char *argv[])
       {
         c.set_labelling(Peregrine::Graph::LABELLED);
 
-        INFO_PRINT("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
+        DEBUG_PRINT("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
 
         if (infrequent_patterns_hash.find(c.bliss_hash()) != infrequent_patterns_hash.end())
         {
@@ -291,11 +293,14 @@ int main(int argc, char *argv[])
 
         candidate_patterns_map[c.bliss_hash()] = Peregrine::AnalyzedPattern(c);
 
-        printf("Candidate pattern aut map: %s\n", utils::vec_to_string(candidate_patterns_map[c.bliss_hash()].aut_map).c_str());
-
         frequent_patterns_hash.insert(c.bliss_hash());
       }
+    } else {
+      INFO_PRINT("No frequent patterns to extend\n");
+      break;
     }
+
+    INFO_PRINT("Step %u: %lu candidate patterns\n", step, candidate_patterns_map.size());
 
     /* ---------- Generate Unlabeled Patterns ---------- */
     std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(step, extension_strategy, false);
@@ -351,28 +356,31 @@ int main(int argc, char *argv[])
     {
       std::vector<std::vector<uint32_t>> labels_arr;
 
-      bool continue_perm = true;
-      std::vector<uint32_t> perm_idxs(cm.mapping.size(), 0);
-      while (continue_perm)
+      uint32_t num_perm = 1;
+      for (uint32_t i = 0; i < cm.mapping.size(); ++i)
       {
-        for (int i = 0; i < cm.mapping.size(); ++i)
-        {
-          continue_perm = continue_perm && (perm_idxs[i] < dg.all_labels(cm.mapping[i]).size());
-        }
+        num_perm *= dg.all_labels(cm.mapping[i]).size();
+      }
 
+      uint32_t num_perm_count = 0;
+      std::vector<uint32_t> perm_idxs(cm.mapping.size(), 0);
+      while (num_perm_count < num_perm)
+      {
         std::vector<uint32_t> current_labels;
 
-        for (int i = 0; i < cm.mapping.size(); ++i)
+        for (uint32_t i = 0; i < cm.mapping.size(); ++i)
         {
           current_labels.push_back(dg.all_labels(cm.mapping[i])[perm_idxs[i]]);
         }
 
+        DEBUG_PRINT("Current Multi-labeling: %s\n", utils::vec_to_string(current_labels).c_str());
+
         labels_arr.push_back(current_labels);
 
-        for (int i = cm.mapping.size() - 1; i >= 0; --i)
+        for (uint32_t i = cm.mapping.size() - 1; i < INVALID32 - 1; --i)
         {
           perm_idxs[i] += 1;
-          if (perm_idxs[i] == dg.all_labels(cm.mapping[i]).size())
+          if (perm_idxs[i] >= dg.all_labels(cm.mapping[i]).size())
           {
             perm_idxs[i] = 0;
           }
@@ -380,7 +388,20 @@ int main(int argc, char *argv[])
           {
             break;
           }
+
+          num_perm_count += 1;
         }
+
+        DEBUG_PRINT("Current perm_idxs: %s\n", utils::vec_to_string(perm_idxs).c_str());
+      }
+
+      for (auto &labels : labels_arr)
+      {
+        // print labels
+        DEBUG_PRINT("Multi-labeling: %s\n", utils::vec_to_string(labels).c_str());
+
+        // TODO check the MIN table increase
+        multi_label_mapping(a, cm, labels);
       }
     };
 

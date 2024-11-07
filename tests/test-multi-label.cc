@@ -6,7 +6,7 @@
 
 int main() {
 
-  uint32_t check_v_id = 10;
+  uint32_t check_v_id = 5;
 
   std::string data_graph_name = "/home/grads/e/ericycc/Projects/Graph-Mining-Survey/peregrine-mutilabel-24/data/fb-0";
 
@@ -23,7 +23,7 @@ int main() {
 
   printf("---------- \n");
 
-  data_graph_name = "/home/grads/e/ericycc/Projects/Graph-Mining-Survey/peregrine-mutilabel-24/data/fb-0-multi";
+  data_graph_name = "/home/grads/e/ericycc/Projects/Graph-Mining-Survey/peregrine-mutilabel-24/data/test-tiny-tiny-multi";
   Peregrine::DataGraph dg_multi(data_graph_name, true);
 
   uint32_t mg_id = dg_multi.original_id(check_v_id);
@@ -34,6 +34,18 @@ int main() {
   printf("Original ID: %d | Label: %d\n", mg_id, mg_label);
   printf("All Labels: ");
   utils::print_vector(mg_all_labels);
+
+  data_graph_name = "/home/grads/e/ericycc/Projects/Graph-Mining-Survey/peregrine-mutilabel-24/data/test-tiny-tiny-multi";
+  Peregrine::DataGraph dg_multi1(data_graph_name, true);
+
+  uint32_t mg1_id = dg_multi1.original_id(check_v_id);
+  uint32_t mg1_label = dg_multi1.label(check_v_id);
+
+  std::vector<uint32_t> mg1_all_labels = dg_multi1.all_labels(check_v_id);
+
+  printf("Original ID: %d | Label: %d\n", mg1_id, mg1_label);
+  printf("All Labels: ");
+  utils::print_vector(mg1_all_labels);
 
   return 0;
 }

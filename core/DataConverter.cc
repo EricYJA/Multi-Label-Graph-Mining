@@ -499,6 +499,13 @@ namespace Peregrine
               //     printf("%d ", labels[i]);
               // }
               // printf("\n");
+
+              // print the labels vector
+              std::cout << "labels for vertex " << u << ": ";
+              for (uint32_t i = 0; i < MAX_LABELS+1; i++) {
+                  std::cout << labels[i] << " ";
+              }
+              std::cout << std::endl;
               
               if (labels[0] != 0) // ids_rev_map[u] != -1
               {
@@ -507,9 +514,18 @@ namespace Peregrine
             }
           }
           auto t16 = utils::get_timestamp();
-          utils::Log{} << "Converted single labeled labels to binary format in " << (t16-t15)/1e6 << "s" << "\n";
+          utils::Log{} << "Converted multi labeled labels to binary format in " << (t16-t15)/1e6 << "s" << "\n";
         }
       }
+
+            // print ids_map 
+      std::cout << "ids_map: ";
+      for (auto &id : ids_map)
+      {
+        std::cout << id << " ";
+      }
+      std::cout << std::endl;
+    
     
       // write ID map
       auto t17 = utils::get_timestamp();

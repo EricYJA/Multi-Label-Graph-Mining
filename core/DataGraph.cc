@@ -139,6 +139,7 @@ namespace Peregrine
         else
         {
           ids = std::make_unique<uint32_t[]>(vertex_count+1);
+          
           for (uint32_t i = 1; i <= vertex_count; ++i)
           {
             ids_file.read(reinterpret_cast<char *>(&ids[i]), sizeof(uint32_t));
@@ -208,7 +209,9 @@ namespace Peregrine
         cursor += data_graph[i].length;
       }
 
-      labels = std::make_unique<uint32_t[]>(vertex_count * (MAX_LABELS + 1)); // Allocate space for MAX_LABELS per vertex
+      INFO_PRINT("Connectivity data loaded\n");
+
+      labels = std::make_unique<uint32_t[]>((vertex_count + 1) * (MAX_LABELS + 1)); // Allocate space for MAX_LABELS per vertex
       std::ifstream labels_file(data_graph_path / "labels.bin", std::ios::binary);
       if (labels_file)
       {
@@ -230,14 +233,21 @@ namespace Peregrine
               min_label = std::min(min_label, label);
               max_label = std::max(max_label, label);
 
+              printf("Vertex %d, Label %d\n", v, label);
+              printf("Idx %d, Label %d\n", v * MAX_LABELS + label_idx, label);
+
               // Store the label at the appropriate position in the labels array
               labels[v * MAX_LABELS + label_idx] = label;
             }
           }
       }
 
+      INFO_PRINT("Labels loaded\n");
+
       {
         std::ifstream ids_file(data_graph_path / "ids.bin", std::ios::binary);
+
+
 
         if (!ids_file)
         {
@@ -252,6 +262,8 @@ namespace Peregrine
           }
         }
       }
+
+      INFO_PRINT("IDs loaded\n");
     }
     else if (std::filesystem::is_regular_file(data_graph_path))
     {
