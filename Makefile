@@ -8,7 +8,7 @@ CC=g++
 
 all: bliss fsm fsm-multi test-bliss convert_data #test existence-query convert_data count
 
-tests: test-bliss test-multi-label
+tests: test-bliss test-multi-label test-memavailable
 
 core/roaring.o: core/roaring/roaring.c
 	gcc -c core/roaring/roaring.c -o $@ -O3 -Wall -Wextra -Wpedantic -fPIC 
@@ -45,6 +45,9 @@ test-bliss: tests/test-bliss.cc $(OBJ) core/roaring.o bliss
 
 test-multi-label: tests/test-multi-label.cc $(OBJ) core/roaring.o bliss
 	$(CC) -g tests/test-multi-label.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-memavailable: tests/test-memavailable.cc
+	$(CC) -g $? -o $(OUTDIR)/$@ $(LDFLAGS) $(CFLAGS)
 
 bliss:
 	make -C ./core/bliss-0.73
