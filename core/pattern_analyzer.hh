@@ -10,6 +10,21 @@
 #include <algorithm>
 
 namespace Peregrine {
+
+    class PatternsMatchingScheme {
+        friend class PatternAnalyzer;
+
+    private:
+
+        struct Scheme {
+            SmallGraph scs_graph;
+            std::unordered_map< uint32_t, std::unordered_map<std::string, uint32_t>> pattern_ncs_bitmaps;
+        };
+
+        std::vector<Scheme> schemes;
+        PatternsMatchingScheme() = default;
+    };
+
     class PatternAnalyzer {
     private:
 
@@ -17,12 +32,12 @@ namespace Peregrine {
             uint32_t pattern_index;
             uint64_t hash;
             uint32_t scs_cost;
-            std::vector<uint32_t> scs_vertices;
+            SmallGraph scs_graph;
             uint32_t nscs_cost;
-            std::vector<uint32_t> nscs_vertices;
+            std::unordered_map<std::string, uint32_t> nscs_bitmap;
 
-            ReducedPattern(uint32_t pi, uint64_t h, std::vector<uint32_t> s, std::vector<uint32_t> n) : pattern_index(pi), hash(h), scs_cost(0),
-                scs_vertices(std::move(s)), nscs_cost(0), nscs_vertices(std::move(n)) {}
+            ReducedPattern(uint32_t pi, uint64_t h, SmallGraph sg, std::unordered_map<std::string, uint32_t> bm) : pattern_index(pi), hash(h), scs_cost(0),
+                                                                                                                  scs_graph(std::move(sg)), nscs_cost(0), nscs_bitmap(std::move(bm)) {}
         };
 
         std::vector<SmallGraph> patterns;
@@ -45,6 +60,7 @@ namespace Peregrine {
         void extract_scs();
         void calculate_cost();
         void group_scs_patterns();
+        std::unique_ptr<PatternsMatchingScheme> create_patterns_matching_scheme();
     };
 
 } // namespace Peregrine
