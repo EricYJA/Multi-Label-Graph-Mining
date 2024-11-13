@@ -15,10 +15,13 @@ namespace Peregrine {
         friend class PatternAnalyzer;
 
     private:
-
+        struct PatternProperties {
+            std::unordered_map<std::string, std::unordered_map<uint32_t, uint32_t>> nscs_bitmap;
+            std::unordered_map<uint32_t, uint32_t> canon_labels;
+        };
         struct Scheme {
             SmallGraph scs_graph;
-            std::unordered_map< uint32_t, std::unordered_map<std::string, uint32_t>> pattern_ncs_bitmaps;
+            std::unordered_map< uint32_t, PatternProperties> patterns_properties;
         };
 
         std::vector<Scheme> schemes;
@@ -34,10 +37,19 @@ namespace Peregrine {
             uint32_t scs_cost;
             SmallGraph scs_graph;
             uint32_t nscs_cost;
-            std::unordered_map<std::string, uint32_t> nscs_bitmap;
+            std::unordered_map<std::string, std::unordered_map<uint32_t, uint32_t>> nscs_bitmap; // bits -> label -> count
+            std::unordered_map<uint32_t, uint32_t> canon_labels;
 
-            ReducedPattern(uint32_t pi, uint64_t h, SmallGraph sg, std::unordered_map<std::string, uint32_t> bm) : pattern_index(pi), hash(h), scs_cost(0),
-                                                                                                                  scs_graph(std::move(sg)), nscs_cost(0), nscs_bitmap(std::move(bm)) {}
+            ReducedPattern(uint32_t pi, uint64_t h, SmallGraph sg,
+                           std::unordered_map<std::string,
+                           std::unordered_map<uint32_t, uint32_t>> bm, std::unordered_map<uint32_t, uint32_t> cl) :
+                           pattern_index(pi),
+                           hash(h),
+                           scs_cost(0),
+                           scs_graph(std::move(sg)),
+                           nscs_cost(0),
+                           nscs_bitmap(std::move(bm)),
+                           canon_labels(std::move(cl)) {}
         };
 
         std::vector<SmallGraph> patterns;

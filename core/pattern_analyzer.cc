@@ -42,12 +42,7 @@ namespace Peregrine {
             int i=0;
             for (uint32_t scs_v:cs) {
                 normalized_cs[scs_v] =i++;
-
-                if (patterns[p_index].labelling != Graph::UNLABELLED) {
-                    bliss_qg.add_vertex(patterns[p_index].labels[scs_v]);
-                } else {
-                    bliss_qg.add_vertex();
-                }
+                bliss_qg.add_vertex();
             }
             std::unordered_set<uint32_t> visited;
             std::vector<uint32_t> stack;
@@ -76,7 +71,7 @@ namespace Peregrine {
                 scs_hash.insert(hash);
 
                 //TODO better way to represent bits? (instead of string)
-                std::unordered_map<std::string, uint32_t> nscs_bitmap;
+                std::unordered_map<std::string, std::unordered_map<uint32_t, uint32_t>> nscs_bitmap;
                 for (uint32_t n_cs_v:n_cs) {
                     std::string bits(cs.size(), '0');
                     for(uint32_t neighbor: patterns[p_index].true_adj_list[n_cs_v]) {
@@ -84,11 +79,16 @@ namespace Peregrine {
                             bits[canonical_perm[normalized_cs[neighbor]]] = '1';
                         }
                     }
-                    nscs_bitmap[bits]++;
+                    uint32_t n_cs_v_label = 0;
+                    if (n_cs_v <= patterns[p_index].labels.size()) {
+                        n_cs_v_label = patterns[p_index].label(n_cs_v);
+                    }
+                    nscs_bitmap[bits][n_cs_v_label]++;
                 }
 
                 // create a canonical small graph of scs vertices
                 SmallGraph canon_g;
+                std::unordered_map<uint32_t, uint32_t> canon_labels;
                 visited.clear();
                 stack.clear();
                 if (!cs.empty()) {
@@ -101,12 +101,14 @@ namespace Peregrine {
                     for (uint32_t neighbor: patterns[p_index].true_adj_list[v]) {
                         if (cs.count(neighbor) && !visited.count(neighbor)) {
                             canon_g.add_edge(canonical_perm[normalized_cs[v]] + 1, canonical_perm[normalized_cs[neighbor]] + 1);
+                            if (v <= patterns[p_index].labels.size()) canon_labels[canonical_perm[normalized_cs[v]] + 1] = patterns[p_index].label(v);
+                            if (neighbor <= patterns[p_index].labels.size()) canon_labels[canonical_perm[normalized_cs[neighbor]] + 1] = patterns[p_index].label(neighbor);
                             stack.push_back(neighbor);
                         }
                     }
                 }
 
-                reduced_patterns[p_index].emplace_back(p_index, hash, canon_g, nscs_bitmap);
+                reduced_patterns[p_index].emplace_back(p_index, hash, canon_g, nscs_bitmap, canon_labels);
             }
             return;
         }
@@ -207,8 +209,10 @@ namespace Peregrine {
 
                 int inst_k = std::pow(avg_degree, rp.scs_graph.num_vertices());
 
-                for (auto v : rp.nscs_bitmap) {
-                    rp.nscs_cost += v.second*inst_k;
+                for (auto &v : rp.nscs_bitmap) {
+                    for (auto c:v.second) {
+                        rp.nscs_cost += c.second*inst_k;
+                    }
                 }
             }
         }
@@ -229,7 +233,10 @@ namespace Peregrine {
                 if (s.scs_graph.num_vertices() == 0) {
                     s.scs_graph = rp.scs_graph;
                 }
-                s.pattern_ncs_bitmaps[rp.pattern_index] = rp.nscs_bitmap;
+                PatternsMatchingScheme::PatternProperties pp;
+                pp.nscs_bitmap = rp.nscs_bitmap;
+                pp.canon_labels = rp.canon_labels;
+                s.patterns_properties[rp.pattern_index] = pp;
             }
             pss.schemes.push_back(s);
         }
