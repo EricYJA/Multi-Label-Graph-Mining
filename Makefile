@@ -6,7 +6,7 @@ OBJ=core/DataGraph.o core/PO.o core/utils.o core/PatternGenerator.o core/pattern
 OUTDIR=bin/
 CC=g++
 
-all: bliss fsm fsm-multi test-bliss convert_data #test existence-query convert_data count
+all: bliss fsm fsm-multi test-bliss convert_data test existence-query convert_data count
 
 tests: test-bliss test-multi-label test-memavailable
 
@@ -22,20 +22,20 @@ fsm: apps/fsm.cc $(OBJ) core/roaring.o bliss
 fsm-multi: apps/fsm-multi.cc $(OBJ) core/roaring.o bliss
 	$(CC) apps/fsm-multi.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
-# existence-query: apps/existence-query.cc $(OBJ) bliss
-# 	$(CC) apps/existence-query.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+existence-query: apps/existence-query.cc $(OBJ) bliss
+	$(CC) apps/existence-query.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
-# enumerate: apps/enumerate.cc $(OBJ) bliss
-# 	$(CC) apps/enumerate.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+enumerate: apps/enumerate.cc $(OBJ) bliss
+	$(CC) apps/enumerate.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
-# count: apps/count.cc $(OBJ) bliss
-# 	$(CC) apps/count.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+count: apps/count.cc $(OBJ) bliss
+	$(CC) apps/count.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
-# output: apps/output.cc $(OBJ) bliss
-# 	$(CC) apps/output.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+output: apps/output.cc $(OBJ) bliss
+	$(CC) apps/output.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
-# test: core/test.cc $(OBJ) core/DataConverter.o core/roaring.o bliss
-# 	$(CC) core/test.cc -DTESTING $(OBJ) core/DataConverter.o core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) -lUnitTest++ $(CFLAGS)
+test: core/test.cc $(OBJ) core/DataConverter.o core/roaring.o bliss
+	$(CC) core/test.cc -DTESTING $(OBJ) core/DataConverter.o core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) -lUnitTest++ $(CFLAGS)
 
 convert_data: core/convert_data.cc core/DataConverter.o core/utils.o
 	$(CC) -o $(OUTDIR)/$@ $? $(LDFLAGS) $(CFLAGS)
