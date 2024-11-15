@@ -7,8 +7,10 @@ bin/*
 data/*
 !data/citeseer/
 !data/test-small/
+!data/test-small-multi/
 !data/test-tiny/
 !data/test-tiny-tiny/
+!data/test-tiny-tiny-multi/
 !data/fb-0/
 !data/fb-0-multi/
 !data/fb-107-multi/

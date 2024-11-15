@@ -61,7 +61,7 @@ namespace Peregrine
       uint64_t memory = getAvailableMemoryLinux();
       uint32_t bitmap_size = getBitmapSize();
 
-      uint64_t max_bitmap_count_in_memory = memory / bitmap_size;
+      uint64_t max_bitmap_count_in_memory = memory / (bitmap_size * fsm_k); // max number of mni tables in memory
 
       return pow(max_bitmap_count_in_memory, 1.0 / fsm_k);
     }

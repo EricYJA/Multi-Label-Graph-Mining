@@ -202,8 +202,7 @@ int main(int argc, char *argv[])
     std::string arg(argv[4]);
     if (arg.starts_with("v")) // asking for vertex-induced
     {
-      extension_strategy = Peregrine::PatternGenerator::VERTEX_BASED;
-      step = 2;
+      INFO_PRINT("Vertex-induced currently not supported\n");
     }
     else if (!arg.starts_with("e")) // not asking for edge-induced
     {
@@ -216,8 +215,7 @@ int main(int argc, char *argv[])
     {
       if (arg.starts_with("v")) // asking for vertex-induced
       {
-        extension_strategy = Peregrine::PatternGenerator::VERTEX_BASED;
-        step = 2;
+        INFO_PRINT("Vertex-induced currently not supported\n");
       }
       else if (!arg.starts_with("e")) // not asking for edge-induced
       {
@@ -250,7 +248,7 @@ int main(int argc, char *argv[])
   /* ----- For calculating automorphism ----- */
   std::unordered_map<uint64_t, Peregrine::AnalyzedPattern> candidate_patterns_map; // essentially the extended frequent patterns exclude the extended infrequent patterns
 
-  init_edge_discovery(extension_strategy, threshold, nthreads, dg, infrequent_patterns, freq_patterns, supports, frequent_edges_hash, view);
+  // init_edge_discovery(extension_strategy, threshold, nthreads, dg, infrequent_patterns, freq_patterns, supports, frequent_edges_hash, view);
 
   step += 1;
 
