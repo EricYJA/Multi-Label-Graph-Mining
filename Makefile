@@ -9,7 +9,7 @@ CC=g++
 all: bliss fsm count test existence-query convert_data
 
 core/roaring.o: core/roaring/roaring.c
-	gcc -c core/roaring/roaring.c -o $@ -O3 -Wall -Wextra -Wpedantic -fPIC
+	gcc -c core/roaring/roaring.c -o $@ -O3 -Wall -Wextra -Wpedantic -fPIC 
 
 %.o: %.cc
 	$(CC) -c $? -o $@ $(CFLAGS)
@@ -17,8 +17,11 @@ core/roaring.o: core/roaring/roaring.c
 fsm: apps/fsm.cc $(OBJ) core/roaring.o bliss
 	$(CC) apps/fsm.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
-existence-query: apps/existence-query.cc $(OBJ) bliss
-	$(CC) apps/existence-query.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+fsm-original: apps/fsm-original.cc $(OBJ) core/roaring.o bliss
+	$(CC) apps/fsm-original.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+example: apps/example.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g apps/example.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
 enumerate: apps/enumerate.cc $(OBJ) bliss
 	$(CC) apps/enumerate.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)

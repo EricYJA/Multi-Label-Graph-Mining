@@ -541,6 +541,8 @@ namespace Peregrine
 
     Context::current_pattern = std::make_shared<AnalyzedPattern>(AnalyzedPattern(dg->rbi));
 
+    printf("Check automorphism mapping: %s, size: %d\n", vec_to_string(Context::current_pattern->aut_map).c_str(), Context::current_pattern->nautsets);
+
     MapAggregator<AggKeyT, AggValueT, OnTheFly, Stoppable, decltype(viewer), Output> aggregator(nworkers, viewer);
 
     for (uint32_t i = 0; i < nworkers; ++i)
@@ -573,6 +575,8 @@ namespace Peregrine
     auto t1 = utils::get_timestamp();
     for (const auto &p : patterns)
     {
+
+      printf("Pattern matching: %s\n", p.to_string().c_str());
       // reset state
       Context::task_ctr = 0;
 

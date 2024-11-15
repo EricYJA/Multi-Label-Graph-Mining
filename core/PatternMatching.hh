@@ -120,6 +120,18 @@
 
 namespace Peregrine
 {
+
+  std::string vec_to_string(std::vector<uint32_t> p)
+  {
+    std::string res;
+    for (auto v : p)
+    {
+      res += std::to_string(v) + " ";
+    }
+
+    return res;
+  }
+
   struct StopExploration : public std::exception
   {
     static constexpr const char *msg = "Exploration stopped as requested.";
@@ -158,6 +170,16 @@ namespace Peregrine
 
     CompleteMatch(const std::vector<uint32_t> &m, const Pattern &labels)
       : mapping(m), pattern(labels) {}
+
+    std::string to_string() const
+    {
+      std::string res;
+      res += vec_to_string(mapping);
+      res += " | ";
+      res += vec_to_string(pattern);
+
+      return res;
+    }
 
     const std::vector<uint32_t> &mapping;
     const Pattern &pattern;

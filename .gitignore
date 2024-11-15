@@ -3,6 +3,10 @@
 bliss
 bin/*
 !bin/.gitkeep
+data/*
+!data/citeseer/
 *.png
 .vscode
 .idea/
+logs/*.txt
+logs/*.log
