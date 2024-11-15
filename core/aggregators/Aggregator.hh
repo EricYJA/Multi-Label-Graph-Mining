@@ -160,6 +160,12 @@ namespace Peregrine
       curr[k] += v;
     }
 
+    // Eric: workaround to include the automorphism mapping into the MNI table aggregation
+    void map_with_aut(const auto &k, const auto &v, const auto &aut)
+    {
+      curr[k].add(v, aut);
+    }
+
     void reset()
     {
       curr.clear();

@@ -133,6 +133,12 @@ namespace Peregrine
     {
       curr += v;
     }
+
+    // Eric: workaround to include the automorphism mapping into the MNI table aggregation
+    void map_with_aut(const std::vector<uint32_t> &, const auto &v, const auto &aut)
+    {
+      curr.add(v, aut);
+    }
   
     void reset()
     {

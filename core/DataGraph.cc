@@ -84,6 +84,10 @@ namespace Peregrine
       uint64_t body_count = data_count-3;
       graph_in_memory = std::make_unique<uint32_t[]>(body_count);
 
+      INFO_PRINT("Data graph has %u vertices and %lu edges\n", vertex_count, edge_count);
+      INFO_PRINT("Data graph file size: %lu B\n", file_size);
+      INFO_PRINT("Data graph body size: %lu B\n", body_count);
+
       uint64_t curr_read_offset = 0;
       uint64_t read_batch_size = 2147479552;
       while (curr_read_offset/4 <= body_count)
@@ -135,6 +139,7 @@ namespace Peregrine
         else
         {
           ids = std::make_unique<uint32_t[]>(vertex_count+1);
+          
           for (uint32_t i = 1; i <= vertex_count; ++i)
           {
             ids_file.read(reinterpret_cast<char *>(&ids[i]), sizeof(uint32_t));
@@ -149,6 +154,124 @@ namespace Peregrine
     else
     {
       std::cerr << "ERROR: Data graph could not be opened." << std::endl;
+      exit(1);
+    }
+  }
+
+  DataGraph::DataGraph(const std::string &path_str, bool is_multi_valued)
+  {
+    if (!is_multi_valued) {
+      INFO_PRINT("WARNING: Loading single labeled data graph from %s in a multi-labeled constructor\n", path_str.c_str());
+    }
+
+    m_is_multi_valued = is_multi_valued;
+
+    std::filesystem::path data_graph_path(path_str);
+    if (std::filesystem::is_directory(data_graph_path))
+    {
+      std::filesystem::path data_path(data_graph_path / "data.bin");
+      if (!std::filesystem::exists(data_path))
+      {
+        std::cerr << "ERROR: Data graph could not be opened: " << data_path << std::endl;
+        exit(1);
+      }
+
+      std::ifstream input_graph(data_path, std::ios::binary);
+      input_graph.read(reinterpret_cast<char *>(&vertex_count), sizeof(vertex_count));
+      input_graph.read(reinterpret_cast<char *>(&edge_count), sizeof(edge_count));
+
+      uint64_t file_size = std::filesystem::file_size(data_path);
+      assert(file_size % 4 == 0);
+      uint64_t data_count = file_size / 4;
+      // don't count the header (num vertices - 32-bit integer, num edges - 64-bit integer)
+      uint64_t body_count = data_count-3;
+      graph_in_memory = std::make_unique<uint32_t[]>(body_count);
+
+      INFO_PRINT("Data graph has %u vertices and %lu edges\n", vertex_count, edge_count);
+      INFO_PRINT("Data graph file size: %lu B\n", file_size);
+      INFO_PRINT("Data graph body size: %lu B\n", body_count);
+
+      uint64_t curr_read_offset = 0;
+      uint64_t read_batch_size = 2147479552;
+      while (curr_read_offset/4 <= body_count)
+      {
+        input_graph.read(reinterpret_cast<char *>(graph_in_memory.get() + curr_read_offset/4), std::min(read_batch_size, (body_count)*4-curr_read_offset));
+        curr_read_offset += read_batch_size;
+      }
+
+      data_graph = std::make_unique<adjlist[]>(vertex_count);
+
+      uint32_t cursor = 0;
+      for (uint32_t i = 0; i < vertex_count; i++)
+      {
+        data_graph[i].length = graph_in_memory[cursor];
+        data_graph[i].ptr = &graph_in_memory[++cursor];
+        cursor += data_graph[i].length;
+      }
+
+      INFO_PRINT("Connectivity data loaded\n");
+
+      labels = std::make_unique<uint32_t[]>((vertex_count + 1) * (MAX_LABELS + 1)); // Allocate space for MAX_LABELS per vertex
+      std::ifstream labels_file(data_graph_path / "labels.bin", std::ios::binary);
+      if (labels_file)
+      {
+        uint32_t min_label = UINT_MAX;
+        uint32_t max_label = 0;
+        labelled_graph = true;
+        for (uint32_t i = 0; i < vertex_count; ++i)
+          {
+            // Create a buffer to read vertex ID and MAX_LABELS labels
+            uint32_t buf[MAX_LABELS + 1]; // Buffer holds vertex ID + MAX_LABELS labels
+            labels_file.read(reinterpret_cast<char *>(buf), (MAX_LABELS + 1) * sizeof(uint32_t));
+
+            uint32_t v = buf[0]; // Vertex ID is the first element in the buffer
+
+            // Loop through the MAX_LABELS labels
+            for (uint32_t label_idx = 0; label_idx < MAX_LABELS; ++label_idx)
+            {
+              uint32_t label = buf[label_idx + 1]; // Labels start from buf[1] to buf[MAX_LABELS]
+              min_label = std::min(min_label, label);
+              max_label = std::max(max_label, label);
+
+              printf("Vertex %d, Label %d\n", v, label);
+              printf("Idx %d, Label %d\n", v * MAX_LABELS + label_idx, label);
+
+              // Store the label at the appropriate position in the labels array
+              labels[v * MAX_LABELS + label_idx] = label;
+            }
+          }
+      }
+
+      INFO_PRINT("Labels loaded\n");
+
+      {
+        std::ifstream ids_file(data_graph_path / "ids.bin", std::ios::binary);
+
+
+
+        if (!ids_file)
+        {
+          std::cerr << "WARNING: Could not open ID file for data graph." << std::endl;
+        }
+        else
+        {
+          ids = std::make_unique<uint32_t[]>(vertex_count+1);
+          for (uint32_t i = 1; i <= vertex_count; ++i)
+          {
+            ids_file.read(reinterpret_cast<char *>(&ids[i]), sizeof(uint32_t));
+          }
+        }
+      }
+
+      INFO_PRINT("IDs loaded\n");
+    }
+    else if (std::filesystem::is_regular_file(data_graph_path))
+    {
+      from_smallgraph(path_str);
+    }
+    else
+    {
+      std::cerr << "ERROR: Data graph could not be opened:" << data_graph_path << std::endl;
       exit(1);
     }
   }
@@ -242,7 +365,21 @@ namespace Peregrine
 
   uint32_t DataGraph::label(uint32_t dv) const
   {
+    if (m_is_multi_valued)
+    {
+      return labels[dv * MAX_LABELS];
+    }
+
     return labels[dv];
+  }
+
+  std::vector<uint32_t> DataGraph::all_labels(uint32_t dv)
+  {
+     std::vector<uint32_t> result(&labels[dv * MAX_LABELS], &labels[(dv + 1) * MAX_LABELS]);
+
+     result.erase(std::remove(result.begin(), result.end(), INVALID32), result.end());
+
+     return result;
   }
 
   uint32_t DataGraph::vmap_at(unsigned vgsi, uint32_t v, unsigned qsi) const
@@ -269,4 +406,43 @@ namespace Peregrine
   {
     return edge_count;
   }
+
+uint32_t DataGraph::get_estimate_memory_usage() const
+{
+    uint32_t memory_usage = 0;
+
+    // Direct data members
+    memory_usage += sizeof(vertex_count);
+    memory_usage += sizeof(edge_count);
+    memory_usage += sizeof(forest_count);
+    memory_usage += sizeof(labelled_graph);
+    memory_usage += sizeof(label_range);
+    memory_usage += sizeof(known_labels);
+    memory_usage += sizeof(rbi);
+    memory_usage += sizeof(new_label);
+
+    // Labels and ids arrays, accounting for dynamic memory
+    if (labels) {
+        memory_usage += sizeof(uint32_t) * (vertex_count + 1);  // Dynamic memory for labels array
+    }
+    if (ids) {
+        memory_usage += sizeof(uint32_t) * (vertex_count + 1);  // Dynamic memory for ids array
+    }
+
+    // data_graph array
+    if (data_graph) {
+        memory_usage += sizeof(adjlist) * (vertex_count + 1);  // Dynamic memory for data_graph array
+    }
+
+    // graph_in_memory array
+    if (graph_in_memory) {
+        memory_usage += sizeof(uint32_t) * 2 * edge_count;  // Dynamic memory for graph_in_memory
+    }
+
+    // Size of known_labels unordered_set
+    memory_usage += sizeof(uint32_t) * known_labels.size();
+
+    return memory_usage;
+}
+
 }

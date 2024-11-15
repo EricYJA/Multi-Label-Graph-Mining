@@ -202,7 +202,7 @@ namespace Peregrine
       }
     }
     
-    void convert_data(const std::string &edge_file, const std::string &label_file, const std::string &out_dir)
+    void convert_data(const std::string &edge_file, const std::string &label_file, const std::string &out_dir, bool is_multi_valued)
     {
       auto t1 = utils::get_timestamp();
     
@@ -421,34 +421,111 @@ namespace Peregrine
       // associate labels if they exist
       if (file_exists(label_file))
       {
-        auto t15 = utils::get_timestamp();
+        if (!is_multi_valued)
         {
-          std::ifstream ifile(label_file.c_str());
-    
-          std::string output_labels(out_dir + "/labels.bin");
-          std::ofstream ofile(output_labels.c_str(), std::ios::binary | std::ios::trunc);
-    
-          std::string line;
-          while (std::getline(ifile, line))
+          auto t15 = utils::get_timestamp();
           {
-            // easy to predict properly
-            if (line[0] == '#') continue;
-            std::istringstream iss(line);
-    
-            uint32_t u;
-            uint32_t new_u_label[2];
-            iss >> u >> new_u_label[1];
-            new_u_label[0] = ids_rev_map[u]+1;
-    
-            if (new_u_label[0] != 0) // ids_rev_map[u] != -1
+            std::ifstream ifile(label_file.c_str());
+      
+            std::string output_labels(out_dir + "/labels.bin");
+            std::ofstream ofile(output_labels.c_str(), std::ios::binary | std::ios::trunc);
+      
+            std::string line;
+            while (std::getline(ifile, line))
             {
-              ofile.write(reinterpret_cast<char *>(&new_u_label[0]), 2*sizeof(uint32_t));
+              // easy to predict properly
+              if (line[0] == '#') continue;
+              std::istringstream iss(line);
+      
+              uint32_t u;
+              uint32_t new_u_label[2];
+              iss >> u >> new_u_label[1];
+              new_u_label[0] = ids_rev_map[u]+1;
+      
+              if (new_u_label[0] != 0) // ids_rev_map[u] != -1
+              {
+                ofile.write(reinterpret_cast<char *>(&new_u_label[0]), 2*sizeof(uint32_t));
+              }
             }
           }
+          auto t16 = utils::get_timestamp();
+          utils::Log{} << "Converted single labeled labels to binary format in " << (t16-t15)/1e6 << "s" << "\n";
+        } else {
+          // process the multi-valued labels
+          // please check whether the labels are multi-hot encoded or raw labels
+          // example of multi-hot encoded labels:
+          // id: 12 labels: 1 0 0 0 0 0 1 1 0 0 0 1 
+          // example of raw labels:
+          // id: 12 labels: 1 6 7 11
+          // Here we only consider the multi-hot encoded labels and store it as raw labels format
+          auto t15 = utils::get_timestamp();
+          {
+            std::ifstream ifile(label_file.c_str());
+      
+            std::string output_labels(out_dir + "/labels.bin");
+            std::ofstream ofile(output_labels.c_str(), std::ios::binary | std::ios::trunc);
+      
+            std::string line;
+            while (std::getline(ifile, line))
+            {
+              // skip comment line 
+              if (line[0] == '#') continue;
+              std::istringstream iss(line);
+      
+              uint32_t u; // vertex id
+              std::vector<uint32_t> labels(MAX_LABELS + 1, INVALID32);
+              
+              // read the vertex id
+              iss >> u;
+
+              // Read up to MAX_LABELS labels for the vertex
+              uint32_t label_num_value = 1;
+              uint32_t label_idx = 1;
+              uint32_t tmp_label;
+              while (label_idx <= MAX_LABELS && iss >> tmp_label) {
+                  if (tmp_label == 1) {
+                      labels[label_idx] = label_num_value;
+                      label_idx++;
+                  } 
+
+                  label_num_value++;
+              }
+
+              labels[0] = ids_rev_map[u]+1;
+
+              // check the labels vector for a valid vertex id
+              // printf("labels for vertex %d: ", u);
+              // for (uint32_t i = 0; i < MAX_LABELS+1; i++) {
+              //     printf("%d ", labels[i]);
+              // }
+              // printf("\n");
+
+              // print the labels vector
+              std::cout << "labels for vertex " << u << ": ";
+              for (uint32_t i = 0; i < MAX_LABELS+1; i++) {
+                  std::cout << labels[i] << " ";
+              }
+              std::cout << std::endl;
+              
+              if (labels[0] != 0) // ids_rev_map[u] != -1
+              {
+                ofile.write(reinterpret_cast<char *>(labels.data()), (MAX_LABELS+1)*sizeof(uint32_t));
+              }
+            }
+          }
+          auto t16 = utils::get_timestamp();
+          utils::Log{} << "Converted multi labeled labels to binary format in " << (t16-t15)/1e6 << "s" << "\n";
         }
-        auto t16 = utils::get_timestamp();
-        utils::Log{} << "Converted labels to binary format in " << (t16-t15)/1e6 << "s" << "\n";
       }
+
+            // print ids_map 
+      std::cout << "ids_map: ";
+      for (auto &id : ids_map)
+      {
+        std::cout << id << " ";
+      }
+      std::cout << std::endl;
+    
     
       // write ID map
       auto t17 = utils::get_timestamp();
@@ -462,5 +539,110 @@ namespace Peregrine
     
       utils::Log{} << "Finished in " << (t18-t1)/1e6 << "s" << "\n";
     }
+  }
+
+/* ---------- Label Analysis Code ----------*/
+
+/* Explanation
+ * The core idea is to build the correlation matrix and then extract the label clusters using their conditional probabilities.
+ * The clustering is pretty naive and needs to be improved. 
+ * Now is just hierarchical clustering based on the conditional probabilities to find the 
+ * largest clusters of labels that are highly correlated.
+ * The goal is to find small clusters of labels that are highly correlated and can be used to guide the pattern pruning.
+ * Notice the use of conditional probabilities to build the graph.
+ * Edge (u,v) and (v,u) may have different weights based on the conditional probability of v given u and u given v.
+ * Thus more information can be leveraged to build cluster.
+ */ 
+  
+using LabelID = int;
+using Probability = double;
+using SparseGraph = std::unordered_map<LabelID, std::vector<std::pair<LabelID, Probability>>>;
+
+  SparseGraph buildConditionalProbabilityGraph(const std::vector<std::vector<int>>& correlationMatrix, const std::vector<int>& labelCount, int numVertices, double threshold) {
+      int numLabels = correlationMatrix.size();
+      SparseGraph graph;
+
+      for (int i = 0; i < numLabels; ++i) {
+          double pA = static_cast<double>(labelCount[i]) / numVertices;
+
+          for (int j = i + 1; j < numLabels; ++j) {
+              double pAandB = static_cast<double>(correlationMatrix[i][j]) / numVertices;
+              double pB_given_A = pA > 0 ? (pAandB / pA) : 0;
+
+              if (pB_given_A > threshold) {
+                  // Add edge between label i and j with weight as conditional probability
+                  graph[i].emplace_back(j, pB_given_A);
+                  graph[j].emplace_back(i, pB_given_A);  // Assuming undirected relationship
+              }
+          }
+      }
+
+      return graph;
+  }
+
+  // Hierarchical clustering function
+  std::vector<std::vector<LabelID>> hierarchicalClustering(std::vector<std::vector<Probability>>& similarityMatrix, int numClusters) {
+    int numLabels = similarityMatrix.size();
+
+    // Each label starts in its own cluster
+    std::vector<std::vector<LabelID>> clusters(numLabels);
+    for (int i = 0; i < numLabels; ++i) {
+        clusters[i].push_back(i);
+    }
+
+    // Keep track of active clusters
+    std::vector<bool> active(numLabels, true);
+
+    while (clusters.size() > numClusters) {
+        // Find the pair of clusters with the highest similarity
+        double maxSimilarity = -1.0;
+        int mergeA = -1, mergeB = -1;
+
+        for (int i = 0; i < numLabels; ++i) {
+            if (!active[i]) continue;
+            for (int j = i + 1; j < numLabels; ++j) {
+                if (!active[j]) continue;
+                if (similarityMatrix[i][j] > maxSimilarity) {
+                    maxSimilarity = similarityMatrix[i][j];
+                    mergeA = i;
+                    mergeB = j;
+                }
+            }
+        }
+
+        if (mergeA == -1 || mergeB == -1) {
+            break;  // No valid clusters to merge
+        }
+
+        // Merge clusters mergeA and mergeB
+        clusters[mergeA].insert(clusters[mergeA].end(), clusters[mergeB].begin(), clusters[mergeB].end());
+        active[mergeB] = false;  // Deactivate the merged cluster
+
+        // Recalculate the similarities of the merged cluster
+        for (int i = 0; i < numLabels; ++i) {
+            if (i == mergeA || !active[i]) continue;
+
+            double newSimilarity = 0.0;
+            for (LabelID labelA : clusters[mergeA]) {
+                for (LabelID labelB : clusters[i]) {
+                    newSimilarity += similarityMatrix[labelA][labelB];
+                }
+            }
+
+            newSimilarity /= (clusters[mergeA].size() * clusters[i].size());  // Average similarity
+            similarityMatrix[mergeA][i] = newSimilarity;
+            similarityMatrix[i][mergeA] = newSimilarity;
+        }
+    }
+
+    // Remove inactive clusters
+    std::vector<std::vector<LabelID>> finalClusters;
+    for (int i = 0; i < numLabels; ++i) {
+        if (active[i]) {
+            finalClusters.push_back(clusters[i]);
+        }
+    }
+
+    return finalClusters;
   }
 }

@@ -1,0 +1,20 @@
+Command: bin/fsm data/test-small 4 3 8
+4-FSM with threshold 3
+-------
+ENGINE: match_multi finished after 0.00095s
+Step 1: 5 matched patterns
+Step 1: 4 frequent patterns
+-------
+ENGINE: match_multi finished after 0.002019s
+Step 2: 13 matched patterns
+Step 2: 4 frequent patterns
+-------
+ENGINE: match_multi finished after 0.008643s
+2024-10-18 15:42:39 Memory Usage:  7420 KB
+Step 3: 34 matched patterns
+Step 3: 5 frequent patterns
+-------
+ENGINE: match_multi finished after 0.031193s
+Step 4: 84 matched patterns
+Step 4: 0 frequent patterns
+0 frequent patterns: 

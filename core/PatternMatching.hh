@@ -120,18 +120,6 @@
 
 namespace Peregrine
 {
-
-  std::string vec_to_string(std::vector<uint32_t> p)
-  {
-    std::string res;
-    for (auto v : p)
-    {
-      res += std::to_string(v) + " ";
-    }
-
-    return res;
-  }
-
   struct StopExploration : public std::exception
   {
     static constexpr const char *msg = "Exploration stopped as requested.";
@@ -174,9 +162,9 @@ namespace Peregrine
     std::string to_string() const
     {
       std::string res;
-      res += vec_to_string(mapping);
+      res += utils::vec_to_string(mapping);
       res += " | ";
-      res += vec_to_string(pattern);
+      res += utils::vec_to_string(pattern);
 
       return res;
     }

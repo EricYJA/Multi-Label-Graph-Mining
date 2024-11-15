@@ -10,6 +10,9 @@
 #include <stdint.h> // uint32_t
 
 #include "Graph.hh"
+#include "DataConverter.hh"
+
+#include "roaring/roaring.hh"
 
 namespace Peregrine
 {
@@ -22,11 +25,11 @@ namespace Peregrine
     uint32_t *ptr;
   };
 
-
   class DataGraph
   {
-   public:
+  public:
     DataGraph(const std::string &data_graph_path);
+    DataGraph(const std::string &path_str, bool is_multi_valued);
     DataGraph(const SmallGraph &p);
     DataGraph(DataGraph &&other);
     DataGraph(DataGraph &) = delete;
@@ -47,24 +50,70 @@ namespace Peregrine
     const std::vector<std::vector<uint32_t>> &get_qs(unsigned fi) const;
     uint32_t vmap_at(unsigned fi, uint32_t v, unsigned qsi) const;
     uint32_t label(uint32_t dv) const;
+    std::vector<uint32_t> all_labels(uint32_t dv);
     const std::vector<uint32_t> &get_qo(uint32_t fi) const;
     uint32_t original_id(uint32_t v) const;
     const std::pair<uint32_t, uint32_t> &get_label_range() const;
+    uint32_t get_estimate_memory_usage() const;
+
+    uint32_t getLabelPartitionSize(uint32_t fsm_k)
+    {
+      uint64_t memory = getAvailableMemoryLinux();
+      uint32_t bitmap_size = getBitmapSize();
+
+      uint64_t max_bitmap_count_in_memory = memory / bitmap_size;
+
+      return pow(max_bitmap_count_in_memory, 1.0 / fsm_k);
+    }
 
     AnalyzedPattern rbi;
     uint32_t new_label;
-   private:
+
+  private:
     void from_smallgraph(const SmallGraph &p);
+
+    uint64_t getAvailableMemoryLinux()
+    {
+      std::ifstream meminfo("/proc/meminfo");
+      std::string line;
+      uint64_t availableMemory = 0;
+
+      while (std::getline(meminfo, line))
+      {
+        if (line.find("MemAvailable:") == 0)
+        {
+          // Remove the label "MemAvailable:" and trim spaces
+          uint64_t pos = line.find_first_of("0123456789");
+          availableMemory = std::stoul(line.substr(pos)) * 1024; // Convert from KB to bytes
+          break;
+        }
+      }
+
+      return availableMemory;
+    }
+
+    uint32_t getBitmapSize()
+    {
+      Roaring r;
+      for (uint32_t i = 0; i < vertex_count; ++i)
+      {
+        r.add(i);
+      }
+      return r.getSizeInBytes();
+    }
+
+    
 
     uint32_t vertex_count;
     uint64_t edge_count;
     unsigned forest_count;
     bool labelled_graph = false;
+    bool m_is_multi_valued = false;
     std::unique_ptr<uint32_t[]> labels;
     std::pair<uint32_t, uint32_t> label_range;
-    std::unique_ptr<uint32_t[]> ids;
-    std::unique_ptr<adjlist[]> data_graph;
-    std::unique_ptr<uint32_t[]> graph_in_memory;
+    std::unique_ptr<uint32_t[]> ids;             // original id
+    std::unique_ptr<adjlist[]> data_graph;       // adjacency list
+    std::unique_ptr<uint32_t[]> graph_in_memory; // intermediate storage for data_graph
     std::unordered_set<uint32_t> known_labels;
   };
 }

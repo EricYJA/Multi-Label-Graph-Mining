@@ -483,7 +483,9 @@ namespace Peregrine
         {
           case Graph::LABELLED:
           case Graph::UNLABELLED:
-            single.emplace_back(p);
+          // Eric: temporary fix for the multi
+          // Always use multi as it would add new entries to the MNI table map
+            multi.emplace_back(p);
             break;
           case Graph::PARTIALLY_LABELLED:
             vector.emplace_back(p);
@@ -493,6 +495,8 @@ namespace Peregrine
             break;
         }
       }
+
+      DEBUG_PRINT("Single: %ld, Vector: %ld, Multi: %ld\n", single.size(), vector.size(), multi.size());
 
       if (!single.empty()
           && std::is_integral_v<GivenAggValueT>
@@ -541,7 +545,7 @@ namespace Peregrine
 
     Context::current_pattern = std::make_shared<AnalyzedPattern>(AnalyzedPattern(dg->rbi));
 
-    printf("Check automorphism mapping: %s, size: %d\n", vec_to_string(Context::current_pattern->aut_map).c_str(), Context::current_pattern->nautsets);
+    DEBUG_PRINT("Check automorphism mapping: %s, size: %d\n", utils::vec_to_string(Context::current_pattern->aut_map).c_str(), Context::current_pattern->nautsets);
 
     MapAggregator<AggKeyT, AggValueT, OnTheFly, Stoppable, decltype(viewer), Output> aggregator(nworkers, viewer);
 
@@ -576,7 +580,7 @@ namespace Peregrine
     for (const auto &p : patterns)
     {
 
-      printf("Pattern matching: %s\n", p.to_string().c_str());
+      DEBUG_PRINT("Pattern matching: %s\n", p.to_string().c_str());
       // reset state
       Context::task_ctr = 0;
 
@@ -646,8 +650,11 @@ namespace Peregrine
         aggregator.get_result();
       }
 
+      DEBUG_PRINT("Pattern matching multi finished: %s, result: %ld\n", p.to_string().c_str(), aggregator.latest_result.size());
+
       for (auto &[k, v] : aggregator.latest_result)
       {
+        DEBUG_PRINT("Result: %s, %ld\n", utils::vec_to_string(k).c_str(), v);
         if constexpr (std::is_same_v<AggKeyT, Pattern>)
         {
           if constexpr (Output == DISK)
@@ -679,7 +686,7 @@ namespace Peregrine
     }
 
     utils::Log{} << "-------" << "\n";
-    utils::Log{} << "all patterns finished after " << (t2-t1)/1e6 << "s" << "\n";
+    utils::Log{} << "ENGINE: match_multi finished after " << (t2-t1)/1e6 << "s" << "\n";
 
     return results;
   }
@@ -809,6 +816,8 @@ namespace Peregrine
       {
         results.emplace_back(p, v);
       }
+
+      DEBUG_PRINT("Pattern matching single finished: %s, result: %ld\n", p.to_string().c_str(), results.size());
     }
     auto t2 = utils::get_timestamp();
 
@@ -824,7 +833,7 @@ namespace Peregrine
     }
 
     utils::Log{} << "-------" << "\n";
-    utils::Log{} << "all patterns finished after " << (t2-t1)/1e6 << "s" << "\n";
+    utils::Log{} << "ENGINE: match_single finished after " << (t2-t1)/1e6 << "s" << "\n";
 
     return results;
   }
@@ -961,6 +970,8 @@ namespace Peregrine
         }
         l += 1;
       }
+
+      DEBUG_PRINT("Pattern matching vector finished: %s, result: %ld\n", p.to_string().c_str(), aggregator.latest_result.size());
     }
     auto t2 = utils::get_timestamp();
 
@@ -976,7 +987,7 @@ namespace Peregrine
     }
 
     utils::Log{} << "-------" << "\n";
-    utils::Log{} << "all patterns finished after " << (t2-t1)/1e6 << "s" << "\n";
+    utils::Log{} << "ENGINE: match_vector finished after " << (t2-t1)/1e6 << "s" << "\n";
 
     return results;
   }
@@ -1123,8 +1134,7 @@ namespace Peregrine
       delete dg;
     }
 
-    utils::Log{} << "-------" << "\n";
-    utils::Log{} << "all patterns finished after " << (t2-t1)/1e6 << "s" << "\n";
+    utils::Log{} << "ENGINE: count after " << (t2-t1)/1e6 << "s" << "\n";
 
 
     return results;

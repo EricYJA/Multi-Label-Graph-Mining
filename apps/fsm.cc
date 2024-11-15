@@ -6,6 +6,92 @@
 
 #include "Domain.hh"
 
+void init_edge_discovery(bool extension_strategy,
+                         uint64_t threshold,
+                         uint32_t nthreads,
+                         Peregrine::DataGraph &dg,
+                         std::vector<Peregrine::SmallGraph> &infrequent_patterns,
+                         std::vector<Peregrine::SmallGraph> &freq_patterns,
+                         std::vector<uint64_t> &supports,
+                         std::unordered_set<uint64_t> &frequent_edges_hash,
+                         const auto &view)
+{
+  /* ---------- Generate Unlabeled Patterns ---------- */
+  std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(1, extension_strategy, false);
+
+  for (auto &p : patterns)
+  {
+    p.set_labelling(Peregrine::Graph::UNLABELLED);
+    DEBUG_PRINT("Initial ALL pattern: %s\n", p.to_string().c_str());
+  }
+
+  /* ---------- Set User Process Function Handeling Complete Match ---------- */
+  const auto process = [&](auto &&a, auto &&cm)
+  {
+    std::vector<uint32_t> labels;
+
+    std::string original_mapping_str;
+    for (auto v : cm.mapping)
+    {
+      original_mapping_str += std::to_string(dg.original_id(v)) + " ";
+      labels.push_back(dg.label(v));
+    }
+
+    std::pair<std::vector<uint32_t>, std::vector<uint32_t>> canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
+
+    Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, canonical_labeling_vseq.first);
+
+    // TODO: no frequent candicates, check everything, though only one case for automorphism for one edge
+    // e_i (u_i, u_j), there's automorphism if label(u_i) == label(u_j)
+    // can do better than constructing the AnalyzedPattern
+    Peregrine::AnalyzedPattern current_ap(current);
+
+    DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu \n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
+                original_mapping_str.c_str(),
+                cm.to_string().c_str(),
+                utils::vec_to_string(labels).c_str(),
+                current.to_string().c_str(),
+                current.bliss_hash(),
+                utils::vec_to_string(current_ap.aut_map).c_str(),
+                utils::vec_to_string(canonical_labeling_vseq.first).c_str(),
+                utils::vec_to_string(canonical_labeling_vseq.second).c_str());
+
+    a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, current_ap.aut_map);
+  };
+
+  /* ---------- Matching and Filtering Result ---------- */
+  freq_patterns.clear();
+  supports.clear();
+  auto psupps = Peregrine::match<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
+
+  INFO_PRINT("Step 1: %lu matched patterns\n", psupps.size());
+
+  INFO_PRINT("Step 1 MNI size: %lu\n", psupps.size());
+
+  for (const auto &[p, supp] : psupps)
+  {
+    if (supp >= threshold)
+    {
+      freq_patterns.push_back(p);
+      supports.push_back(supp);
+
+      // default edge induced, step 1 means one edge
+      uint32_t head = std::min(p.get_labels()[0], p.get_labels()[1]);
+      uint32_t tail = std::max(p.get_labels()[0], p.get_labels()[1]);
+      uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
+      frequent_edges_hash.insert(edge_hash);
+    }
+    else
+    {
+      infrequent_patterns.push_back(p);
+    }
+  }
+
+  INFO_PRINT("Step 1: %lu frequent patterns\n", freq_patterns.size());
+
+  DEBUG_PRINT("freq edge hash size: %lu\n", frequent_edges_hash.size());
+}
+
 int main(int argc, char *argv[])
 {
   if (argc < 4)
@@ -54,76 +140,140 @@ int main(int argc, char *argv[])
     }
   }
 
-
-  const auto view = [](auto &&v) { return v.get_support(); };
+  const auto view = [](auto &&v)
+  { return v.get_support(); };
 
   std::vector<uint64_t> supports;
   std::vector<Peregrine::SmallGraph> freq_patterns;
+  std::vector<Peregrine::SmallGraph> infrequent_patterns;
 
-  printf("Modified unlabeled based matching\n");
+  DEBUG_PRINT("Modified unlabeled based matching\n");
 
   std::cout << k << "-FSM with threshold " << threshold << std::endl;
 
   Peregrine::DataGraph dg(data_graph_name);
 
-  printf("Data graph: %s\n", data_graph_name.c_str());
-  printf("#v: %d\n#e: %d\n", dg.get_vertex_count(), dg.get_edge_count());
+  INFO_PRINT("Data graph: %s estimate size: %d B\n", data_graph_name.c_str(), dg.get_estimate_memory_usage());
+  INFO_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
 
-  // initial discovery
-  // auto t1 = utils::get_timestamp();
-  // {
-  //   const auto process = [](auto &&a, auto &&cm) {
-  //     uint32_t merge = cm.pattern[0] == cm.pattern[1] ? 0 : 1;
-  //     a.map(cm.pattern, std::make_pair(cm.mapping, merge));
-  //   };
+  /*----- Params for pruning ----- */
+  std::unordered_set<uint64_t> frequent_edges_hash;
+  std::unordered_set<uint64_t> frequent_patterns_hash;
+  std::unordered_set<uint64_t> infrequent_patterns_hash;
 
-  //   std::vector<Peregrine::SmallGraph> patterns = {Peregrine::PatternGenerator::star(2)};
-  //   patterns.front().set_labelling(Peregrine::Graph::DISCOVER_LABELS);
-  //   auto psupps = Peregrine::match<Peregrine::Pattern, DiscoveryDomain<1>, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
-  //   for (const auto &[p, supp] : psupps)
-  //   {
-  //     if (supp >= threshold)
-  //     {
-  //       freq_patterns.push_back(p);
-  //       supports.push_back(supp);
-  //     }
-  //   }
-  // }
+  /* ----- For calculating automorphism ----- */
+  std::unordered_map<uint64_t, Peregrine::AnalyzedPattern> candidate_patterns_map; // essentially the extended frequent patterns exclude the extended infrequent patterns
 
-  // std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy);
-  std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(k, extension_strategy, false);
+  init_edge_discovery(extension_strategy, threshold, nthreads, dg, infrequent_patterns, freq_patterns, supports, frequent_edges_hash, view);
 
-  for (auto &p : patterns)
+  step += 1;
+
+  while (step <= k)
   {
-    p.set_labelling(Peregrine::Graph::UNLABELLED);
-    printf("Initial ALL pattern: %s\n", p.to_string().c_str());
-  }
+    /* ---------- Get Candidate Patterns ---------- */
+    if (!freq_patterns.empty())
+    {
+      std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false, frequent_edges_hash);
 
-  const auto process = [&](auto &&a, auto &&cm) {
-    std::string original_mapping_str;
-    std::vector<uint32_t> labels(cm.mapping.size());
+      std::vector<Peregrine::SmallGraph> infreq_candidates = Peregrine::PatternGenerator::extend(infrequent_patterns, extension_strategy, false, frequent_edges_hash);
 
-    // for (auto v : cm.mapping)
-    // {
-    //   original_mapping_str += std::to_string(dg.original_id(v)) + " ";
-    //   labels.append(dg.label(v));
-    // }
+      // TODO: use bliss hash for pruning for now, should fine a faster isomorphic checking for unlabeled marching
+      // May use VF2++/VF3 for isomorphic checking ref https://www.sciencedirect.com/science/article/pii/S0166218X18300829
+      // VF2++/VF3 can generate vertex mapping for label reordering
+      // May use eigen valus and degree sequence for isomorphic checking https://deepblue.lib.umich.edu/bitstream/handle/2027.42/135469/blms0321.pdf]
 
-    // printf("Complete Match: %s | %s\n", original_mapping_str.c_str(), cm.to_string().c_str());
+      for (auto &c : infreq_candidates)
+      {
 
-    // SmallGraph current(patterns.front());
+        // check infrequent patterns
+        DEBUG_PRINT("Initial infrequent pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
 
-    // // 
-    
+        c.set_labelling(Peregrine::Graph::UNLABELLED);
+        infrequent_patterns_hash.insert(c.bliss_hash());
+      }
 
-    a.map(current, cm.mapping);    
-  };
+      for (auto &c : candidates)
+      {
+        c.set_labelling(Peregrine::Graph::LABELLED);
 
-  // while (step < k && !patterns.empty())
-  // {
+        INFO_PRINT("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
+
+        if (infrequent_patterns_hash.find(c.bliss_hash()) != infrequent_patterns_hash.end())
+        {
+          // if the candidate is not frequent, skip it
+          DEBUG_PRINT("Skip infrequent pattern: %s\n", c.to_string().c_str());
+          continue;
+        }
+
+        candidate_patterns_map[c.bliss_hash()] = Peregrine::AnalyzedPattern(c);
+
+        printf("Candidate pattern aut map: %s\n", utils::vec_to_string(candidate_patterns_map[c.bliss_hash()].aut_map).c_str());
+
+        frequent_patterns_hash.insert(c.bliss_hash());
+      }
+    }
+
+    /* ---------- Generate Unlabeled Patterns ---------- */
+    std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(step, extension_strategy, false);
+
+    for (auto &p : patterns)
+    {
+      p.set_labelling(Peregrine::Graph::UNLABELLED);
+      DEBUG_PRINT("Initial ALL pattern: %s\n", p.to_string().c_str());
+    }
+
+    /* ---------- Set User Process Function Handeling Complete Match ---------- */
+    const auto process = [&](auto &&a, auto &&cm)
+    {
+      std::vector<uint32_t> labels;
+
+      std::string original_mapping_str;
+      for (auto v : cm.mapping)
+      {
+        original_mapping_str += std::to_string(dg.original_id(v)) + " ";
+        labels.push_back(dg.label(v));
+      }
+
+      std::pair<std::vector<uint32_t>, std::vector<uint32_t>> canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
+
+      Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, canonical_labeling_vseq.first);
+
+      assert(frequent_patterns_hash.size() > 0);
+
+      if (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end())
+      {
+        // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
+        DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
+        return;
+      }
+
+      // TODO: first round have been done in the previous step, should be able to skip the first round
+      // Use the canonical labeling to get the automorphism mapping
+      // the extension and the all does not have the same canonical labeling
+      Peregrine::AnalyzedPattern current_ap(current);
+
+      DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
+                  original_mapping_str.c_str(),
+                  cm.to_string().c_str(),
+                  utils::vec_to_string(labels).c_str(),
+                  current.to_string().c_str(),
+                  current.bliss_hash(),
+                  (frequent_patterns_hash.find(current.bliss_hash()) == frequent_patterns_hash.end()),
+                  utils::vec_to_string(current_ap.aut_map).c_str(),
+                  utils::vec_to_string(canonical_labeling_vseq.first).c_str(),
+                  utils::vec_to_string(canonical_labeling_vseq.second).c_str());
+
+      a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, current_ap.aut_map);
+    };
+
+    /* ---------- Matching and Filtering Result ---------- */
     freq_patterns.clear();
     supports.clear();
-    auto psupps = Peregrine::match<Peregrine::Pattern, TestDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
+    auto psupps = Peregrine::match<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, process, view);
+
+    INFO_PRINT("Step %u: %lu matched patterns\n", step, psupps.size());
+
+    INFO_PRINT("Step %u MNI size: %lu\n", step, psupps.size());
 
     for (const auto &[p, supp] : psupps)
     {
@@ -132,19 +282,28 @@ int main(int argc, char *argv[])
         freq_patterns.push_back(p);
         supports.push_back(supp);
       }
+      else
+      {
+        infrequent_patterns.push_back(p);
+      }
+
+      // print p
+      INFO_PRINT("Step %u matched patterns: %s\n", step, p.to_string().c_str());
     }
 
-    patterns = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy);
-    step += 1;
-  // }
-  // auto t2 = utils::get_timestamp();
+    INFO_PRINT("Step %u: %lu frequent patterns\n", step, freq_patterns.size());
 
+    DEBUG_PRINT("freq edge hash size: %lu\n", frequent_edges_hash.size());
+
+    step++;
+  }
+
+  /* ---------- Print Out Result ---------- */
   std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;
   for (uint32_t i = 0; i < freq_patterns.size(); ++i)
   {
     std::cout << freq_patterns[i].to_string() << ": " << supports[i] << std::endl;
   }
 
-  // std::cout << "finished in " << (t2-t1)/1e6 << "s" << std::endl;
   return 0;
 }

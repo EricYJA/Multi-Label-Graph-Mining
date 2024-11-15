@@ -144,6 +144,58 @@ namespace Peregrine
         return labelling;
       }
 
+      // TODO: test use this for canonical labeling
+      // should return a canonical labeling of the graph (a bijection on {0,...,get_nof_vertices()-1}) 
+      // this should be very expensive which is peregrine is trying to avoid
+      // ref: https://users.aalto.fi/~tjunttil/bliss/cppapi/classbliss_1_1AbstractGraph.html#aab45de5e63170a838726f9f805dd536b
+      std::vector<unsigned int> bliss_canonical_labeling(bool use_labels = true) const
+      {
+        bliss::Graph bliss_qg;
+        if (use_labels && labelling != Graph::UNLABELLED && labelling != Graph::DISCOVER_LABELS)
+        {
+          for (size_t i = 0; i < num_vertices(); i++)
+          {
+              // DEBUG_PRINT("Adding vertex %ld with label %ld\n", i, labels[i]);
+              bliss_qg.add_vertex(labels[i]);
+          }
+        }
+        else
+        {
+          for (size_t i = 0; i < num_vertices(); i++)
+          {
+              bliss_qg.add_vertex();
+          }
+        }
+
+        for (const auto &[u, nbrs] : true_adj_list)
+        {
+          for (uint32_t v : nbrs)
+          {
+            if (u < v)
+            {
+              bliss_qg.add_edge(u - 1, v - 1);
+            }
+          }
+        }
+
+        bliss::Stats s;
+        const unsigned int *canonical_labeling = bliss_qg.canonical_form(s, NULL, NULL);
+        std::string canonical_labeling_str;
+        for (uint32_t i = 0; i < bliss_qg.get_nof_vertices(); ++i)
+        {
+          canonical_labeling_str += std::to_string(canonical_labeling[i]) + " ";
+        }
+
+        DEBUG_PRINT("Canonical labeling: %s bliss hash: %s\n", canonical_labeling_str.c_str(), std::to_string(bliss_qg.get_hash()).c_str());
+        
+        // Copy the canonical labeling into a vector to avoid pointer lifetime issues
+        std::vector<unsigned int> canonical_labeling_vec(canonical_labeling, canonical_labeling + bliss_qg.get_nof_vertices());
+
+
+        return canonical_labeling_vec;
+      }
+
+
       std::unique_ptr<bliss::Graph> bliss_graph(bool use_labels = true) const
       {
         bliss::Graph bliss_qg;
@@ -176,7 +228,6 @@ namespace Peregrine
         bliss::Stats s;
         return std::unique_ptr<bliss::Graph>(bliss_qg.permute(bliss_qg.canonical_form(s, NULL, NULL)));
       }
-
       /**
        * Only works for undirected patterns with only true edges/vertices.
        */
@@ -521,6 +572,11 @@ namespace Peregrine
       std::vector<std::pair<uint32_t, uint32_t>> conditions;
       std::vector<uint32_t> aut_map;
       uint32_t nautsets = 0;
+
+      // for storing all the possible automorphism mapping for the unlabeled query graph
+      // used to generate canonical labelings when inputing labels 
+      std::vector<std::vector<uint32_t>> aut_unlabeled_mappings;
+      std::vector<uint32_t> aut_sorted_v;
 
       std::vector<uint32_t> ncore_vertices;
       std::vector<uint32_t> anti_vertices;
@@ -1019,6 +1075,9 @@ namespace Peregrine
           }
           aut_map.resize(query_graph.num_vertices(), 0);
           nautsets = 1;
+
+          // aut_mappings is empty here
+          // the canonical labeling of cliques is just sorting the labels
         }
         else
         {
@@ -1135,6 +1194,7 @@ namespace Peregrine
           }
 
           auto autsets = PO::automorphicSets(bliss_qg);
+
           aut_map.resize(query_graph.num_vertices());
           for (const auto &set : autsets)
           {
@@ -1148,6 +1208,15 @@ namespace Peregrine
 
             nautsets += 1;
           }
+
+          // if (labelling_type() == Graph::UNLABELLED) {
+            // only the unlabeled case need to do canonical labeling generation
+          auto aut_label_mappings = PO::getAutomorphisms(bliss_qg);
+          DEBUG_PRINT("Integrate Automorphism group size: %lu\n", aut_label_mappings.size());
+
+          aut_unlabeled_mappings = aut_label_mappings;
+          aut_sorted_v = sorted_v;
+          // }
         }
 
 
@@ -1164,6 +1233,142 @@ namespace Peregrine
         return result;
       }
 
+      // an independent function t generate the automorphism mappings for the unlabeled query graph
+      // for query graphs that is originally unlabeled, the aut_mappings will be generated in get_conditions
+      void gen_unlabeled_autmorphism_mappings() {
+        bliss::Graph bliss_qg;
+        uint32_t max_v = query_graph.num_vertices();
+
+        std::vector<uint32_t> mapping(max_v);
+        // construct bliss graph with vertices sorted by degree
+        std::vector<uint32_t> degs(max_v);
+        // regular vertex anti-edges should not
+
+        std::vector<std::vector<uint32_t>> nbr_degs(max_v);
+
+        // TODO: add cluque check here
+
+        for (const auto &[u, nbrs] : query_graph.true_adj_list)
+        {
+          // anti-vertices will still be in true_adj_list with empty lists
+          if (!nbrs.empty())
+          {
+            degs[u-1] = nbrs.size();
+            for (uint32_t v : nbrs)
+            {
+              nbr_degs[u-1].push_back(v);
+            }
+          }
+        }
+
+        std::vector<uint32_t> sorted_v(max_v);
+        for (uint32_t i = 0; i < max_v; ++i)
+        {
+          sorted_v[i] = i;
+        }
+
+
+        std::sort(sorted_v.begin(), sorted_v.end(),
+            [&degs, &nbr_degs](uint32_t a, uint32_t b)
+            {
+              return degs[a] > degs[b]
+                || (degs[a] == degs[b] && nbr_degs[a] > nbr_degs[b]);
+                //|| (degs[a] == degs[b] && nbr_degs[a] == nbr_degs[b] && a > b);
+            });
+
+        for (uint32_t i = 0; i < max_v; ++i)
+        {
+          mapping[sorted_v[i]] = i;
+        }
+
+        // add vertex as unlabeled
+        for (size_t i = 0; i < max_v; i++)
+        {
+            bliss_qg.add_vertex(0);
+        }
+
+
+        for (const auto &[u, nbrs] : query_graph.true_adj_list)
+        {
+          for (uint32_t v : nbrs)
+          {
+            if (u < v)
+            {
+              bliss_qg.add_edge(mapping[u - 1], mapping[v - 1]);
+            }
+          }
+        }
+
+        // give anti-vertices special label
+        uint32_t vv = max_v;
+        for (uint32_t av : anti_vertices)
+        {
+          bliss_qg.add_vertex(static_cast<uint32_t>(-2));
+          for (uint32_t avn : query_graph.anti_adj_list.at(av))
+          {
+            bliss_qg.add_edge(vv, mapping[avn - 1]);
+          }
+          vv += 1;
+        }
+
+        auto aut_label_mappings = PO::getAutomorphisms(bliss_qg);
+        DEBUG_PRINT("Function call gen canonical: Check Unlabeled Automorphism group size: %lu\n", aut_label_mappings.size());
+
+        INFO_PRINT("Function call gen canonical");
+
+        aut_unlabeled_mappings = aut_label_mappings;
+        aut_sorted_v = sorted_v;
+        
+      }
+
+      std::pair<std::vector<uint32_t>, std::vector<uint32_t>> get_canonical_labeling_and_vseq(std::vector<uint32_t> input_labels, std::vector<uint32_t> input_vseq)
+      {
+        std::vector<uint32_t> mapped_vseq = input_vseq;
+        std::vector<uint32_t> mapped_labels = input_labels;
+
+        if (is_clique()) {
+          std::vector<size_t> indices(input_labels.size());
+          for (size_t i = 0; i < indices.size(); ++i) {
+              indices[i] = i;
+          }
+
+          // Sort the indices based on the values in vector 'a'
+          std::sort(indices.begin(), indices.end(), [&input_labels](size_t i1, size_t i2) {
+              return input_labels[i1] < input_labels[i2];
+          });
+
+          // Apply the sorted order to both 'a' and 'b'
+          for (size_t i = 0; i < indices.size(); ++i) {
+              mapped_vseq[i] = input_vseq[indices[i]];
+              mapped_labels[i] = input_labels[indices[i]];
+          }
+
+        } else {
+          DEBUG_PRINT("Unlabeled Automorphism group size: %lu\n", aut_unlabeled_mappings.size());
+          for (auto &&f : aut_unlabeled_mappings)
+          {
+            std::vector<uint32_t> tmp_mapped_labels(query_graph.num_vertices());
+            std::vector<uint32_t> tmp_mapped_vseq(query_graph.num_vertices());
+            for (size_t i = 0; i < query_graph.num_vertices(); i++)
+            {
+              tmp_mapped_labels[i] = input_labels[aut_sorted_v[f[i]]];
+              tmp_mapped_vseq[i] = input_vseq[aut_sorted_v[f[i]]];
+            }
+
+            if (tmp_mapped_labels < mapped_labels)
+            {
+              mapped_labels = tmp_mapped_labels;
+              mapped_vseq = tmp_mapped_vseq;
+            }
+          }
+        }
+
+        DEBUG_PRINT("Canonical labels: %s\n", utils::vec_to_string(mapped_labels).c_str());
+        DEBUG_PRINT("Canonical vseq: %s\n", utils::vec_to_string(mapped_vseq).c_str());
+
+        return std::make_pair(mapped_labels, mapped_vseq);
+      }
+
       void get_rbi_v()
       {
         uint32_t status = 0;
@@ -1175,6 +1380,7 @@ namespace Peregrine
         else
         {
           uint32_t v_count = query_graph.num_vertices();
+          // DEBUG_PRINT("get_rbi_v v_count: %d\n", v_count);
           for (int32_t i = 1; i <= (1 << query_graph.num_vertices()) - 1; i++)
           {
             status = 0;
@@ -1519,6 +1725,7 @@ namespace Peregrine
       {
           get_rbi_v();
           std::vector<uint32_t> core_v(rbi_v.v_list());
+          // DEBUG_PRINT("build_rbi_graph core_v: %d\n", core_v.size());
 
           // special case for stars
           if (core_v.size() == 1) {

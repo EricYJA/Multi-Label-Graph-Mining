@@ -2,6 +2,7 @@
 #define PATTERN_GENERATOR_HH
 
 #include <vector>
+#include <unordered_set>
 #include "Graph.hh"
 
 namespace Peregrine
@@ -13,7 +14,7 @@ namespace Peregrine
     static SmallGraph clique(uint32_t sz);
     static SmallGraph star(uint32_t sz);
     static std::vector<SmallGraph> all(uint32_t sz, bool vertex_based, bool anti_edges);
-    static std::vector<SmallGraph> extend(const std::vector<SmallGraph> &from, bool vertex_based, bool overwrite_anti_edges = OVERWRITE_ANTI_EDGES);
+    static std::vector<SmallGraph> extend(const std::vector<SmallGraph> &from, bool vertex_based, bool overwrite_anti_edges = OVERWRITE_ANTI_EDGES, std::unordered_set<uint64_t> frequent_edges_hash  = std::unordered_set<uint64_t>{});
     bool is_connected_pattern(Edges edge_list);
 
     static const bool VERTEX_BASED = true;

@@ -1,3 +1,4 @@
+#pragma once
 #ifndef UTILS_HH
 #define UTILS_HH
 
@@ -12,6 +13,7 @@
 #include <sys/time.h>
 #include <mutex>
 
+#define INVALID32 0xFFFFFFFF
 
 #ifdef DEBUG
     #define DEBUG_PRINT(fmt, ...) printf(fmt, ##__VA_ARGS__)
@@ -83,6 +85,17 @@ void print_vector(const std::vector<T> &v)
         std::cout << vertex_id << " ";
     }
     std::cout << std::endl;
+}
+
+inline std::string vec_to_string(std::vector<uint32_t> p)
+{
+  std::string res;
+  for (auto v : p)
+  {
+    res += std::to_string(v) + " ";
+  }
+
+  return res;
 }
 
 template <typename T>
