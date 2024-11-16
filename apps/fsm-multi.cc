@@ -239,6 +239,8 @@ int main(int argc, char *argv[])
 
   INFO_PRINT("Data graph: %s estimate size: %d B\n", data_graph_name.c_str(), dg.get_estimate_memory_usage());
   INFO_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
+  INFO_PRINT("Label range: %u - %u\n", dg.get_label_range().first, dg.get_label_range().second);
+  INFO_PRINT("Label partition size: %u\n", dg.getLabelPartitionSize(3));
 
   /*----- Params for pruning ----- */
   std::unordered_set<uint64_t> frequent_edges_hash;
@@ -248,7 +250,7 @@ int main(int argc, char *argv[])
   /* ----- For calculating automorphism ----- */
   std::unordered_map<uint64_t, Peregrine::AnalyzedPattern> candidate_patterns_map; // essentially the extended frequent patterns exclude the extended infrequent patterns
 
-  // init_edge_discovery(extension_strategy, threshold, nthreads, dg, infrequent_patterns, freq_patterns, supports, frequent_edges_hash, view);
+  init_edge_discovery(extension_strategy, threshold, nthreads, dg, infrequent_patterns, freq_patterns, supports, frequent_edges_hash, view);
 
   step += 1;
 

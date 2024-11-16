@@ -230,17 +230,24 @@ namespace Peregrine
             for (uint32_t label_idx = 0; label_idx < MAX_LABELS; ++label_idx)
             {
               uint32_t label = buf[label_idx + 1]; // Labels start from buf[1] to buf[MAX_LABELS]
-              min_label = std::min(min_label, label);
-              max_label = std::max(max_label, label);
+
+              if (label != INVALID32)
+              {
+                // only count valid labels
+                min_label = std::min(min_label, label);
+                max_label = std::max(max_label, label);
+              }
 
               printf("Vertex %d, Label %d\n", v, label);
               printf("Idx %d, Label %d\n", v * MAX_LABELS + label_idx, label);
 
               // Store the label at the appropriate position in the labels array
+              // storeregardless of whether the label is valid or not to maintain the correct indexing
               labels[v * MAX_LABELS + label_idx] = label;
             }
           }
-      }
+          label_range = std::make_pair(min_label, max_label);
+        }
 
       INFO_PRINT("Labels loaded\n");
 

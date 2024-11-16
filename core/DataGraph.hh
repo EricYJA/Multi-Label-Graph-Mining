@@ -58,7 +58,14 @@ namespace Peregrine
 
     uint32_t getLabelPartitionSize(uint32_t fsm_k)
     {
-      uint64_t memory = getAvailableMemoryLinux();
+      uint64_t memory = getAvailableMemoryLinux(); // in Bytes
+
+      // Eric: TEST: test with 10GB available memory
+      memory = uint64_t(10) * uint64_t(1024) * uint64_t(1024) * uint64_t(1024);
+
+      // show the available memory in GB
+      INFO_PRINT("Available memory: %lu GB\n", memory / (1024 * 1024 * 1024));
+
       uint32_t bitmap_size = getBitmapSize();
 
       uint64_t max_bitmap_count_in_memory = memory / (bitmap_size * fsm_k); // max number of mni tables in memory
