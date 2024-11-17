@@ -86,6 +86,21 @@ namespace Peregrine
       INFO_PRINT("Number of label sets: %u\n", m_num_label_set);
     }
 
+    /*
+    // This gets the total physical memory in the system
+    // debate on whether this is the right way to do the estimation
+
+    #include <unistd.h>
+
+    unsigned long long getTotalSystemMemory()
+    {
+        long pages = sysconf(_SC_PHYS_PAGES);
+        long page_size = sysconf(_SC_PAGE_SIZE);
+        return pages * page_size;
+    }
+    */
+
+
     std::vector<std::vector<uint32_t>> gen_current_label_set_permutation(const SmallGraph &p) {
       std::vector<std::vector<uint32_t>> label_set_permutation;
       
