@@ -164,7 +164,7 @@ std::string compare_graphs(
  * Main function to check graph isomorphism between two log files.
  * 
  * compile: make -j CC=g++-10
- * run: ./freq-pattern-comp <path-to-base-log-file>.txt <path-to-permutate-log-file>.txt -o <optional: output path>
+ * run: bin/freq-pattern-comp <path-to-base-log-file>.txt <path-to-permutate-log-file>.txt -o <optional: output path>
  */
 int main(int argc, char** argv) {
     CLI::App app{"Frequent Pattern Comparison Tool"};
