@@ -109,19 +109,21 @@ namespace Peregrine
       return r.getSizeInBytes();
     }
 
-    
-
-    uint32_t vertex_count;
+        uint32_t vertex_count;
     uint64_t edge_count;
     unsigned forest_count;
     bool labelled_graph = false;
     bool m_is_multi_valued = false;
-    std::unique_ptr<uint32_t[]> labels;
+    std::unique_ptr<uint32_t[]> labels; // make this a CSR structure to store all labels
     std::pair<uint32_t, uint32_t> label_range;
     std::unique_ptr<uint32_t[]> ids;             // original id
     std::unique_ptr<adjlist[]> data_graph;       // adjacency list
     std::unique_ptr<uint32_t[]> graph_in_memory; // intermediate storage for data_graph
     std::unordered_set<uint32_t> known_labels;
+
+    std::unique_ptr<uint32_t[]> label_set_ids;
+    std::vector<std::unordered_set<u_int32_t>> label_sets;
+    std::vector<uint32_t> labels_mapping;
   };
 }
 
