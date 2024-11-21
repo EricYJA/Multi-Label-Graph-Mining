@@ -21,3 +21,4 @@ data/*
 .vscode
 logs/*.txt
 logs/*.log
+tests/out/*.txt
