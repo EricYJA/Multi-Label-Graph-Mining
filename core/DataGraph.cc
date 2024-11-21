@@ -455,4 +455,78 @@ namespace Peregrine
     return memory_usage;
   }
 
+  void DataGraph::generate_label_sets(uint32_t support_threshold, uint32_t num_label_sets)
+  {
+    if (!m_is_multi_valued)
+    {
+      assert(false && "DataGraph::generate_label_sets: Data graph is not multi-valued\n");
+      return;
+    }
+
+    uint32_t total_label_frequency = 0;
+    std::vector<uint32_t> label_frequency(label_range.second + 1, 0);
+    for (uint32_t v = 1; v <= vertex_count; ++v)
+    {
+      for (uint32_t i = 0; i < MAX_LABELS; ++i)
+      {
+        uint32_t label = labels[v * MAX_LABELS + i];
+        if (label != INVALID32)
+        {
+          label_frequency[label]++;
+        }
+        label_frequency[label]++;
+        total_label_frequency++;
+      }
+    }
+
+    // sort labels by frequency, get the index
+    std::vector<uint32_t> label_order(label_range.second + 1);
+    std::iota(label_order.begin(), label_order.end(), 0);
+    std::sort(label_order.begin(), label_order.end(), [&label_frequency](uint32_t a, uint32_t b)
+              { return label_frequency[a] > label_frequency[b]; });
+
+    // make each label set have the same frequency of labels
+    uint32_t label_set_freq = total_label_frequency / num_label_sets;
+    m_label_sets = std::vector<std::unordered_set<uint32_t>>(num_label_sets);
+    uint32_t current_label_set_idx = 0;
+    uint32_t current_label_set_freq = 0;
+    for (uint32_t i = 0; i < label_order.size(); ++i)
+    {
+      uint32_t label = label_order[i];
+      uint32_t label_freq = label_frequency[label];
+
+      m_label_sets[current_label_set_idx].insert(label);
+      m_labels_mapping[label] = current_label_set_idx;
+      current_label_set_freq += label_freq;
+
+      if (current_label_set_freq > label_set_freq)
+      {
+        current_label_set_idx++;
+        current_label_set_freq = 0;
+      }
+    }
+
+    // fill the label set ids
+    m_label_set_ids = std::make_unique<uint32_t[]>(vertex_count + 1);
+    for (uint32_t v = 1; v <= vertex_count; ++v)
+    {
+      std::set<uint32_t> current_v_label_set_ids;
+      for (uint32_t i = 0; i < MAX_LABELS; ++i)
+      {
+        uint32_t label = labels[v * MAX_LABELS + i];
+        if (label != INVALID32)
+        {
+          current_v_label_set_ids.insert(m_labels_mapping[label]);
+        }
+      }
+      
+      // fill the m_label_set_ids for actual matching
+      uint32_t local_i = 0;
+      for (uint32_t label_set_idx : current_v_label_set_ids)
+      {
+        m_label_set_ids[v * MAX_LABELS + local_i] = label_set_idx;
+        local_i++;
+      }
+  }
+
 }

@@ -73,6 +73,8 @@ namespace Peregrine
       return pow(max_bitmap_count_in_memory, 1.0 / fsm_k);
     }
 
+    void generate_label_sets(uint32_t support_threshold);
+
     AnalyzedPattern rbi;
     uint32_t new_label;
 
@@ -121,9 +123,9 @@ namespace Peregrine
     std::unique_ptr<uint32_t[]> graph_in_memory; // intermediate storage for data_graph
     std::unordered_set<uint32_t> known_labels;
 
-    std::unique_ptr<uint32_t[]> label_set_ids;
-    std::vector<std::unordered_set<u_int32_t>> label_sets;
-    std::vector<uint32_t> labels_mapping;
+    std::unique_ptr<uint32_t[]> m_label_set_ids;
+    std::vector<std::unordered_set<u_int32_t>> m_label_sets;
+    std::vector<uint32_t> m_labels_mapping;
   };
 }
 
