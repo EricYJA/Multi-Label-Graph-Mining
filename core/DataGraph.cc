@@ -388,6 +388,15 @@ namespace Peregrine
     return result;
   }
 
+  std::vector<uint32_t> DataGraph::all_label_sets(uint32_t dv)
+  {
+    std::vector<uint32_t> result(&m_label_set_ids[dv * MAX_LABELS], &m_label_set_ids[(dv + 1) * MAX_LABELS]);
+
+    result.erase(std::remove(result.begin(), result.end(), INVALID32), result.end());
+
+    return result;
+  }
+
   uint32_t DataGraph::vmap_at(unsigned vgsi, uint32_t v, unsigned qsi) const
   {
     return rbi.vmap[vgsi][v][qsi];
@@ -463,6 +472,12 @@ namespace Peregrine
       return;
     }
 
+    m_label_set_ids = std::make_unique<uint32_t[]>((vertex_count + 1) * (MAX_LABELS + 1));
+    m_label_sets = std::vector<std::unordered_set<uint32_t>>(num_label_sets, std::unordered_set<uint32_t>());
+    m_labels_mapping = std::vector<uint32_t>(label_range.second + 1, INVALID32);
+
+    std::fill(m_label_set_ids.get(), m_label_set_ids.get() + (vertex_count + 1) * (MAX_LABELS + 1), INVALID32);
+
     uint32_t total_label_frequency = 0;
     std::vector<uint32_t> label_frequency(label_range.second + 1, 0);
     for (uint32_t v = 1; v <= vertex_count; ++v)
@@ -473,9 +488,8 @@ namespace Peregrine
         if (label != INVALID32)
         {
           label_frequency[label]++;
+          total_label_frequency++;
         }
-        label_frequency[label]++;
-        total_label_frequency++;
       }
     }
 
@@ -487,13 +501,26 @@ namespace Peregrine
 
     // make each label set have the same frequency of labels
     uint32_t label_set_freq = total_label_frequency / num_label_sets;
-    m_label_sets = std::vector<std::unordered_set<uint32_t>>(num_label_sets);
+
+    // printf("Total label frequency: %d\n", total_label_frequency);
+    // printf("Label set frequency: %d\n", label_set_freq);
+
     uint32_t current_label_set_idx = 0;
     uint32_t current_label_set_freq = 0;
     for (uint32_t i = 0; i < label_order.size(); ++i)
     {
       uint32_t label = label_order[i];
       uint32_t label_freq = label_frequency[label];
+
+      assert(current_label_set_idx < num_label_sets);
+
+      // TODO: purge the labels that doesn't fit the support_threshold
+      // if (label_freq < support_threshold)
+      // {
+      //   continue;
+      // }
+
+      // printf("current_label_set_idx: %d, label: %d, label_freq: %d, current_label_set_freq: %d\n", current_label_set_idx, label, label_freq, current_label_set_freq);
 
       m_label_sets[current_label_set_idx].insert(label);
       m_labels_mapping[label] = current_label_set_idx;
@@ -507,7 +534,6 @@ namespace Peregrine
     }
 
     // fill the label set ids
-    m_label_set_ids = std::make_unique<uint32_t[]>(vertex_count + 1);
     for (uint32_t v = 1; v <= vertex_count; ++v)
     {
       std::set<uint32_t> current_v_label_set_ids;
@@ -527,6 +553,36 @@ namespace Peregrine
         m_label_set_ids[v * MAX_LABELS + local_i] = label_set_idx;
         local_i++;
       }
-  }
+    }
 
+    // // check m_label_set_ids
+    // printf("Label set ids:\n");
+    // for (uint32_t v = 1; v <= vertex_count; ++v)
+    // {
+    //   for (uint32_t i = 0; i < MAX_LABELS; ++i)
+    //   {
+    //     printf ("%d ", m_label_set_ids[v * MAX_LABELS + i]);
+    //   }
+    // }
+    // printf("\n");
+
+    // // check m_labels_mapping
+    // printf("Labels mapping:\n");
+    // for (uint32_t i = 0; i < m_labels_mapping.size(); ++i)
+    // {
+    //   printf ("%d ", m_labels_mapping[i]);
+    // }
+
+    // // check m_label_sets
+    // printf("Label sets:\n");
+    // for (uint32_t i = 0; i < m_label_sets.size(); ++i)
+    // {
+    //   printf("Label set %d - %d : ", i, m_label_sets[i].size());
+    //   for (uint32_t label : m_label_sets[i])
+    //   {
+    //     printf("%d ", label);
+    //   }
+    //   printf("\n");
+    // }
+  }
 }

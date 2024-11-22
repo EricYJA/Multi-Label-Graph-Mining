@@ -73,7 +73,9 @@ namespace Peregrine
       return pow(max_bitmap_count_in_memory, 1.0 / fsm_k);
     }
 
-    void generate_label_sets(uint32_t support_threshold);
+    void generate_label_sets(uint32_t support_threshold, uint32_t num_label_sets);
+    std::vector<uint32_t> all_label_sets(uint32_t dv);
+
 
     AnalyzedPattern rbi;
     uint32_t new_label;
@@ -111,7 +113,7 @@ namespace Peregrine
       return r.getSizeInBytes();
     }
 
-        uint32_t vertex_count;
+    uint32_t vertex_count;
     uint64_t edge_count;
     unsigned forest_count;
     bool labelled_graph = false;
@@ -119,12 +121,13 @@ namespace Peregrine
     std::unique_ptr<uint32_t[]> labels; // make this a CSR structure to store all labels
     std::pair<uint32_t, uint32_t> label_range;
     std::unique_ptr<uint32_t[]> ids;             // original id
-    std::unique_ptr<adjlist[]> data_graph;       // adjacency list
+    std::unique_ptr<adjlist[]> data_graph;       // adjacency list // TODO: maybe we could mask inactive edges
     std::unique_ptr<uint32_t[]> graph_in_memory; // intermediate storage for data_graph
     std::unordered_set<uint32_t> known_labels;
 
+    // TODO: maybe we could mask inactive labels
     std::unique_ptr<uint32_t[]> m_label_set_ids;
-    std::vector<std::unordered_set<u_int32_t>> m_label_sets;
+    std::vector<std::unordered_set<uint32_t>> m_label_sets;
     std::vector<uint32_t> m_labels_mapping;
   };
 }
