@@ -585,4 +585,9 @@ namespace Peregrine
     //   printf("\n");
     // }
   }
+
+  void extend_labelset_support_to_label_mni(uint32_t support_threshold, std::vector<Peregrine::SmallGraph> freq_patterns) {
+    
+  }
+
 }

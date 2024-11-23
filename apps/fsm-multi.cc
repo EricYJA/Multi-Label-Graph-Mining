@@ -66,6 +66,7 @@ int main(int argc, char *argv[])
   std::cout << k << "-FSM with threshold " << threshold << std::endl;
 
   Peregrine::DataGraph dg(data_graph_name, is_multi_valued);
+  dg.generate_label_sets(threshold, 2);
 
   INFO_PRINT("Data graph: %s estimate size: %d B\n", data_graph_name.c_str(), dg.get_estimate_memory_usage());
   INFO_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
@@ -80,6 +81,7 @@ int main(int argc, char *argv[])
   std::unordered_map<uint64_t, Peregrine::AnalyzedPattern> candidate_patterns_map; // essentially the extended frequent patterns exclude the extended infrequent patterns
 
   // step should be 1 at this point
+  assert(step == 1);
 
   while (step <= k)
   {
@@ -146,7 +148,8 @@ int main(int argc, char *argv[])
       uint32_t num_perm = 1;
       for (uint32_t i = 0; i < cm.mapping.size(); ++i)
       {
-        num_perm *= dg.all_labels(cm.mapping[i]).size();
+        // match label sets id instead of labels
+        num_perm *= dg.all_label_sets(cm.mapping[i]).size();
       }
 
       uint32_t num_perm_count = 0;
@@ -157,7 +160,8 @@ int main(int argc, char *argv[])
 
         for (uint32_t i = 0; i < cm.mapping.size(); ++i)
         {
-          current_labels.push_back(dg.all_labels(cm.mapping[i])[perm_idxs[i]]);
+          // match label sets id instead of labels
+          current_labels.push_back(dg.all_label_sets(cm.mapping[i])[perm_idxs[i]]);
         }
 
         DEBUG_PRINT("Current Multi-labeling: %s\n", utils::vec_to_string(current_labels).c_str());
@@ -167,7 +171,8 @@ int main(int argc, char *argv[])
         for (uint32_t i = cm.mapping.size() - 1; i < INVALID32 - 1; --i)
         {
           perm_idxs[i] += 1;
-          if (perm_idxs[i] >= dg.all_labels(cm.mapping[i]).size())
+          // match label sets id instead of labels
+          if (perm_idxs[i] >= dg.all_label_sets(cm.mapping[i]).size())
           {
             perm_idxs[i] = 0;
           }
