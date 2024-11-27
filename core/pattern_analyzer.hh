@@ -13,19 +13,22 @@ namespace Peregrine {
 
     class PatternsMatchingScheme {
         friend class PatternAnalyzer;
-
     private:
+        PatternsMatchingScheme() = default;
+    public:
         struct PatternProperties {
-            std::unordered_map<std::string, std::unordered_map<uint32_t, uint32_t>> nscs_bitmap;
+            std::unordered_map<std::string, std::unordered_map<uint32_t, std::vector<uint32_t>>> nscs_bitmap; // bits -> label -> count
             std::unordered_map<uint32_t, uint32_t> canon_labels;
+            std::unordered_map<uint32_t, uint32_t> original_indexes;
         };
         struct Scheme {
             SmallGraph scs_graph;
-            std::unordered_map< uint32_t, PatternProperties> patterns_properties;
+            std::unordered_map< uint32_t, PatternProperties> patterns_properties; // original pattern index -> pattern properties
         };
 
-        std::vector<Scheme> schemes;
-        PatternsMatchingScheme() = default;
+        std::unordered_map<uint64_t , Scheme> schemes; // scs hash -> scheme
+
+        std::vector<SmallGraph> get_reduced_patterns();
     };
 
     class PatternAnalyzer {
@@ -37,19 +40,23 @@ namespace Peregrine {
             uint32_t scs_cost;
             SmallGraph scs_graph;
             uint32_t nscs_cost;
-            std::unordered_map<std::string, std::unordered_map<uint32_t, uint32_t>> nscs_bitmap; // bits -> label -> count
+            std::unordered_map<std::string, std::unordered_map<uint32_t, std::vector<uint32_t>>> nscs_bitmap; // bits -> label -> count
             std::unordered_map<uint32_t, uint32_t> canon_labels;
+            std::unordered_map<uint32_t, uint32_t> original_indexes;
 
             ReducedPattern(uint32_t pi, uint64_t h, SmallGraph sg,
-                           std::unordered_map<std::string,
-                           std::unordered_map<uint32_t, uint32_t>> bm, std::unordered_map<uint32_t, uint32_t> cl) :
+                           std::unordered_map<std::string, std::unordered_map<uint32_t, std::vector<uint32_t>>> bm,
+                           std::unordered_map<uint32_t, uint32_t> cl,
+                           std::unordered_map<uint32_t, uint32_t> oi) :
                            pattern_index(pi),
                            hash(h),
                            scs_cost(0),
                            scs_graph(std::move(sg)),
                            nscs_cost(0),
                            nscs_bitmap(std::move(bm)),
-                           canon_labels(std::move(cl)) {}
+                           canon_labels(std::move(cl)),
+                           original_indexes(std::move(oi))
+                           {}
         };
 
         std::vector<SmallGraph> patterns;
@@ -72,7 +79,7 @@ namespace Peregrine {
         void extract_scs();
         void calculate_cost();
         void group_scs_patterns();
-        std::unique_ptr<PatternsMatchingScheme> create_patterns_matching_scheme();
+        PatternsMatchingScheme create_patterns_matching_scheme();
     };
 
 } // namespace Peregrine
