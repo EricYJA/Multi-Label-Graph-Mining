@@ -4,12 +4,15 @@
 
 #include "Peregrine.hh"
 
-int main() {
+int main()
+{
   std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(3, false, false);
 
   for (const Peregrine::SmallGraph &p : patterns)
   {
     // PRINT Pattern
+    printf(" =========================== \n");
+
     printf("Pattern: %s\n", p.to_string().c_str());
 
     Peregrine::AnalyzedPattern ap(p);
@@ -36,14 +39,11 @@ int main() {
       }
     }
 
-    // cond_adj 
+    // cond_adj
     printf("cond_adj: \n");
-    for (const std::vector<std::vector<uint32_t>> &ca : ap.cond_adj)
+    for (const std::vector<uint32_t> &ca : ap.cond_adj)
     {
-      for (const std::vector<uint32_t> &v : ca)
-      {
-        printf("%s\n", utils::vec_to_string(v).c_str());
-      }
+      printf("%s\n", utils::vec_to_string(ca).c_str());
     }
 
     // conditions
@@ -85,11 +85,41 @@ int main() {
 
     printf(" ---------------- \n");
 
-    
+    // v_map std::vector<std::vector<std::vector<uint32_t>>> vmap
+    printf("v_map: \n");
+    for (const std::vector<std::vector<uint32_t>> &v : ap.vmap)
+    {
+      for (const std::vector<uint32_t> &v1 : v)
+      {
+        printf("%s\n", utils::vec_to_string(v1).c_str());
+      }
+    }
 
+    // global_order
+    printf("global_order: \n");
+    printf("%s\n", utils::vec_to_string(ap.global_order).c_str());
 
+    // qo_book
+    printf("qo_book: \n");
+    for (const std::vector<uint32_t> &qo : ap.qo_book)
+    {
+      printf("%s\n", utils::vec_to_string(qo).c_str());
+    }
 
+    printf(" ---------------- \n");
 
+    // std::vector<std::vector<uint32_t>> indsets;
+    printf("indsets: \n");
+    for (const std::vector<uint32_t> &i : ap.indsets)
+    {
+      printf("%s\n", utils::vec_to_string(i).c_str());
+    }
 
+    // rbi_v
+    printf("rbi_v: \n");
+    printf("%s\n", ap.rbi_v.to_string().c_str());
 
   }
+
+  return 0;
+}
