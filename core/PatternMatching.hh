@@ -1322,6 +1322,7 @@ namespace Peregrine
     template <Graph::Labelling L, bool HAE = false>
     void map_into(uint32_t vertex_id)
     {
+      // skip if the root vertex doesn't match
       const uint8_t vgs_size = vgs.num_vertices();
       if constexpr (L == Graph::LABELLED)
       {

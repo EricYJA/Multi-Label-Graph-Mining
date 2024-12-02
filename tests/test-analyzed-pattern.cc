@@ -6,7 +6,7 @@
 
 int main()
 {
-  std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(3, false, false);
+  std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(5, false, false);
 
   for (const Peregrine::SmallGraph &p : patterns)
   {
@@ -24,6 +24,7 @@ int main()
     printf("vgs: \n");
     for (const Peregrine::SmallGraph &vg : ap.vgs)
     {
+      printf("Size: %d - vlist: %s\n", vg.num_vertices(), utils::vec_to_string(vg.v_list()).c_str());
       printf("%s\n", vg.to_string().c_str());
     }
 
@@ -117,8 +118,8 @@ int main()
 
     // rbi_v
     printf("rbi_v: \n");
+    printf("Size: %d - vlist: %s\n", ap.rbi_v.num_vertices(), utils::vec_to_string(ap.rbi_v.v_list()).c_str());
     printf("%s\n", ap.rbi_v.to_string().c_str());
-
   }
 
   return 0;
