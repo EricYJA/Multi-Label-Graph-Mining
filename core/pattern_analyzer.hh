@@ -17,13 +17,12 @@ namespace Peregrine {
         PatternsMatchingScheme() = default;
     public:
         struct PatternProperties {
-            std::unordered_map<std::string, std::unordered_map<uint32_t, std::vector<uint32_t>>> nscs_bitmap; // bits -> label -> count
-            std::unordered_map<uint32_t, uint32_t> canon_labels;
+            std::unordered_map<std::string, std::vector<uint32_t>> nscs_bitmap; // bits -> count
             std::unordered_map<uint32_t, uint32_t> original_indexes;
         };
         struct Scheme {
             SmallGraph scs_graph;
-            std::unordered_map< uint32_t, PatternProperties> patterns_properties; // original pattern index -> pattern properties
+            std::unordered_multimap< uint32_t, PatternProperties> patterns_properties; // original pattern index -> pattern properties
         };
 
         std::unordered_map<uint64_t , Scheme> schemes; // scs hash -> scheme
@@ -40,13 +39,11 @@ namespace Peregrine {
             uint32_t scs_cost;
             SmallGraph scs_graph;
             uint32_t nscs_cost;
-            std::unordered_map<std::string, std::unordered_map<uint32_t, std::vector<uint32_t>>> nscs_bitmap; // bits -> label -> count
-            std::unordered_map<uint32_t, uint32_t> canon_labels;
+            std::unordered_map<std::string, std::vector<uint32_t>> nscs_bitmap; // bits -> count
             std::unordered_map<uint32_t, uint32_t> original_indexes;
 
             ReducedPattern(uint32_t pi, uint64_t h, SmallGraph sg,
-                           std::unordered_map<std::string, std::unordered_map<uint32_t, std::vector<uint32_t>>> bm,
-                           std::unordered_map<uint32_t, uint32_t> cl,
+                           std::unordered_map<std::string, std::vector<uint32_t>> bm,
                            std::unordered_map<uint32_t, uint32_t> oi) :
                            pattern_index(pi),
                            hash(h),
@@ -54,7 +51,6 @@ namespace Peregrine {
                            scs_graph(std::move(sg)),
                            nscs_cost(0),
                            nscs_bitmap(std::move(bm)),
-                           canon_labels(std::move(cl)),
                            original_indexes(std::move(oi))
                            {}
         };

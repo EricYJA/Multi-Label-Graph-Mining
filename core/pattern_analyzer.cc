@@ -81,7 +81,7 @@ namespace Peregrine {
                 scs_hash.insert(hash);
 
                 //TODO better way to represent bits? (instead of string)
-                std::unordered_map<std::string, std::unordered_map<uint32_t, std::vector<uint32_t>>> nscs_bitmap; // bit -> label -> original indexes
+                std::unordered_map<std::string, std::vector<uint32_t>> nscs_bitmap; // bit -> original indexes
                 for (uint32_t n_cs_v:n_scs) {
                     std::string bits(scs.size(), '0');
                     for(uint32_t neighbor: patterns[p_index].true_adj_list[n_cs_v]) {
@@ -89,16 +89,11 @@ namespace Peregrine {
                             bits[canonical_perm[normalized_cs[neighbor]]] = '1';
                         }
                     }
-                    uint32_t n_cs_v_label = 0;
-                    if (n_cs_v <= patterns[p_index].labels.size()) {
-                        n_cs_v_label = patterns[p_index].label(n_cs_v);
-                    }
-                    nscs_bitmap[bits][n_cs_v_label].push_back(n_cs_v);
+                    nscs_bitmap[bits].push_back(n_cs_v);
                 }
 
                 // create a canonical small graph of scs vertices
                 SmallGraph canon_g;
-                std::unordered_map<uint32_t, uint32_t> canon_labels;
                 std::unordered_map<uint32_t, uint32_t> original_indexes;
                 visited.clear();
                 stack.clear();
@@ -114,14 +109,12 @@ namespace Peregrine {
                             original_indexes[canonical_perm[normalized_cs[v]] + 1] = v;
                             original_indexes[canonical_perm[normalized_cs[neighbor]] + 1] = neighbor;
                             canon_g.add_edge(canonical_perm[normalized_cs[v]] + 1, canonical_perm[normalized_cs[neighbor]] + 1);
-                            if (v <= patterns[p_index].labels.size()) canon_labels[canonical_perm[normalized_cs[v]] + 1] = patterns[p_index].label(v);
-                            if (neighbor <= patterns[p_index].labels.size()) canon_labels[canonical_perm[normalized_cs[neighbor]] + 1] = patterns[p_index].label(neighbor);
                             stack.push_back(neighbor);
                         }
                     }
                 }
 
-                reduced_patterns[p_index].emplace_back(p_index, hash, canon_g, nscs_bitmap, canon_labels, original_indexes);
+                reduced_patterns[p_index].emplace_back(p_index, hash, canon_g, nscs_bitmap, original_indexes);
             }
             return;
         }
@@ -226,9 +219,7 @@ namespace Peregrine {
                 int inst_k = std::pow(avg_degree, rp.scs_graph.true_adj_list.size());
 
                 for (auto &v : rp.nscs_bitmap) {
-                    for (auto c:v.second) {
-                        rp.nscs_cost += c.second.size()*inst_k;
-                    }
+                    rp.nscs_cost += v.second.size()*inst_k;
                 }
             }
         }
@@ -246,16 +237,37 @@ namespace Peregrine {
         for (const auto& [_, rps] : grouped_patterns) {
             PatternsMatchingScheme::Scheme s;
             uint64_t hash = 0;
+            std::unique_ptr<bliss::Graph> blissg;
+            std::vector<std::vector<uint32_t>> automorphs;
             for (auto &rp:rps) {
                 if (s.scs_graph.true_adj_list.empty()) {
                     s.scs_graph = rp.scs_graph;
                     hash = rp.hash;
+                    blissg = rp.scs_graph.bliss_graph(true);
+                    automorphs = PO::getAutomorphisms(*blissg);
                 }
-                PatternsMatchingScheme::PatternProperties pp;
-                pp.nscs_bitmap = rp.nscs_bitmap;
-                pp.canon_labels = rp.canon_labels;
-                pp.original_indexes = rp.original_indexes;
-                s.patterns_properties[rp.pattern_index] = pp;
+
+                for (auto &automorph:automorphs) {
+                    PatternsMatchingScheme::PatternProperties pp;
+                    std::unordered_map<std::string,  std::vector<uint32_t>> autom_nscs_bitmap;
+                    std::unordered_map<uint32_t, uint32_t> autom_original_indexes;
+
+                    for(const auto &[canon_index, original_index]:rp.original_indexes) {
+                        autom_original_indexes[automorph[canon_index-1] + 1] = original_index;
+                    }
+                    for(const auto& [bits, nscs_indexes]: rp.nscs_bitmap) {
+                        std::string autom_bits(bits.length(), ' ');
+
+                        for (uint32_t i=0; i< automorph.size(); i++) {
+                            autom_bits[automorph[i]] = bits[i];
+                        }
+                        autom_nscs_bitmap[autom_bits] = nscs_indexes;
+                    }
+
+                    pp.nscs_bitmap = autom_nscs_bitmap;
+                    pp.original_indexes = autom_original_indexes;
+                    s.patterns_properties.insert({rp.pattern_index, pp});
+                }
             }
             pss.schemes[hash] = s;
         }
