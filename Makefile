@@ -6,7 +6,7 @@ OBJ=core/DataGraph.o core/PO.o core/utils.o core/PatternGenerator.o $(ROOT_DIR)/
 OUTDIR=bin/
 CC=g++
 
-all: bliss fsm fsm-multi test-bliss convert_data freq-pattern-comp #test existence-query convert_data count
+all: bliss fsm fsm-multi test-bliss convert_data freq-pattern-comp fsm-multi-abstract #test existence-query convert_data count
 
 tests: test-bliss test-multi-label test-memavailable test-analyzed-pattern
 
@@ -21,6 +21,9 @@ fsm: apps/fsm.cc $(OBJ) core/roaring.o bliss
 
 fsm-multi: apps/fsm-multi.cc $(OBJ) core/roaring.o bliss
 	$(CC) apps/fsm-multi.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+fsm-multi-abstract: apps/fsm-multi-abstract.cc $(OBJ) core/roaring.o bliss
+	$(CC) apps/fsm-multi-abstract.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
 freq-pattern-comp: apps/freq-pattern-comp.cpp $(OBJ) core/roaring.o bliss
 	$(CC) apps/freq-pattern-comp.cpp $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)

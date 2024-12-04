@@ -66,7 +66,6 @@ int main(int argc, char *argv[])
   std::cout << k << "-FSM with threshold " << threshold << std::endl;
 
   Peregrine::DataGraph dg(data_graph_name, is_multi_valued);
-  dg.generate_label_sets(threshold, 2);
 
   INFO_PRINT("Data graph: %s estimate size: %d B\n", data_graph_name.c_str(), dg.get_estimate_memory_usage());
   INFO_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
@@ -149,7 +148,7 @@ int main(int argc, char *argv[])
       for (uint32_t i = 0; i < cm.mapping.size(); ++i)
       {
         // match label sets id instead of labels
-        num_perm *= dg.all_label_sets(cm.mapping[i]).size();
+        num_perm *= dg.all_labels(cm.mapping[i]).size();
       }
 
       uint32_t num_perm_count = 0;
@@ -161,7 +160,7 @@ int main(int argc, char *argv[])
         for (uint32_t i = 0; i < cm.mapping.size(); ++i)
         {
           // match label sets id instead of labels
-          current_labels.push_back(dg.all_label_sets(cm.mapping[i])[perm_idxs[i]]);
+          current_labels.push_back(dg.all_labels(cm.mapping[i])[perm_idxs[i]]);
         }
 
         DEBUG_PRINT("Current Multi-labeling: %s\n", utils::vec_to_string(current_labels).c_str());
@@ -172,7 +171,7 @@ int main(int argc, char *argv[])
         {
           perm_idxs[i] += 1;
           // match label sets id instead of labels
-          if (perm_idxs[i] >= dg.all_label_sets(cm.mapping[i]).size())
+          if (perm_idxs[i] >= dg.all_labels(cm.mapping[i]).size())
           {
             perm_idxs[i] = 0;
           }
