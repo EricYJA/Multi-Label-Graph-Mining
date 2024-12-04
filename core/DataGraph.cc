@@ -586,8 +586,50 @@ namespace Peregrine
     // }
   }
 
-  void extend_labelset_support_to_label_mni(uint32_t support_threshold, std::vector<Peregrine::SmallGraph> freq_patterns) {
-    
-  }
+  void DataGraph::extend_label_sets_to_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes) {
+    std::vector<uint32_t> label_set_ids;
+    for (uint32_t i = 0; i < p.get_labels().size(); ++i)
+    {
+      uint32_t label_set_id = p.get_labels()[i];
+      label_set_ids.push_back(m_labels_mapping[label_set_id]);
+    }
 
+    std::vector<uint32_t> perm_idxs(label_set_ids.size(), 0);
+    uint32_t num_perm = 1;
+    for (uint32_t i = 0; i < label_set_ids.size(); ++i)
+    {
+      num_perm *= m_label_sets[label_set_ids[i]].size();
+    }
+
+    uint32_t num_perm_count = 0;
+    while (num_perm_count < num_perm)
+    {
+      std::vector<uint32_t> current_label_sets;
+
+      for (uint32_t i = 0; i < label_set_ids.size(); ++i)
+      {
+        current_label_sets.push_back(*std::next(m_label_sets[label_set_ids[i]].begin(), perm_idxs[i]));
+      }
+
+      // create a new small graph amd use the bliss hash
+      uint64_t hash = SmallGraph(p, current_label_sets).bliss_hash();
+
+      cand_hashes.insert(hash);
+
+      for (uint32_t i = label_set_ids.size() - 1; i < INVALID32 - 1; --i)
+      {
+        perm_idxs[i] += 1;
+        if (perm_idxs[i] >= m_label_sets[label_set_ids[i]].size())
+        {
+          perm_idxs[i] = 0;
+        }
+        else
+        {
+          break;
+        }
+      }
+
+      num_perm_count++;
+    }
+  }
 }

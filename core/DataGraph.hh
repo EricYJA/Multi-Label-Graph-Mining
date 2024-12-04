@@ -75,7 +75,7 @@ namespace Peregrine
 
     void generate_label_sets(uint32_t support_threshold, uint32_t num_label_sets);
     std::vector<uint32_t> all_label_sets(uint32_t dv);
-    void extend_labelset_support_to_label_mni();
+    void extend_label_sets_to_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes);
 
 
     AnalyzedPattern rbi;

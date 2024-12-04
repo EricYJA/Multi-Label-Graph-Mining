@@ -545,6 +545,7 @@ namespace Peregrine
       uint32_t nworkers,
       PF &&process,
       std::vector<SmallGraph> &expanding_patterns,
+      std::vector<uint32_t> &expanding_patterns_max_sup,
       VF viewer = default_viewer<GivenAggValueT>)
   {
     if (patterns.empty())
@@ -627,7 +628,7 @@ namespace Peregrine
 
       result = match_single<AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, single);
       auto vector_result = match_vector<AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, vector);
-      auto multi_result = match_multi_abstract<AggKeyT, AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, multi, expanding_patterns);
+      auto multi_result = match_multi_abstract<AggKeyT, AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, multi, expanding_patterns, expanding_patterns_max_sup);
 
       assert(result.empty());
       assert(vector_result.empty());
@@ -817,7 +818,7 @@ namespace Peregrine
     template <typename AggKeyT, typename AggValueT, OnTheFlyOption OnTheFly, StoppableOption Stoppable, OutputOption Output, typename PF, typename VF>
   ResultType<Output, VF, AggKeyT, AggValueT>
   match_multi_abstract
-  (PF &&process, VF &&viewer, uint32_t nworkers, const std::vector<SmallGraph> &patterns, std::vector<SmallGraph> &expanding_patterns)
+  (PF &&process, VF &&viewer, uint32_t nworkers, const std::vector<SmallGraph> &patterns, std::vector<SmallGraph> &expanding_patterns, std::vector<uint32_t> &expanding_patterns_max_sup)
   {
     ResultType<Output, VF, AggKeyT, AggValueT> results;
 
@@ -938,9 +939,10 @@ namespace Peregrine
 
       DEBUG_PRINT("Pattern matching multi finished: %s, result: %ld\n", p.to_string().c_str(), aggregator.latest_result.size());
 
+      uint32_t max_sup = 0;
       for (auto &[k, v] : aggregator.latest_result)
       {
-        DEBUG_PRINT("Result: %s, %ld\n", utils::vec_to_string(k).c_str(), v);
+        INFO_PRINT("Result: %s, %ld\n", utils::vec_to_string(k).c_str(), v);
         if constexpr (std::is_same_v<AggKeyT, Pattern>)
         {
           if constexpr (Output == DISK)
@@ -956,12 +958,17 @@ namespace Peregrine
         {
           results.emplace_back(k, v);
         }
+
+        uint32_t curr_sup = v;
+        INFO_PRINT("Current support: %d\n", curr_sup);
+        max_sup = std::max(max_sup, curr_sup);
       }
 
       // record the unlabeled patterns we need to expand from abstract labels to real labels
       if (aggregator.latest_result.size() > 0)
       {
         expanding_patterns.push_back(p);
+        expanding_patterns_max_sup.push_back(max_sup);
       }
     }
     auto t2 = utils::get_timestamp();

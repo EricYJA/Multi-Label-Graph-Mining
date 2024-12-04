@@ -62,6 +62,8 @@ int main(int argc, char *argv[])
   std::vector<Peregrine::SmallGraph> infrequent_patterns;
   std::vector<Peregrine::SmallGraph> ul_expanding_patterns;
 
+  std::vector<uint32_t> ul_expanding_patterns_max_sup;
+
   DEBUG_PRINT("Modified unlabeled based matching\n");
 
   std::cout << k << "-FSM with threshold " << threshold << std::endl;
@@ -199,7 +201,7 @@ int main(int argc, char *argv[])
     };
 
     /* ---------- Matching and Filtering Result ---------- */
-    auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, multi_label_process, ul_expanding_patterns, view);
+    auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
 
     INFO_PRINT("Step %u: %lu matched patterns\n", step, psupps.size());
 
@@ -228,7 +230,7 @@ int main(int argc, char *argv[])
       }
 
       // print p
-      INFO_PRINT("Step %u matched patterns: %s\n", step, p.to_string().c_str());
+      INFO_PRINT("Step %u matched patterns: %s, sup: %u\n", step, p.to_string().c_str(), supp);
     }
 
     INFO_PRINT("Step %u: %lu frequent patterns\n", step, freq_patterns.size());
@@ -297,6 +299,7 @@ int main(int argc, char *argv[])
     infrequent_patterns.clear();
     supports.clear();
     ul_expanding_patterns.clear();
+    ul_expanding_patterns_max_sup.clear();
 
     step++;
   }
@@ -307,11 +310,177 @@ int main(int argc, char *argv[])
   {
     std::cout << freq_patterns[i].to_string() << ": " << supports[i] << std::endl;
   }
+  printf("\n");
 
   /* from abstract labels to actual labels */
+  INFO_PRINT("Determinine the unlabeled patterns to expand\n");
+  // check the extending unlabeled patterns
+  for (uint32_t i = 0; i < ul_expanding_patterns.size(); ++i)
+  {
+    std::cout << ul_expanding_patterns[i].to_string() << ": " << ul_expanding_patterns_max_sup[i] << std::endl;
+  }
 
+  for (size_t i = 0; i < ul_expanding_patterns_max_sup.size();)
+  {
+    if (ul_expanding_patterns_max_sup[i] < threshold)
+    {
+      ul_expanding_patterns.erase(ul_expanding_patterns.begin() + i);
+      ul_expanding_patterns_max_sup.erase(ul_expanding_patterns_max_sup.begin() + i);
+    }
+    else
+    {
+      i++;
+    }
+  }
 
+  INFO_PRINT("Expanding patterns\n");
 
+  for (uint32_t i = 0; i < ul_expanding_patterns.size(); ++i)
+  {
+    std::cout << ul_expanding_patterns[i].to_string() << ": " << ul_expanding_patterns_max_sup[i] << std::endl;
+  }
+
+  INFO_PRINT("Expanding the abstract patterns to actual patterns and update the candidate patterns hash\n");
+
+  candidate_patterns_hash.clear();
+  for (auto &p : freq_patterns)
+  {
+    dg.extend_label_sets_to_hash(p, candidate_patterns_hash);
+  }
+
+  freq_patterns.clear();
+  supports.clear();
+
+  // last round mining on the actual labels
+
+  // for propogate multiple labels
+  const auto multi_label_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
+  {
+    std::string original_mapping_str;
+    for (auto v : cm.mapping)
+    {
+      original_mapping_str += std::to_string(dg.original_id(v)) + " ";
+    }
+
+    std::pair<std::vector<uint32_t>, std::vector<uint32_t>> canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
+
+    Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, canonical_labeling_vseq.first);
+
+    if ((step == 1 || candidate_patterns_hash.size() > 0) == false)
+    {
+      printf("WARNING!!! Step %u: %lu frequent patterns\n", step, freq_patterns.size());
+      exit(1);
+    }
+
+    // assert((step == 1 || candidate_patterns_hash.size() > 0));
+
+    if (step != 1 && candidate_patterns_hash.find(current.bliss_hash()) == candidate_patterns_hash.end())
+    {
+      // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
+      DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
+      return;
+    }
+
+    // Use the canonical labeling to get the automorphism mapping
+    // the extension and the all does not have the same canonical labeling
+    Peregrine::AnalyzedPattern current_ap(current);
+
+    DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
+                original_mapping_str.c_str(),
+                cm.to_string().c_str(),
+                utils::vec_to_string(labels).c_str(),
+                current.to_string().c_str(),
+                current.bliss_hash(),
+                (candidate_patterns_hash.find(current.bliss_hash()) == candidate_patterns_hash.end()),
+                utils::vec_to_string(current_ap.aut_map).c_str(),
+                utils::vec_to_string(canonical_labeling_vseq.first).c_str(),
+                utils::vec_to_string(canonical_labeling_vseq.second).c_str());
+
+    a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, current_ap.aut_map);
+  };
+
+  const auto multi_label_process = [&](auto &&a, auto &&cm)
+  {
+    std::vector<std::vector<uint32_t>> labels_arr;
+
+    uint32_t num_perm = 1;
+    for (uint32_t i = 0; i < cm.mapping.size(); ++i)
+    {
+      // match label sets id instead of labels
+      num_perm *= dg.all_labels(cm.mapping[i]).size();
+    }
+
+    uint32_t num_perm_count = 0;
+    std::vector<uint32_t> perm_idxs(cm.mapping.size(), 0);
+    while (num_perm_count < num_perm)
+    {
+      std::vector<uint32_t> current_labels;
+
+      for (uint32_t i = 0; i < cm.mapping.size(); ++i)
+      {
+        // match label sets id instead of labels
+        current_labels.push_back(dg.all_labels(cm.mapping[i])[perm_idxs[i]]);
+      }
+
+      DEBUG_PRINT("Current Multi-labeling: %s\n", utils::vec_to_string(current_labels).c_str());
+
+      labels_arr.push_back(current_labels);
+
+      for (uint32_t i = cm.mapping.size() - 1; i < INVALID32 - 1; --i)
+      {
+        perm_idxs[i] += 1;
+        // match label sets id instead of labels
+        if (perm_idxs[i] >= dg.all_labels(cm.mapping[i]).size())
+        {
+          perm_idxs[i] = 0;
+        }
+        else
+        {
+          break;
+        }
+
+        num_perm_count += 1;
+      }
+
+      DEBUG_PRINT("Current perm_idxs: %s\n", utils::vec_to_string(perm_idxs).c_str());
+    }
+
+    for (auto &labels : labels_arr)
+    {
+      // print labels
+      DEBUG_PRINT("Multi-labeling: %s\n", utils::vec_to_string(labels).c_str());
+
+      // TODO check the MIN table increase
+      multi_label_mapping(a, cm, labels);
+    }
+  };
+
+  /* ---------- Matching and Filtering Result ---------- */
+  auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, ul_expanding_patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
+
+  INFO_PRINT("Extended: %lu matched patterns\n", psupps.size());
+
+  INFO_PRINT("Extended MNI size: %lu\n", psupps.size());
+
+  for (const auto &[p, supp] : psupps)
+  {
+    if (supp >= threshold)
+    {
+      freq_patterns.push_back(p);
+      supports.push_back(supp);
+    }
+
+    // print p
+    INFO_PRINT("Extended matched patterns: %s, sup: %u\n", p.to_string().c_str(), supp);
+  }
+
+  /* ---------- Print Out Result ---------- */
+  std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;
+  for (uint32_t i = 0; i < freq_patterns.size(); ++i)
+  {
+    std::cout << freq_patterns[i].to_string() << ": " << supports[i] << std::endl;
+  }
+  printf("\n");
 
   return 0;
 }
