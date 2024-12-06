@@ -587,12 +587,28 @@ namespace Peregrine
   }
 
   void DataGraph::extend_label_sets_to_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes) {
-    std::vector<uint32_t> label_set_ids;
-    for (uint32_t i = 0; i < p.get_labels().size(); ++i)
-    {
-      uint32_t label_set_id = p.get_labels()[i];
-      label_set_ids.push_back(m_labels_mapping[label_set_id]);
-    }
+    // INFO_PRINT("m_label_sets: \n");
+    // for (uint32_t i = 0; i < m_label_sets.size(); ++i)
+    // {
+    //   printf("Label set %d - %d : ", i, m_label_sets[i].size());
+    //   for (uint32_t label : m_label_sets[i])
+    //   {
+    //     printf("%d ", label);
+    //   }
+    //   printf("\n");
+    // }
+
+    // INFO_PRINT("m_labels_mapping: \n");
+    // for (uint32_t i = 0; i < m_labels_mapping.size(); ++i)
+    // {
+    //   printf("%d ", m_labels_mapping[i]);
+    // }
+
+    // INFO_PRINT("pattern: %s\n", p.to_string().c_str());
+
+    const std::vector<uint32_t> &label_set_ids = p.get_labels();
+
+    // INFO_PRINT("label_set_ids: %s\n", utils::vec_to_string(label_set_ids).c_str());
 
     std::vector<uint32_t> perm_idxs(label_set_ids.size(), 0);
     uint32_t num_perm = 1;
@@ -604,15 +620,18 @@ namespace Peregrine
     uint32_t num_perm_count = 0;
     while (num_perm_count < num_perm)
     {
-      std::vector<uint32_t> current_label_sets;
+      std::vector<uint32_t> current_real_labels;
 
       for (uint32_t i = 0; i < label_set_ids.size(); ++i)
       {
-        current_label_sets.push_back(*std::next(m_label_sets[label_set_ids[i]].begin(), perm_idxs[i]));
+        current_real_labels.push_back(*std::next(m_label_sets[label_set_ids[i]].begin(), perm_idxs[i]));
       }
 
       // create a new small graph amd use the bliss hash
-      uint64_t hash = SmallGraph(p, current_label_sets).bliss_hash();
+
+      // INFO_PRINT("Current Real Labels: %s\n", utils::vec_to_string(current_real_labels).c_str());
+
+      uint64_t hash = SmallGraph(p, current_real_labels).bliss_hash();
 
       cand_hashes.insert(hash);
 

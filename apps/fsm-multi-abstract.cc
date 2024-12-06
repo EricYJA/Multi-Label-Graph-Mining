@@ -343,9 +343,13 @@ int main(int argc, char *argv[])
   INFO_PRINT("Expanding the abstract patterns to actual patterns and update the candidate patterns hash\n");
 
   candidate_patterns_hash.clear();
+
+  assert(candidate_patterns_hash.size() == 0);
+
   for (auto &p : freq_patterns)
   {
     dg.extend_label_sets_to_hash(p, candidate_patterns_hash);
+    // break;
   }
 
   freq_patterns.clear();

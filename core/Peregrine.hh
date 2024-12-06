@@ -942,7 +942,6 @@ namespace Peregrine
       uint32_t max_sup = 0;
       for (auto &[k, v] : aggregator.latest_result)
       {
-        INFO_PRINT("Result: %s, %ld\n", utils::vec_to_string(k).c_str(), v);
         if constexpr (std::is_same_v<AggKeyT, Pattern>)
         {
           if constexpr (Output == DISK)
@@ -960,7 +959,6 @@ namespace Peregrine
         }
 
         uint32_t curr_sup = v;
-        INFO_PRINT("Current support: %d\n", curr_sup);
         max_sup = std::max(max_sup, curr_sup);
       }
 
