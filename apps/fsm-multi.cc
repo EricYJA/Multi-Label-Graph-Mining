@@ -79,11 +79,14 @@ int main(int argc, char *argv[])
   /* ----- For calculating automorphism ----- */
   std::unordered_map<uint64_t, Peregrine::AnalyzedPattern> candidate_patterns_map; // essentially the extended frequent patterns exclude the extended infrequent patterns
 
+  auto t_start = utils::get_timestamp();
+
   // step should be 1 at this point
   assert(step == 1);
 
   while (step <= k)
   {
+    auto t_steps_start = utils::get_timestamp();
 
     /* ---------- Generate Unlabeled Patterns ---------- */
     std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(step, extension_strategy, false);
@@ -239,6 +242,9 @@ int main(int argc, char *argv[])
       break;
     }
 
+    auto t_steps_end = utils::get_timestamp();
+    INFO_PRINT("Time for Step %u: %f s\n", step, (t_steps_end - t_steps_start) / 1e6);
+
     if (step == k)
     {
       INFO_PRINT("Reach the maximum size: %u \n", step);
@@ -297,6 +303,9 @@ int main(int argc, char *argv[])
 
     step++;
   }
+
+  auto t_end = utils::get_timestamp();
+  INFO_PRINT("Time for actual matching: %f s\n", (t_end - t_start) / 1e6);
 
   /* ---------- Print Out Result ---------- */
   std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;

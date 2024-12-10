@@ -77,6 +77,18 @@ namespace Peregrine
     std::vector<uint32_t> all_label_sets(uint32_t dv);
     void extend_label_sets_to_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes);
 
+    void print_current_label_sets() {
+      INFO_PRINT("m_label_sets: \n");
+      for (uint32_t i = 0; i < m_label_sets.size(); ++i)
+      {
+        printf("Label set %d - %d : ", i, m_label_sets[i].size());
+        for (uint32_t label : m_label_sets[i])
+        {
+          printf("%d ", label);
+        }
+        printf("\n");
+      }
+    }
 
     AnalyzedPattern rbi;
     uint32_t new_label;

@@ -587,24 +587,6 @@ namespace Peregrine
   }
 
   void DataGraph::extend_label_sets_to_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes) {
-    // INFO_PRINT("m_label_sets: \n");
-    // for (uint32_t i = 0; i < m_label_sets.size(); ++i)
-    // {
-    //   printf("Label set %d - %d : ", i, m_label_sets[i].size());
-    //   for (uint32_t label : m_label_sets[i])
-    //   {
-    //     printf("%d ", label);
-    //   }
-    //   printf("\n");
-    // }
-
-    // INFO_PRINT("m_labels_mapping: \n");
-    // for (uint32_t i = 0; i < m_labels_mapping.size(); ++i)
-    // {
-    //   printf("%d ", m_labels_mapping[i]);
-    // }
-
-    // INFO_PRINT("pattern: %s\n", p.to_string().c_str());
 
     const std::vector<uint32_t> &label_set_ids = p.get_labels();
 
@@ -616,6 +598,8 @@ namespace Peregrine
     {
       num_perm *= m_label_sets[label_set_ids[i]].size();
     }
+
+    printf("num_perm: %d\n", num_perm);
 
     uint32_t num_perm_count = 0;
     while (num_perm_count < num_perm)

@@ -69,7 +69,7 @@ int main(int argc, char *argv[])
   std::cout << k << "-FSM with threshold " << threshold << std::endl;
 
   Peregrine::DataGraph dg(data_graph_name, is_multi_valued);
-  dg.generate_label_sets(threshold, 2);
+  dg.generate_label_sets(threshold, 4);
 
   INFO_PRINT("Data graph: %s estimate size: %d B\n", data_graph_name.c_str(), dg.get_estimate_memory_usage());
   INFO_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
@@ -86,8 +86,12 @@ int main(int argc, char *argv[])
   // step should be 1 at this point
   assert(step == 1);
 
+  auto t_start = utils::get_timestamp();
+
   while (step <= k)
   {
+
+    auto t_steps_start = utils::get_timestamp();
 
     /* ---------- Generate Unlabeled Patterns ---------- */
     std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(step, extension_strategy, false);
@@ -243,6 +247,9 @@ int main(int argc, char *argv[])
       break;
     }
 
+    auto t_steps_end = utils::get_timestamp();
+    INFO_PRINT("Time for Step %u: %f s\n", step, (t_steps_end - t_steps_start) / 1e6);
+
     if (step == k)
     {
       INFO_PRINT("Reach the maximum size: %u \n", step);
@@ -311,6 +318,13 @@ int main(int argc, char *argv[])
     std::cout << freq_patterns[i].to_string() << ": " << supports[i] << std::endl;
   }
   printf("\n");
+
+  dg.print_current_label_sets();
+
+  auto t_abs_end = utils::get_timestamp();
+  INFO_PRINT("Time for abstract matching: %f s\n", (t_abs_end - t_start) / 1e6);
+
+  auto t_act_start = utils::get_timestamp();
 
   /* from abstract labels to actual labels */
   INFO_PRINT("Determinine the unlabeled patterns to expand\n");
@@ -475,8 +489,13 @@ int main(int argc, char *argv[])
     }
 
     // print p
-    INFO_PRINT("Extended matched patterns: %s, sup: %u\n", p.to_string().c_str(), supp);
+    // INFO_PRINT("Extended matched patterns: %s, sup: %u\n", p.to_string().c_str(), supp);
   }
+
+  auto t_end = utils::get_timestamp();
+  INFO_PRINT("Time for actual matching: %f s\n", (t_end - t_act_start) / 1e6);
+
+  INFO_PRINT("Total time: %f s\n", (t_end - t_start) / 1e6);
 
   /* ---------- Print Out Result ---------- */
   std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;
