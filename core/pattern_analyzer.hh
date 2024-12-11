@@ -52,7 +52,8 @@ namespace Peregrine {
                            nscs_cost(0),
                            nscs_bitmap(std::move(bm)),
                            original_indexes(std::move(oi))
-                           {}
+                           {};
+            ReducedPattern() = default;
         };
 
         std::vector<SmallGraph> patterns;

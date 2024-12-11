@@ -257,7 +257,7 @@ struct IndyDomain
   /**
    * Default constructor is needed by Peregrine.
    */
-  IndyDomain() : sets(Peregrine::Context::current_pattern->query_graph.num_vertices()) // hard coded for now
+  IndyDomain() : sets(5) // hard coded for now
   {}
 
   /**
