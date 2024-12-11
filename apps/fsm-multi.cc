@@ -78,10 +78,14 @@ int main(int argc, char *argv[])
   /* ----- For calculating automorphism ----- */
   std::unordered_map<uint64_t, Peregrine::AnalyzedPattern> candidate_patterns_map; // essentially the extended frequent patterns exclude the extended infrequent patterns
 
+  auto t_start = utils::get_timestamp();
+
   // step should be 1 at this point
+  assert(step == 1);
 
   while (step <= k)
   {
+    auto t_steps_start = utils::get_timestamp();
 
     /* ---------- Generate Unlabeled Patterns ---------- */
     std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(step, extension_strategy, false);
@@ -145,6 +149,7 @@ int main(int argc, char *argv[])
       uint32_t num_perm = 1;
       for (uint32_t i = 0; i < cm.mapping.size(); ++i)
       {
+        // match label sets id instead of labels
         num_perm *= dg.all_labels(cm.mapping[i]).size();
       }
 
@@ -156,6 +161,7 @@ int main(int argc, char *argv[])
 
         for (uint32_t i = 0; i < cm.mapping.size(); ++i)
         {
+          // match label sets id instead of labels
           current_labels.push_back(dg.all_labels(cm.mapping[i])[perm_idxs[i]]);
         }
 
@@ -166,6 +172,7 @@ int main(int argc, char *argv[])
         for (uint32_t i = cm.mapping.size() - 1; i < INVALID32 - 1; --i)
         {
           perm_idxs[i] += 1;
+          // match label sets id instead of labels
           if (perm_idxs[i] >= dg.all_labels(cm.mapping[i]).size())
           {
             perm_idxs[i] = 0;
@@ -247,6 +254,9 @@ int main(int argc, char *argv[])
       break;
     }
 
+    auto t_steps_end = utils::get_timestamp();
+    INFO_PRINT("Time for Step %u: %f s\n", step, (t_steps_end - t_steps_start) / 1e6);
+
     if (step == k)
     {
       INFO_PRINT("Reach the maximum size: %u \n", step);
@@ -305,6 +315,9 @@ int main(int argc, char *argv[])
 
     step++;
   }
+
+  auto t_end = utils::get_timestamp();
+  INFO_PRINT("Time for actual matching: %f s\n", (t_end - t_start) / 1e6);
 
   /* ---------- Print Out Result ---------- */
   std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;

@@ -94,6 +94,8 @@ namespace Peregrine
     uint32_t num_vertices = dg->get_vertex_count();
     uint64_t num_tasks = num_vertices * vgs_count;
 
+    // Match vgs to data graph
+
     uint64_t task = 0;
     while ((task = Context::task_ctr.fetch_add(1, std::memory_order_relaxed) + 1) <= num_tasks)
     {
@@ -529,7 +531,7 @@ namespace Peregrine
     return result;
   }
 
-    template <
+  template <
     typename AggKeyT,
     typename GivenAggValueT,
     OnTheFlyOption OnTheFly,
@@ -540,10 +542,12 @@ namespace Peregrine
     OutputOption Output = NONE
   >
   ResultType<Output, VF, AggKeyT, GivenAggValueT>
-  match_unlabeled_multi(DataGraphT &&data_graph,
+  match_abstract(DataGraphT &&data_graph,
       const std::vector<SmallGraph> &patterns,
       uint32_t nworkers,
       PF &&process,
+      std::vector<SmallGraph> &expanding_patterns,
+      std::vector<uint32_t> &expanding_patterns_max_sup,
       VF viewer = default_viewer<GivenAggValueT>)
   {
     if (patterns.empty())
@@ -597,18 +601,42 @@ namespace Peregrine
       for (const auto &p : patterns)
       {
         Graph::Labelling l = p.get_labelling();
-        assert(l == Graph::UNLABELLED);
+        switch (l)
+        {
+          case Graph::LABELLED:
+          case Graph::UNLABELLED:
           // Eric: temporary fix for the multi
           // Always use multi as it would add new entries to the MNI table map
-          // single.emplace_back(p);
-        multi.emplace_back(p);
-
+            multi.emplace_back(p);
+            break;
+          case Graph::PARTIALLY_LABELLED:
+            vector.emplace_back(p);
+            break;
+          case Graph::DISCOVER_LABELS:
+            multi.emplace_back(p);
+            break;
+        }
       }
 
       DEBUG_PRINT("Single: %ld, Vector: %ld, Multi: %ld\n", single.size(), vector.size(), multi.size());
 
-      auto multi_result = match_multi<AggKeyT, AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, multi);
+      if (!single.empty()
+          && std::is_integral_v<GivenAggValueT>
+          && Stoppable == UNSTOPPABLE && OnTheFly == AT_THE_END)
+      {
+        utils::Log{}
+          << "WARNING: If you are counting, Peregrine::count() is much faster!\n";
+      }
 
+      result = match_single<AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, single);
+      auto vector_result = match_vector<AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, vector);
+      auto multi_result = match_multi_abstract<AggKeyT, AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, multi, expanding_patterns, expanding_patterns_max_sup);
+
+      assert(result.empty());
+      assert(vector_result.empty());
+      assert(!multi_result.empty());
+
+      result.insert(result.end(), vector_result.begin(), vector_result.end());
       result.insert(result.end(), multi_result.begin(), multi_result.end());
 
       return result;
@@ -624,177 +652,6 @@ namespace Peregrine
     }
 
     return result;
-  }
-
-    template <typename AggKeyT, typename AggValueT, OnTheFlyOption OnTheFly, StoppableOption Stoppable, OutputOption Output, typename PF, typename VF>
-  ResultType<Output, VF, AggKeyT, AggValueT>
-  match_multi_label_partition
-  (PF &&process, VF &&viewer, uint32_t nworkers, const std::vector<SmallGraph> &patterns)
-  {
-    ResultType<Output, VF, AggKeyT, AggValueT> results;
-
-    if (patterns.empty()) return results;
-
-    // initialize
-    Barrier barrier(nworkers);
-    std::vector<std::jthread> pool;
-    DataGraph *dg(Context::data_graph);
-    dg->set_rbi(patterns.front());
-
-    Context::current_pattern = std::make_shared<AnalyzedPattern>(AnalyzedPattern(dg->rbi));
-
-    DEBUG_PRINT("Check automorphism mapping: %s, size: %d\n", utils::vec_to_string(Context::current_pattern->aut_map).c_str(), Context::current_pattern->nautsets);
-
-    MapAggregator<AggKeyT, AggValueT, OnTheFly, Stoppable, decltype(viewer), Output> aggregator(nworkers, viewer);
-
-    for (uint32_t i = 0; i < nworkers; ++i)
-    {
-      pool.emplace_back(map_worker<
-            AggKeyT,
-            AggValueT,
-            OnTheFly,
-            Stoppable,
-            decltype(aggregator),
-            PF,
-            Output
-          >,
-          i,
-          dg,
-          std::ref(barrier),
-          std::ref(aggregator),
-          std::ref(process));
-    }
-
-    std::thread agg_thread;
-    if constexpr (OnTheFly == ON_THE_FLY)
-    {
-      agg_thread = std::thread(aggregator_thread<decltype(aggregator)>, std::ref(barrier), std::ref(aggregator));
-    }
-
-    // make sure the threads are all running
-    barrier.join();
-
-    auto t1 = utils::get_timestamp();
-    for (const auto &p : patterns)
-    {
-      // Get the label set permutation set
-      std::vector<std::vector<uint32_t>> label_set_permutation = dg->gen_current_label_set_permutation(p);
-      for (const auto &current_label_set : label_set_permutation) {
-
-        DEBUG_PRINT("Pattern matching: %s\n", p.to_string().c_str());
-        // reset state
-        Context::task_ctr = 0;
-
-        // set new pattern
-        dg->set_rbi(p);
-        Context::current_pattern = std::make_shared<AnalyzedPattern>(AnalyzedPattern(dg->rbi));
-
-        // set the current label set permutation
-        Context::c_labels_set_permutation = current_label_set;
-
-        // prepare handles for the next pattern
-        aggregator.reset();
-
-        // begin matching
-        barrier.release();
-
-        // sleep until matching finished
-        bool called_stop = barrier.join();
-
-        if (called_stop)
-        {
-          // cancel
-          barrier.finish();
-          for (auto &th : pool)
-          {
-            //pthread_cancel(th.native_handle());
-            th.request_stop();
-          }
-
-          // wait for them all to end
-          for (auto &th : pool)
-          {
-            th.join();
-          }
-
-          pool.clear();
-          barrier.reset();
-
-          // don't need to get thread-local values before killing threads, since
-          // their lifetime is separate from the threads;
-          // however we do need to extract results before restarting the workers,
-          // which will register new handles.
-          aggregator.get_result();
-
-          // before restarting workers, delete old handles
-          for (auto handle : aggregator.handles) delete handle;
-
-          // restart workers
-          for (uint32_t i = 0; i < nworkers; ++i)
-          {
-            pool.emplace_back(map_worker<
-                  AggKeyT,
-                  AggValueT,
-                  OnTheFly,
-                  Stoppable,
-                  decltype(aggregator),
-                  PF,
-                  Output
-                >,
-                i,
-                dg,
-                std::ref(barrier),
-                std::ref(aggregator),
-                std::ref(process));
-          }
-
-          barrier.join();
-        }
-        else
-        {
-          aggregator.get_result();
-        }
-
-        DEBUG_PRINT("Pattern matching multi finished: %s, result: %ld\n", p.to_string().c_str(), aggregator.latest_result.size());
-
-        for (auto &[k, v] : aggregator.latest_result)
-        {
-          DEBUG_PRINT("Result: %s, %ld\n", utils::vec_to_string(k).c_str(), v);
-          if constexpr (std::is_same_v<AggKeyT, Pattern>)
-          {
-            if constexpr (Output == DISK)
-            {
-              results.emplace_back(SmallGraph(p, k), v, OutputManager<DISK>::get_path());
-            }
-            else
-            {
-              results.emplace_back(SmallGraph(p, k), v);
-            }
-          }
-          else
-          {
-            results.emplace_back(k, v);
-          }
-        }
-      }
-    }
-    auto t2 = utils::get_timestamp();
-
-    barrier.finish();
-    for (auto &th : pool)
-    {
-      th.join();
-    }
-
-    if constexpr (OnTheFly == ON_THE_FLY)
-    {
-      agg_thread.join();
-    }
-
-    utils::Log{} << "-------" << "\n";
-    utils::Log{} << "ENGINE: match_multi finished after " << (t2-t1)/1e6 << "s" << "\n";
-
-    return results;
   }
 
   template <typename AggKeyT, typename AggValueT, OnTheFlyOption OnTheFly, StoppableOption Stoppable, OutputOption Output, typename PF, typename VF>
@@ -939,6 +796,179 @@ namespace Peregrine
         {
           results.emplace_back(k, v);
         }
+      }
+    }
+    auto t2 = utils::get_timestamp();
+
+    barrier.finish();
+    for (auto &th : pool)
+    {
+      th.join();
+    }
+
+    if constexpr (OnTheFly == ON_THE_FLY)
+    {
+      agg_thread.join();
+    }
+
+    utils::Log{} << "-------" << "\n";
+    utils::Log{} << "ENGINE: match_multi finished after " << (t2-t1)/1e6 << "s" << "\n";
+
+    return results;
+  }
+
+    template <typename AggKeyT, typename AggValueT, OnTheFlyOption OnTheFly, StoppableOption Stoppable, OutputOption Output, typename PF, typename VF>
+  ResultType<Output, VF, AggKeyT, AggValueT>
+  match_multi_abstract
+  (PF &&process, VF &&viewer, uint32_t nworkers, const std::vector<SmallGraph> &patterns, std::vector<SmallGraph> &expanding_patterns, std::vector<uint32_t> &expanding_patterns_max_sup)
+  {
+    ResultType<Output, VF, AggKeyT, AggValueT> results;
+
+    if (patterns.empty()) return results;
+
+    // initialize
+    Barrier barrier(nworkers);
+    std::vector<std::jthread> pool;
+    DataGraph *dg(Context::data_graph);
+    dg->set_rbi(patterns.front());
+
+    Context::current_pattern = std::make_shared<AnalyzedPattern>(AnalyzedPattern(dg->rbi));
+
+    DEBUG_PRINT("Check automorphism mapping: %s, size: %d\n", utils::vec_to_string(Context::current_pattern->aut_map).c_str(), Context::current_pattern->nautsets);
+
+    MapAggregator<AggKeyT, AggValueT, OnTheFly, Stoppable, decltype(viewer), Output> aggregator(nworkers, viewer);
+
+    for (uint32_t i = 0; i < nworkers; ++i)
+    {
+      pool.emplace_back(map_worker<
+            AggKeyT,
+            AggValueT,
+            OnTheFly,
+            Stoppable,
+            decltype(aggregator),
+            PF,
+            Output
+          >,
+          i,
+          dg,
+          std::ref(barrier),
+          std::ref(aggregator),
+          std::ref(process));
+    }
+
+    std::thread agg_thread;
+    if constexpr (OnTheFly == ON_THE_FLY)
+    {
+      agg_thread = std::thread(aggregator_thread<decltype(aggregator)>, std::ref(barrier), std::ref(aggregator));
+    }
+
+    // make sure the threads are all running
+    barrier.join();
+
+    auto t1 = utils::get_timestamp();
+    for (const auto &p : patterns)
+    {
+
+      DEBUG_PRINT("Pattern matching: %s\n", p.to_string().c_str());
+      // reset state
+      Context::task_ctr = 0;
+
+      // set new pattern
+      dg->set_rbi(p);
+      Context::current_pattern = std::make_shared<AnalyzedPattern>(AnalyzedPattern(dg->rbi));
+      // prepare handles for the next pattern
+      aggregator.reset();
+
+      // begin matching
+      barrier.release();
+
+      // sleep until matching finished
+      bool called_stop = barrier.join();
+
+      if (called_stop)
+      {
+        // cancel
+        barrier.finish();
+        for (auto &th : pool)
+        {
+          //pthread_cancel(th.native_handle());
+          th.request_stop();
+        }
+
+        // wait for them all to end
+        for (auto &th : pool)
+        {
+          th.join();
+        }
+
+        pool.clear();
+        barrier.reset();
+
+        // don't need to get thread-local values before killing threads, since
+        // their lifetime is separate from the threads;
+        // however we do need to extract results before restarting the workers,
+        // which will register new handles.
+        aggregator.get_result();
+
+        // before restarting workers, delete old handles
+        for (auto handle : aggregator.handles) delete handle;
+
+        // restart workers
+        for (uint32_t i = 0; i < nworkers; ++i)
+        {
+          pool.emplace_back(map_worker<
+                AggKeyT,
+                AggValueT,
+                OnTheFly,
+                Stoppable,
+                decltype(aggregator),
+                PF,
+                Output
+              >,
+              i,
+              dg,
+              std::ref(barrier),
+              std::ref(aggregator),
+              std::ref(process));
+        }
+
+        barrier.join();
+      }
+      else
+      {
+        aggregator.get_result();
+      }
+
+      DEBUG_PRINT("Pattern matching multi finished: %s, result: %ld\n", p.to_string().c_str(), aggregator.latest_result.size());
+
+      uint32_t max_sup = 0;
+      for (auto &[k, v] : aggregator.latest_result)
+      {
+        if constexpr (std::is_same_v<AggKeyT, Pattern>)
+        {
+          if constexpr (Output == DISK)
+          {
+            results.emplace_back(SmallGraph(p, k), v, OutputManager<DISK>::get_path());
+          }
+          else
+          {
+            results.emplace_back(SmallGraph(p, k), v);
+          }
+        }
+        else
+        {
+          results.emplace_back(k, v);
+        }
+
+        uint32_t curr_sup = v;
+        max_sup = std::max(max_sup, curr_sup);
+      }
+
+      // record the unlabeled patterns we need to expand from abstract labels to real labels
+      if (aggregator.latest_result.size() > 0)
+      {
+        expanding_patterns.push_back(p);
+        expanding_patterns_max_sup.push_back(max_sup);
       }
     }
     auto t2 = utils::get_timestamp();

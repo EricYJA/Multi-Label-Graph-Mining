@@ -22,28 +22,29 @@ namespace Peregrine
   {
     SmallGraph p(pp);
     graph_in_memory = std::make_unique<uint32_t[]>(2 * p.num_true_edges());
-    data_graph = std::make_unique<adjlist[]>(p.num_vertices()+1);
+    data_graph = std::make_unique<adjlist[]>(p.num_vertices() + 1);
 
     uint32_t cursor = 0;
-    for (uint32_t v = 1; v <= p.num_vertices(); ++v) {
+    for (uint32_t v = 1; v <= p.num_vertices(); ++v)
+    {
       std::sort(p.true_adj_list.at(v).begin(), p.true_adj_list.at(v).end());
 
       std::memcpy(&graph_in_memory[cursor], &p.true_adj_list.at(v)[0], p.true_adj_list.at(v).size() * sizeof(uint32_t));
-      data_graph[v-1].ptr = &graph_in_memory[cursor];
-      data_graph[v-1].length = p.true_adj_list.at(v).size();
+      data_graph[v - 1].ptr = &graph_in_memory[cursor];
+      data_graph[v - 1].length = p.true_adj_list.at(v).size();
       cursor += p.true_adj_list.at(v).size();
     }
 
     vertex_count = p.num_vertices();
     edge_count = p.num_true_edges();
 
-    labels = std::make_unique<uint32_t[]>(vertex_count+1);
+    labels = std::make_unique<uint32_t[]>(vertex_count + 1);
     if (p.labelling == Graph::LABELLED)
     {
       labelled_graph = true;
       for (uint32_t u = 0; u < p.labels.size(); ++u)
       {
-        labels[u+1] = p.labels[u];
+        labels[u + 1] = p.labels[u];
       }
 
       uint32_t min_label = *std::min_element(p.labels.cbegin(), p.labels.cend());
@@ -51,9 +52,8 @@ namespace Peregrine
       label_range = std::make_pair(min_label, max_label);
     }
 
-
-    ids = std::make_unique<uint32_t[]>(vertex_count+1);
-    std::iota(&ids[0], &ids[vertex_count+1], 0);
+    ids = std::make_unique<uint32_t[]>(vertex_count + 1);
+    std::iota(&ids[0], &ids[vertex_count + 1], 0);
   }
 
   DataGraph::DataGraph(const SmallGraph &p)
@@ -81,7 +81,7 @@ namespace Peregrine
       assert(file_size % 4 == 0);
       uint64_t data_count = file_size / 4;
       // don't count the header (num vertices - 32-bit integer, num edges - 64-bit integer)
-      uint64_t body_count = data_count-3;
+      uint64_t body_count = data_count - 3;
       graph_in_memory = std::make_unique<uint32_t[]>(body_count);
 
       INFO_PRINT("Data graph has %u vertices and %lu edges\n", vertex_count, edge_count);
@@ -90,9 +90,9 @@ namespace Peregrine
 
       uint64_t curr_read_offset = 0;
       uint64_t read_batch_size = 2147479552;
-      while (curr_read_offset/4 <= body_count)
+      while (curr_read_offset / 4 <= body_count)
       {
-        input_graph.read(reinterpret_cast<char *>(graph_in_memory.get() + curr_read_offset/4), std::min(read_batch_size, (body_count)*4-curr_read_offset));
+        input_graph.read(reinterpret_cast<char *>(graph_in_memory.get() + curr_read_offset / 4), std::min(read_batch_size, (body_count) * 4 - curr_read_offset));
         curr_read_offset += read_batch_size;
       }
 
@@ -106,7 +106,7 @@ namespace Peregrine
         cursor += data_graph[i].length;
       }
 
-      labels = std::make_unique<uint32_t[]>(vertex_count+1);
+      labels = std::make_unique<uint32_t[]>(vertex_count + 1);
       std::ifstream labels_file(data_graph_path / "labels.bin", std::ios::binary);
       if (labels_file)
       {
@@ -117,7 +117,7 @@ namespace Peregrine
         for (uint32_t i = 0; i < vertex_count; ++i)
         {
           uint32_t buf[2];
-          labels_file.read(reinterpret_cast<char *>(buf), 2*sizeof(uint32_t));
+          labels_file.read(reinterpret_cast<char *>(buf), 2 * sizeof(uint32_t));
 
           uint32_t v = buf[0];
           uint32_t label = buf[1];
@@ -138,8 +138,8 @@ namespace Peregrine
         }
         else
         {
-          ids = std::make_unique<uint32_t[]>(vertex_count+1);
-          
+          ids = std::make_unique<uint32_t[]>(vertex_count + 1);
+
           for (uint32_t i = 1; i <= vertex_count; ++i)
           {
             ids_file.read(reinterpret_cast<char *>(&ids[i]), sizeof(uint32_t));
@@ -160,7 +160,8 @@ namespace Peregrine
 
   DataGraph::DataGraph(const std::string &path_str, bool is_multi_valued)
   {
-    if (!is_multi_valued) {
+    if (!is_multi_valued)
+    {
       INFO_PRINT("WARNING: Loading single labeled data graph from %s in a multi-labeled constructor\n", path_str.c_str());
     }
 
@@ -184,7 +185,7 @@ namespace Peregrine
       assert(file_size % 4 == 0);
       uint64_t data_count = file_size / 4;
       // don't count the header (num vertices - 32-bit integer, num edges - 64-bit integer)
-      uint64_t body_count = data_count-3;
+      uint64_t body_count = data_count - 3;
       graph_in_memory = std::make_unique<uint32_t[]>(body_count);
 
       INFO_PRINT("Data graph has %u vertices and %lu edges\n", vertex_count, edge_count);
@@ -193,9 +194,9 @@ namespace Peregrine
 
       uint64_t curr_read_offset = 0;
       uint64_t read_batch_size = 2147479552;
-      while (curr_read_offset/4 <= body_count)
+      while (curr_read_offset / 4 <= body_count)
       {
-        input_graph.read(reinterpret_cast<char *>(graph_in_memory.get() + curr_read_offset/4), std::min(read_batch_size, (body_count)*4-curr_read_offset));
+        input_graph.read(reinterpret_cast<char *>(graph_in_memory.get() + curr_read_offset / 4), std::min(read_batch_size, (body_count) * 4 - curr_read_offset));
         curr_read_offset += read_batch_size;
       }
 
@@ -219,42 +220,40 @@ namespace Peregrine
         uint32_t max_label = 0;
         labelled_graph = true;
         for (uint32_t i = 0; i < vertex_count; ++i)
+        {
+          // Create a buffer to read vertex ID and MAX_LABELS labels
+          uint32_t buf[MAX_LABELS + 1]; // Buffer holds vertex ID + MAX_LABELS labels
+          labels_file.read(reinterpret_cast<char *>(buf), (MAX_LABELS + 1) * sizeof(uint32_t));
+
+          uint32_t v = buf[0]; // Vertex ID is the first element in the buffer
+
+          // Loop through the MAX_LABELS labels
+          for (uint32_t label_idx = 0; label_idx < MAX_LABELS; ++label_idx)
           {
-            // Create a buffer to read vertex ID and MAX_LABELS labels
-            uint32_t buf[MAX_LABELS + 1]; // Buffer holds vertex ID + MAX_LABELS labels
-            labels_file.read(reinterpret_cast<char *>(buf), (MAX_LABELS + 1) * sizeof(uint32_t));
+            uint32_t label = buf[label_idx + 1]; // Labels start from buf[1] to buf[MAX_LABELS]
 
-            uint32_t v = buf[0]; // Vertex ID is the first element in the buffer
-
-            // Loop through the MAX_LABELS labels
-            for (uint32_t label_idx = 0; label_idx < MAX_LABELS; ++label_idx)
+            if (label != INVALID32)
             {
-              uint32_t label = buf[label_idx + 1]; // Labels start from buf[1] to buf[MAX_LABELS]
-
-              if (label != INVALID32)
-              {
-                // only count valid labels
-                min_label = std::min(min_label, label);
-                max_label = std::max(max_label, label);
-              }
-
-              printf("Vertex %d, Label %d\n", v, label);
-              printf("Idx %d, Label %d\n", v * MAX_LABELS + label_idx, label);
-
-              // Store the label at the appropriate position in the labels array
-              // storeregardless of whether the label is valid or not to maintain the correct indexing
-              labels[v * MAX_LABELS + label_idx] = label;
+              // only count valid labels
+              min_label = std::min(min_label, label);
+              max_label = std::max(max_label, label);
             }
+
+            printf("Vertex %d, Label %d\n", v, label);
+            printf("Idx %d, Label %d\n", v * MAX_LABELS + label_idx, label);
+
+            // Store the label at the appropriate position in the labels array
+            // storeregardless of whether the label is valid or not to maintain the correct indexing
+            labels[v * MAX_LABELS + label_idx] = label;
           }
-          label_range = std::make_pair(min_label, max_label);
         }
+        label_range = std::make_pair(min_label, max_label);
+      }
 
       INFO_PRINT("Labels loaded\n");
 
       {
         std::ifstream ids_file(data_graph_path / "ids.bin", std::ios::binary);
-
-
 
         if (!ids_file)
         {
@@ -262,7 +261,7 @@ namespace Peregrine
         }
         else
         {
-          ids = std::make_unique<uint32_t[]>(vertex_count+1);
+          ids = std::make_unique<uint32_t[]>(vertex_count + 1);
           for (uint32_t i = 1; i <= vertex_count; ++i)
           {
             ids_file.read(reinterpret_cast<char *>(&ids[i]), sizeof(uint32_t));
@@ -284,17 +283,17 @@ namespace Peregrine
   }
 
   DataGraph::DataGraph(DataGraph &&other)
-    : rbi(other.rbi),
-      vertex_count(other.vertex_count),
-      edge_count(other.edge_count),
-      forest_count(other.forest_count),
-      labelled_graph(other.labelled_graph),
-      labels(std::move(other.labels)),
-      label_range(other.label_range),
-      ids(std::move(other.ids)),
-      data_graph(std::move(other.data_graph)),
-      graph_in_memory(std::move(other.graph_in_memory)),
-      known_labels(other.known_labels)
+      : rbi(other.rbi),
+        vertex_count(other.vertex_count),
+        edge_count(other.edge_count),
+        forest_count(other.forest_count),
+        labelled_graph(other.labelled_graph),
+        labels(std::move(other.labels)),
+        label_range(other.label_range),
+        ids(std::move(other.ids)),
+        data_graph(std::move(other.data_graph)),
+        graph_in_memory(std::move(other.graph_in_memory)),
+        known_labels(other.known_labels)
   {
     other.vertex_count = 0;
     other.edge_count = 0;
@@ -307,9 +306,8 @@ namespace Peregrine
     if (rbi.labelling_type() == Graph::PARTIALLY_LABELLED)
     {
       new_label = std::distance(rbi.query_graph.labels.cbegin(),
-          std::find(rbi.query_graph.labels.cbegin(),
-            rbi.query_graph.labels.cend(), static_cast<uint32_t>(-1))
-          );
+                                std::find(rbi.query_graph.labels.cbegin(),
+                                          rbi.query_graph.labels.cend(), static_cast<uint32_t>(-1)));
     }
   }
 
@@ -348,7 +346,7 @@ namespace Peregrine
 
   const adjlist &DataGraph::get_adj(uint32_t v) const
   {
-    return data_graph[v-1];
+    return data_graph[v - 1];
   }
 
   const SmallGraph &DataGraph::get_vgs(unsigned vgsi) const
@@ -361,7 +359,8 @@ namespace Peregrine
     return ids[v];
   }
 
-  const SmallGraph &DataGraph::get_pattern() const {
+  const SmallGraph &DataGraph::get_pattern() const
+  {
     return rbi.query_graph;
   }
 
@@ -382,11 +381,20 @@ namespace Peregrine
 
   std::vector<uint32_t> DataGraph::all_labels(uint32_t dv)
   {
-     std::vector<uint32_t> result(&labels[dv * MAX_LABELS], &labels[(dv + 1) * MAX_LABELS]);
+    std::vector<uint32_t> result(&labels[dv * MAX_LABELS], &labels[(dv + 1) * MAX_LABELS]);
 
-     result.erase(std::remove(result.begin(), result.end(), INVALID32), result.end());
+    result.erase(std::remove(result.begin(), result.end(), INVALID32), result.end());
 
-     return result;
+    return result;
+  }
+
+  std::vector<uint32_t> DataGraph::all_label_sets(uint32_t dv)
+  {
+    std::vector<uint32_t> result(&m_label_set_ids[dv * MAX_LABELS], &m_label_set_ids[(dv + 1) * MAX_LABELS]);
+
+    result.erase(std::remove(result.begin(), result.end(), INVALID32), result.end());
+
+    return result;
   }
 
   uint32_t DataGraph::vmap_at(unsigned vgsi, uint32_t v, unsigned qsi) const
@@ -414,8 +422,8 @@ namespace Peregrine
     return edge_count;
   }
 
-uint32_t DataGraph::get_estimate_memory_usage() const
-{
+  uint32_t DataGraph::get_estimate_memory_usage() const
+  {
     uint32_t memory_usage = 0;
 
     // Direct data members
@@ -429,27 +437,202 @@ uint32_t DataGraph::get_estimate_memory_usage() const
     memory_usage += sizeof(new_label);
 
     // Labels and ids arrays, accounting for dynamic memory
-    if (labels) {
-        memory_usage += sizeof(uint32_t) * (vertex_count + 1);  // Dynamic memory for labels array
+    if (labels)
+    {
+      memory_usage += sizeof(uint32_t) * (vertex_count + 1); // Dynamic memory for labels array
     }
-    if (ids) {
-        memory_usage += sizeof(uint32_t) * (vertex_count + 1);  // Dynamic memory for ids array
+    if (ids)
+    {
+      memory_usage += sizeof(uint32_t) * (vertex_count + 1); // Dynamic memory for ids array
     }
 
     // data_graph array
-    if (data_graph) {
-        memory_usage += sizeof(adjlist) * (vertex_count + 1);  // Dynamic memory for data_graph array
+    if (data_graph)
+    {
+      memory_usage += sizeof(adjlist) * (vertex_count + 1); // Dynamic memory for data_graph array
     }
 
     // graph_in_memory array
-    if (graph_in_memory) {
-        memory_usage += sizeof(uint32_t) * 2 * edge_count;  // Dynamic memory for graph_in_memory
+    if (graph_in_memory)
+    {
+      memory_usage += sizeof(uint32_t) * 2 * edge_count; // Dynamic memory for graph_in_memory
     }
 
     // Size of known_labels unordered_set
     memory_usage += sizeof(uint32_t) * known_labels.size();
 
     return memory_usage;
-}
+  }
 
+  void DataGraph::generate_label_sets(uint32_t support_threshold, uint32_t num_label_sets)
+  {
+    if (!m_is_multi_valued)
+    {
+      assert(false && "DataGraph::generate_label_sets: Data graph is not multi-valued\n");
+      return;
+    }
+
+    m_label_set_ids = std::make_unique<uint32_t[]>((vertex_count + 1) * (MAX_LABELS + 1));
+    m_label_sets = std::vector<std::unordered_set<uint32_t>>(num_label_sets, std::unordered_set<uint32_t>());
+    m_labels_mapping = std::vector<uint32_t>(label_range.second + 1, INVALID32);
+
+    std::fill(m_label_set_ids.get(), m_label_set_ids.get() + (vertex_count + 1) * (MAX_LABELS + 1), INVALID32);
+
+    uint32_t total_label_frequency = 0;
+    std::vector<uint32_t> label_frequency(label_range.second + 1, 0);
+    for (uint32_t v = 1; v <= vertex_count; ++v)
+    {
+      for (uint32_t i = 0; i < MAX_LABELS; ++i)
+      {
+        uint32_t label = labels[v * MAX_LABELS + i];
+        if (label != INVALID32)
+        {
+          label_frequency[label]++;
+          total_label_frequency++;
+        }
+      }
+    }
+
+    // sort labels by frequency, get the index
+    std::vector<uint32_t> label_order(label_range.second + 1);
+    std::iota(label_order.begin(), label_order.end(), 0);
+    std::sort(label_order.begin(), label_order.end(), [&label_frequency](uint32_t a, uint32_t b)
+              { return label_frequency[a] > label_frequency[b]; });
+
+    // make each label set have the same frequency of labels
+    uint32_t label_set_freq = total_label_frequency / num_label_sets;
+
+    // printf("Total label frequency: %d\n", total_label_frequency);
+    // printf("Label set frequency: %d\n", label_set_freq);
+
+    uint32_t current_label_set_idx = 0;
+    uint32_t current_label_set_freq = 0;
+    for (uint32_t i = 0; i < label_order.size(); ++i)
+    {
+      uint32_t label = label_order[i];
+      uint32_t label_freq = label_frequency[label];
+
+      assert(current_label_set_idx < num_label_sets);
+
+      // TODO: purge the labels that doesn't fit the support_threshold
+      // if (label_freq < support_threshold)
+      // {
+      //   continue;
+      // }
+
+      // printf("current_label_set_idx: %d, label: %d, label_freq: %d, current_label_set_freq: %d\n", current_label_set_idx, label, label_freq, current_label_set_freq);
+
+      m_label_sets[current_label_set_idx].insert(label);
+      m_labels_mapping[label] = current_label_set_idx;
+      current_label_set_freq += label_freq;
+
+      if (current_label_set_freq > label_set_freq)
+      {
+        current_label_set_idx++;
+        current_label_set_freq = 0;
+      }
+    }
+
+    // fill the label set ids
+    for (uint32_t v = 1; v <= vertex_count; ++v)
+    {
+      std::set<uint32_t> current_v_label_set_ids;
+      for (uint32_t i = 0; i < MAX_LABELS; ++i)
+      {
+        uint32_t label = labels[v * MAX_LABELS + i];
+        if (label != INVALID32)
+        {
+          current_v_label_set_ids.insert(m_labels_mapping[label]);
+        }
+      }
+      
+      // fill the m_label_set_ids for actual matching
+      uint32_t local_i = 0;
+      for (uint32_t label_set_idx : current_v_label_set_ids)
+      {
+        m_label_set_ids[v * MAX_LABELS + local_i] = label_set_idx;
+        local_i++;
+      }
+    }
+
+    // // check m_label_set_ids
+    // printf("Label set ids:\n");
+    // for (uint32_t v = 1; v <= vertex_count; ++v)
+    // {
+    //   for (uint32_t i = 0; i < MAX_LABELS; ++i)
+    //   {
+    //     printf ("%d ", m_label_set_ids[v * MAX_LABELS + i]);
+    //   }
+    // }
+    // printf("\n");
+
+    // // check m_labels_mapping
+    // printf("Labels mapping:\n");
+    // for (uint32_t i = 0; i < m_labels_mapping.size(); ++i)
+    // {
+    //   printf ("%d ", m_labels_mapping[i]);
+    // }
+
+    // // check m_label_sets
+    // printf("Label sets:\n");
+    // for (uint32_t i = 0; i < m_label_sets.size(); ++i)
+    // {
+    //   printf("Label set %d - %d : ", i, m_label_sets[i].size());
+    //   for (uint32_t label : m_label_sets[i])
+    //   {
+    //     printf("%d ", label);
+    //   }
+    //   printf("\n");
+    // }
+  }
+
+  void DataGraph::extend_label_sets_to_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes) {
+
+    const std::vector<uint32_t> &label_set_ids = p.get_labels();
+
+    // INFO_PRINT("label_set_ids: %s\n", utils::vec_to_string(label_set_ids).c_str());
+
+    std::vector<uint32_t> perm_idxs(label_set_ids.size(), 0);
+    uint32_t num_perm = 1;
+    for (uint32_t i = 0; i < label_set_ids.size(); ++i)
+    {
+      num_perm *= m_label_sets[label_set_ids[i]].size();
+    }
+
+    printf("num_perm: %d\n", num_perm);
+
+    uint32_t num_perm_count = 0;
+    while (num_perm_count < num_perm)
+    {
+      std::vector<uint32_t> current_real_labels;
+
+      for (uint32_t i = 0; i < label_set_ids.size(); ++i)
+      {
+        current_real_labels.push_back(*std::next(m_label_sets[label_set_ids[i]].begin(), perm_idxs[i]));
+      }
+
+      // create a new small graph amd use the bliss hash
+
+      // INFO_PRINT("Current Real Labels: %s\n", utils::vec_to_string(current_real_labels).c_str());
+
+      uint64_t hash = SmallGraph(p, current_real_labels).bliss_hash();
+
+      cand_hashes.insert(hash);
+
+      for (uint32_t i = label_set_ids.size() - 1; i < INVALID32 - 1; --i)
+      {
+        perm_idxs[i] += 1;
+        if (perm_idxs[i] >= m_label_sets[label_set_ids[i]].size())
+        {
+          perm_idxs[i] = 0;
+        }
+        else
+        {
+          break;
+        }
+      }
+
+      num_perm_count++;
+    }
+  }
 }

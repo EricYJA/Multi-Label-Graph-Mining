@@ -140,6 +140,23 @@ namespace Peregrine
       return std::make_pair(start, end);
     }
 
+    void generate_label_sets(uint32_t support_threshold, uint32_t num_label_sets);
+    std::vector<uint32_t> all_label_sets(uint32_t dv);
+    void extend_label_sets_to_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes);
+
+    void print_current_label_sets() {
+      INFO_PRINT("m_label_sets: \n");
+      for (uint32_t i = 0; i < m_label_sets.size(); ++i)
+      {
+        printf("Label set %d - %d : ", i, m_label_sets[i].size());
+        for (uint32_t label : m_label_sets[i])
+        {
+          printf("%d ", label);
+        }
+        printf("\n");
+      }
+    }
+
     AnalyzedPattern rbi;
     uint32_t new_label;
 
@@ -176,24 +193,22 @@ namespace Peregrine
       return r.getSizeInBytes();
     }
 
-    
-
     uint32_t vertex_count;
     uint64_t edge_count;
     unsigned forest_count;
     bool labelled_graph = false;
     bool m_is_multi_valued = false;
-    std::unique_ptr<uint32_t[]> labels;
+    std::unique_ptr<uint32_t[]> labels; // make this a CSR structure to store all labels
     std::pair<uint32_t, uint32_t> label_range;
     std::unique_ptr<uint32_t[]> ids;             // original id
-    std::unique_ptr<adjlist[]> data_graph;       // adjacency list
+    std::unique_ptr<adjlist[]> data_graph;       // adjacency list // TODO: maybe we could mask inactive edges
     std::unique_ptr<uint32_t[]> graph_in_memory; // intermediate storage for data_graph
     std::unordered_set<uint32_t> known_labels;
 
-    // for label set partition
-    uint32_t m_label_set_size; 
-    uint32_t m_num_label_set;
-
+    // TODO: maybe we could mask inactive labels
+    std::unique_ptr<uint32_t[]> m_label_set_ids;
+    std::vector<std::unordered_set<uint32_t>> m_label_sets;
+    std::vector<uint32_t> m_labels_mapping;
   };
 }
 
