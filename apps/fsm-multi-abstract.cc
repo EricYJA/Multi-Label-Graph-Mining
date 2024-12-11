@@ -156,7 +156,7 @@ int main(int argc, char *argv[])
       for (uint32_t i = 0; i < cm.mapping.size(); ++i)
       {
         // match label sets id instead of labels
-        num_perm *= dg.all_label_sets(cm.mapping[i]).size();
+        num_perm *= dg.valid_label_sets(cm.mapping[i]).size();
       }
 
       uint32_t num_perm_count = 0;
@@ -168,7 +168,7 @@ int main(int argc, char *argv[])
         for (uint32_t i = 0; i < cm.mapping.size(); ++i)
         {
           // match label sets id instead of labels
-          current_labels.push_back(dg.all_label_sets(cm.mapping[i])[perm_idxs[i]]);
+          current_labels.push_back(dg.valid_label_sets(cm.mapping[i])[perm_idxs[i]]);
         }
 
         DEBUG_PRINT("Current Multi-labeling: %s\n", utils::vec_to_string(current_labels).c_str());
@@ -179,7 +179,7 @@ int main(int argc, char *argv[])
         {
           perm_idxs[i] += 1;
           // match label sets id instead of labels
-          if (perm_idxs[i] >= dg.all_label_sets(cm.mapping[i]).size())
+          if (perm_idxs[i] >= dg.valid_label_sets(cm.mapping[i]).size())
           {
             perm_idxs[i] = 0;
           }

@@ -397,6 +397,18 @@ namespace Peregrine
     return result;
   }
 
+  std::vector<uint32_t> DataGraph::valid_label_sets(uint32_t dv)
+  {
+    std::vector<uint32_t> result(&m_label_set_ids[dv * MAX_LABELS], &m_label_set_ids[(dv + 1) * MAX_LABELS]);
+
+    result.erase(std::remove(result.begin(), result.end(), INVALID32), result.end());
+
+    // remove the element that is the last label set
+    result.erase(std::remove(result.begin(), result.end(), m_label_sets.size() - 1), result.end());
+
+    return result;
+  }
+
   uint32_t DataGraph::vmap_at(unsigned vgsi, uint32_t v, unsigned qsi) const
   {
     return rbi.vmap[vgsi][v][qsi];
@@ -510,13 +522,14 @@ namespace Peregrine
       if (label_freq >= support_threshold)
       {
         total_label_freq_meet_threshold += label_freq;
-      } else {
+      }
+      else
+      {
         // if the label doesn't meet the support threshold, put it in the last label set
         m_label_sets[last_label_set_idx].insert(label);
         m_labels_mapping[label] = last_label_set_idx;
       }
     }
-
 
     // make each label set have the same frequency of labels
     uint32_t label_set_freq = total_label_freq_meet_threshold / (num_label_sets - 1);
@@ -563,7 +576,7 @@ namespace Peregrine
           current_v_label_set_ids.insert(m_labels_mapping[label]);
         }
       }
-      
+
       // fill the m_label_set_ids for actual matching
       uint32_t local_i = 0;
       for (uint32_t label_set_idx : current_v_label_set_ids)
@@ -604,7 +617,8 @@ namespace Peregrine
     // }
   }
 
-  void DataGraph::extend_label_sets_to_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes) {
+  void DataGraph::extend_label_sets_to_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes)
+  {
 
     const std::vector<uint32_t> &label_set_ids = p.get_labels();
 
