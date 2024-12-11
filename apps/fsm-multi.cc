@@ -196,15 +196,15 @@ int main(int argc, char *argv[])
 
 
 
-        for(uint32_t i = 0; i < labels.size(); i++)
-        {
-          std::pair<uint32_t, uint32_t> label_set_range = dg.get_label_set_range(Peregrine::Context::c_labels_set_permutation[i]);
-          if(labels[i] < label_set_range.first || labels[i] >= label_set_range.second)
-          {
-            DEBUG_PRINT("Skip label %u, out of range %u - %u\n", labels[i], label_set_range.first, label_set_range.second);
-            continue;
-          }
-        }
+        // for(uint32_t i = 0; i < labels.size(); i++)
+        // {
+        //   std::pair<uint32_t, uint32_t> label_set_range = dg.get_label_set_range(Peregrine::Context::c_labels_set_permutation[i]);
+        //   if(labels[i] < label_set_range.first || labels[i] >= label_set_range.second)
+        //   {
+        //     DEBUG_PRINT("Skip label %u, out of range %u - %u\n", labels[i], label_set_range.first, label_set_range.second);
+        //     continue;
+        //   }
+        // }
 
         // TODO check the MIN table increase
         multi_label_mapping(a, cm, labels);

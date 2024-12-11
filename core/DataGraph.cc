@@ -499,8 +499,27 @@ namespace Peregrine
     std::sort(label_order.begin(), label_order.end(), [&label_frequency](uint32_t a, uint32_t b)
               { return label_frequency[a] > label_frequency[b]; });
 
+    // get the total label set frequency that meets the support threshold
+    uint32_t last_label_set_idx = num_label_sets - 1;
+    uint32_t total_label_freq_meet_threshold = 0;
+    for (uint32_t i = 0; i < label_order.size(); ++i)
+    {
+      uint32_t label = label_order[i];
+      uint32_t label_freq = label_frequency[label];
+
+      if (label_freq >= support_threshold)
+      {
+        total_label_freq_meet_threshold += label_freq;
+      } else {
+        // if the label doesn't meet the support threshold, put it in the last label set
+        m_label_sets[last_label_set_idx].insert(label);
+        m_labels_mapping[label] = last_label_set_idx;
+      }
+    }
+
+
     // make each label set have the same frequency of labels
-    uint32_t label_set_freq = total_label_frequency / num_label_sets;
+    uint32_t label_set_freq = total_label_freq_meet_threshold / (num_label_sets - 1);
 
     // printf("Total label frequency: %d\n", total_label_frequency);
     // printf("Label set frequency: %d\n", label_set_freq);
@@ -512,15 +531,14 @@ namespace Peregrine
       uint32_t label = label_order[i];
       uint32_t label_freq = label_frequency[label];
 
-      assert(current_label_set_idx < num_label_sets);
+      if (label_freq < support_threshold)
+      {
+        break;
+      }
+
+      assert(current_label_set_idx < last_label_set_idx);
 
       // TODO: purge the labels that doesn't fit the support_threshold
-      // if (label_freq < support_threshold)
-      // {
-      //   continue;
-      // }
-
-      // printf("current_label_set_idx: %d, label: %d, label_freq: %d, current_label_set_freq: %d\n", current_label_set_idx, label, label_freq, current_label_set_freq);
 
       m_label_sets[current_label_set_idx].insert(label);
       m_labels_mapping[label] = current_label_set_idx;

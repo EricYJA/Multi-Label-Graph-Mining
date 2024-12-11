@@ -68,22 +68,9 @@ namespace Peregrine
 
       uint32_t bitmap_size = getBitmapSize();
 
-      uint64_t max_bitmap_count_in_memory = memory / (bitmap_size * fsm_k); // max number of mni tables in memory
+      uint64_t max_MNI_count_in_memory = memory / (bitmap_size * fsm_k); // max number of mni tables in memory
 
-      m_label_set_size = pow(max_bitmap_count_in_memory, 1.0 / fsm_k);
-
-      //Eric: TEST: test with label set size 5
-      m_label_set_size = 5;
-
-      m_num_label_set = ((label_range.second - label_range.first) / m_label_set_size);
-      if ((label_range.second - label_range.first) % m_label_set_size != 0)
-      {
-        // if there are some labels left
-        m_num_label_set++;
-      }
-
-      INFO_PRINT("Label set size: %u\n", m_label_set_size);
-      INFO_PRINT("Number of label sets: %u\n", m_num_label_set);
+      INFO_PRINT("Max MNI count in memory: %lu\n", max_MNI_count_in_memory);
     }
 
     /*
@@ -100,46 +87,6 @@ namespace Peregrine
     }
     */
 
-
-    std::vector<std::vector<uint32_t>> gen_current_label_set_permutation(const SmallGraph &p) {
-      std::vector<std::vector<uint32_t>> label_set_permutation;
-      
-      uint32_t num_v = p.num_vertices();
-
-      std::vector<uint32_t> current(num_v, 0);
-
-      //TODO: break the symmetry here
-      while (true) {
-          // Add the current combination to the result
-          label_set_permutation.push_back(current);
-
-          // Generate the next combination
-          uint32_t i = 0;
-          while (i < num_v) {
-              current[i]++;
-              if (current[i] < m_num_label_set) {
-                  break; // No carry-over, so we can stop
-              }
-              current[i] = 0; // Reset this element and carry over to the next
-              i++;
-          }
-
-          // If we've reset all elements, we're done
-          if (i == num_v) {
-              break;
-          }
-      }
-
-      return label_set_permutation;
-    }
-
-    std::pair<uint32_t, uint32_t> get_label_set_range(uint32_t label_set_idx) const
-    {
-      uint32_t start = label_range.first + label_set_idx * m_label_set_size;
-      uint32_t end = start + m_label_set_size;
-      return std::make_pair(start, end);
-    }
-
     void generate_label_sets(uint32_t support_threshold, uint32_t num_label_sets);
     std::vector<uint32_t> all_label_sets(uint32_t dv);
     void extend_label_sets_to_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes);
@@ -148,7 +95,7 @@ namespace Peregrine
       INFO_PRINT("m_label_sets: \n");
       for (uint32_t i = 0; i < m_label_sets.size(); ++i)
       {
-        printf("Label set %d - %d : ", i, m_label_sets[i].size());
+        printf("Label set %d - %ld : ", i, m_label_sets[i].size());
         for (uint32_t label : m_label_sets[i])
         {
           printf("%d ", label);

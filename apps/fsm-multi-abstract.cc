@@ -70,11 +70,11 @@ int main(int argc, char *argv[])
 
   Peregrine::DataGraph dg(data_graph_name, is_multi_valued);
   dg.generate_label_sets(threshold, 4);
+  dg.update_label_partition_info(k);
 
   INFO_PRINT("Data graph: %s estimate size: %d B\n", data_graph_name.c_str(), dg.get_estimate_memory_usage());
   INFO_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
   INFO_PRINT("Label range: %u - %u\n", dg.get_label_range().first, dg.get_label_range().second);
-  INFO_PRINT("Label partition size: %u\n", dg.getLabelPartitionSize(3));
 
   /*----- Params for pruning ----- */
   std::unordered_set<uint64_t> frequent_edges_hash;
@@ -234,7 +234,7 @@ int main(int argc, char *argv[])
       }
 
       // print p
-      INFO_PRINT("Step %u matched patterns: %s, sup: %u\n", step, p.to_string().c_str(), supp);
+      INFO_PRINT("Step %u matched patterns: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
     }
 
     INFO_PRINT("Step %u: %lu frequent patterns\n", step, freq_patterns.size());
