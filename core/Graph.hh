@@ -564,7 +564,7 @@ namespace Peregrine
   {
     public:
       SmallGraph query_graph;
-      std::vector<SmallGraph> vgs;
+      std::vector<SmallGraph> vgs; // all the possible permutations of the rbi
 
       std::vector<std::vector<std::vector<uint32_t>>> qs;
       std::vector<std::vector<uint32_t>> cond_adj;
@@ -600,7 +600,7 @@ namespace Peregrine
       // sets of non-core vertices with partial orderings between them, but with no orderings across sets
       std::vector<std::vector<uint32_t>> indsets;
 
-      SmallGraph rbi_v;
+      SmallGraph rbi_v; // core pattern for matching
 
       bool is_star = false;
 

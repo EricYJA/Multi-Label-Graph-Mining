@@ -47,5 +47,14 @@ int main() {
   printf("All Labels: ");
   utils::print_vector(mg1_all_labels);
 
+  dg_multi1.generate_label_sets(200, 2);
+  for (uint32_t i = 1; i <= dg_multi1.get_vertex_count(); ++i)
+  {
+    std::vector<uint32_t> labels = dg_multi1.all_label_sets(i);
+    printf("Vertex %d: ", i);
+    utils::print_vector(labels);
+    printf("\n");
+  }
+
   return 0;
 }

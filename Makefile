@@ -6,9 +6,9 @@ OBJ=core/DataGraph.o core/PO.o core/utils.o core/PatternGenerator.o core/pattern
 OUTDIR=bin/
 CC=g++
 
-all: bliss fsm fsm-multi test-bliss convert_data test existence-query convert_data count
+all: bliss fsm fsm-multi test-bliss convert_data freq-pattern-comp fsm-multi-abstract test existence-query convert_data count
 
-tests: test-bliss test-multi-label test-memavailable
+tests: test-bliss test-multi-label test-memavailable test-analyzed-pattern
 
 core/roaring.o: core/roaring/roaring.c
 	gcc -c core/roaring/roaring.c -o $@ -O3 -Wall -Wextra -Wpedantic -fPIC 
@@ -21,6 +21,12 @@ fsm: apps/fsm.cc $(OBJ) core/roaring.o bliss
 
 fsm-multi: apps/fsm-multi.cc $(OBJ) core/roaring.o bliss
 	$(CC) apps/fsm-multi.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+fsm-multi-abstract: apps/fsm-multi-abstract.cc $(OBJ) core/roaring.o bliss
+	$(CC) apps/fsm-multi-abstract.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+freq-pattern-comp: apps/freq-pattern-comp.cpp $(OBJ) core/roaring.o bliss
+	$(CC) apps/freq-pattern-comp.cpp $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
 existence-query: apps/existence-query.cc $(OBJ) bliss
 	$(CC) apps/existence-query.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
@@ -39,6 +45,18 @@ test: core/test.cc $(OBJ) core/DataConverter.o core/roaring.o bliss
 
 convert_data: core/convert_data.cc core/DataConverter.o core/utils.o
 	$(CC) -o $(OUTDIR)/$@ $? $(LDFLAGS) $(CFLAGS)
+
+test-bliss: tests/test-bliss.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-bliss.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-multi-label: tests/test-multi-label.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-multi-label.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-memavailable: tests/test-memavailable.cc
+	$(CC) -g $? -o $(OUTDIR)/$@ $(LDFLAGS) $(CFLAGS)
+
+test-analyzed-pattern: tests/test-analyzed-pattern.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-analyzed-pattern.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
 bliss:
 	make -C ./core/bliss-0.73

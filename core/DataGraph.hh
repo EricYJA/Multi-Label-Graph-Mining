@@ -56,14 +56,52 @@ namespace Peregrine
     const std::pair<uint32_t, uint32_t> &get_label_range() const;
     uint32_t get_estimate_memory_usage() const;
 
-    uint32_t getLabelPartitionSize(uint32_t fsm_k)
+    void update_label_partition_info(uint32_t fsm_k)
     {
-      uint64_t memory = getAvailableMemoryLinux();
+      uint64_t memory = getAvailableMemoryLinux(); // in Bytes
+
+      // Eric: TEST: test with 10GB available memory
+      memory = uint64_t(10) * uint64_t(1024) * uint64_t(1024) * uint64_t(1024);
+
+      // show the available memory in GB
+      INFO_PRINT("Available memory: %lu GB\n", memory / (1024 * 1024 * 1024));
+
       uint32_t bitmap_size = getBitmapSize();
 
-      uint64_t max_bitmap_count_in_memory = memory / bitmap_size;
+      uint64_t max_MNI_count_in_memory = memory / (bitmap_size * fsm_k); // max number of mni tables in memory
 
-      return pow(max_bitmap_count_in_memory, 1.0 / fsm_k);
+      INFO_PRINT("Max MNI count in memory: %lu\n", max_MNI_count_in_memory);
+    }
+
+    /*
+    // This gets the total physical memory in the system
+    // debate on whether this is the right way to do the estimation
+
+    #include <unistd.h>
+
+    unsigned long long getTotalSystemMemory()
+    {
+        long pages = sysconf(_SC_PHYS_PAGES);
+        long page_size = sysconf(_SC_PAGE_SIZE);
+        return pages * page_size;
+    }
+    */
+
+    void generate_label_sets(uint32_t support_threshold, uint32_t num_label_sets);
+    std::vector<uint32_t> all_label_sets(uint32_t dv);
+    void extend_label_sets_to_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes);
+
+    void print_current_label_sets() {
+      INFO_PRINT("m_label_sets: \n");
+      for (uint32_t i = 0; i < m_label_sets.size(); ++i)
+      {
+        printf("Label set %d - %ld : ", i, m_label_sets[i].size());
+        for (uint32_t label : m_label_sets[i])
+        {
+          printf("%d ", label);
+        }
+        printf("\n");
+      }
     }
 
     AnalyzedPattern rbi;
@@ -102,19 +140,22 @@ namespace Peregrine
       return r.getSizeInBytes();
     }
 
-    
-
     uint32_t vertex_count;
     uint64_t edge_count;
     unsigned forest_count;
     bool labelled_graph = false;
     bool m_is_multi_valued = false;
-    std::unique_ptr<uint32_t[]> labels;
+    std::unique_ptr<uint32_t[]> labels; // make this a CSR structure to store all labels
     std::pair<uint32_t, uint32_t> label_range;
     std::unique_ptr<uint32_t[]> ids;             // original id
-    std::unique_ptr<adjlist[]> data_graph;       // adjacency list
+    std::unique_ptr<adjlist[]> data_graph;       // adjacency list // TODO: maybe we could mask inactive edges
     std::unique_ptr<uint32_t[]> graph_in_memory; // intermediate storage for data_graph
     std::unordered_set<uint32_t> known_labels;
+
+    // TODO: maybe we could mask inactive labels
+    std::unique_ptr<uint32_t[]> m_label_set_ids;
+    std::vector<std::unordered_set<uint32_t>> m_label_sets;
+    std::vector<uint32_t> m_labels_mapping;
   };
 }
 
