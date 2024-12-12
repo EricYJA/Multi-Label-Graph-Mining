@@ -56,7 +56,7 @@ namespace Peregrine
     const std::pair<uint32_t, uint32_t> &get_label_range() const;
     uint32_t get_estimate_memory_usage() const;
 
-    void update_label_partition_info(uint32_t fsm_k)
+    uint64_t update_label_partition_info(uint32_t fsm_k)
     {
       uint64_t memory = getAvailableMemoryLinux(); // in Bytes
 
@@ -71,6 +71,8 @@ namespace Peregrine
       uint64_t max_MNI_count_in_memory = memory / (bitmap_size * fsm_k); // max number of mni tables in memory
 
       INFO_PRINT("Max MNI count in memory: %lu\n", max_MNI_count_in_memory);
+
+      return max_MNI_count_in_memory;
     }
 
     /*
