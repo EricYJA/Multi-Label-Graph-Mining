@@ -38,6 +38,10 @@ namespace Peregrine {
             std::unordered_set<uint32_t> scs = cs;
             std::vector<uint32_t> n_scs = n_cs;
 
+            if (scs.size() == 1 && n_scs.size() == 1) {
+                return;
+            }
+
             // when there is only 1 vertex in the scs graph, creating a small graph with just 1 vertex is not possible. Better to avoid it
             if (scs.size() == 1 && !n_scs.empty()) {
                 // make any one of the vertex as a scs vertex
