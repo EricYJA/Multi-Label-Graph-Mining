@@ -397,6 +397,11 @@ namespace Peregrine
     return result;
   }
 
+  std::unordered_set<uint32_t>& DataGraph::get_label_set(uint32_t set_id) 
+  {
+    return m_label_sets[set_id];
+  }
+
   std::vector<uint32_t> DataGraph::valid_label_sets(uint32_t dv)
   {
     std::vector<uint32_t> result(&m_label_set_ids[dv * MAX_LABELS], &m_label_set_ids[(dv + 1) * MAX_LABELS]);
@@ -632,6 +637,7 @@ namespace Peregrine
     }
 
     printf("num_perm: %d\n", num_perm);
+
 
     uint32_t num_perm_count = 0;
     while (num_perm_count < num_perm)

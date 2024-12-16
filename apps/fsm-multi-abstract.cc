@@ -319,6 +319,19 @@ int main(int argc, char *argv[])
   }
   printf("\n");
 
+  std::unordered_set<uint32_t> frequent_actual_labels;
+
+  for (auto &p : freq_patterns)
+  {
+    for (auto &l : p.get_labels())
+    {
+      // loop over the unordered set
+      std::unordered_set<uint32_t> curr_label_set = dg.get_label_set(l);
+      frequent_actual_labels.insert(curr_label_set.begin(), curr_label_set.end());
+    }
+  }
+      
+
   dg.print_current_label_sets();
 
   auto t_abs_end = utils::get_timestamp();
@@ -440,17 +453,27 @@ int main(int argc, char *argv[])
       std::vector<uint32_t> perm_idxs(cm.mapping.size(), 0);
       while (num_perm_count < num_perm)
       {
+        bool is_frequent = true;
         std::vector<uint32_t> current_labels;
-
         for (uint32_t i = 0; i < cm.mapping.size(); ++i)
         {
           // match label sets id instead of labels
-          current_labels.push_back(dg.all_labels(cm.mapping[i])[perm_idxs[i]]);
+          uint32_t label = dg.all_labels(cm.mapping[i])[perm_idxs[i]];
+
+          if (frequent_actual_labels.find(label) == frequent_actual_labels.end())
+          {
+            // not a frequent label
+            is_frequent = false;
+            DEBUG_PRINT("Skip non-frequent label: %u\n", label);
+            break;
+          }
+
+          current_labels.push_back(label);
         }
-
-        DEBUG_PRINT("Current Multi-labeling: %s\n", utils::vec_to_string(current_labels).c_str());
-
-        labels_arr.push_back(current_labels);
+        if (is_frequent)
+        {
+          labels_arr.push_back(current_labels);
+        }
 
         for (uint32_t i = cm.mapping.size() - 1; i < INVALID32 - 1; --i)
         {
