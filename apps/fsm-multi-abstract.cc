@@ -470,9 +470,11 @@ int main(int argc, char *argv[])
 
           current_labels.push_back(label);
         }
+        
         if (is_frequent)
         {
-          labels_arr.push_back(current_labels);
+          // labels_arr.push_back(current_labels);
+          multi_label_mapping(a, cm, current_labels);
         }
 
         for (uint32_t i = cm.mapping.size() - 1; i < INVALID32 - 1; --i)
@@ -492,15 +494,6 @@ int main(int argc, char *argv[])
         }
 
         DEBUG_PRINT("Current perm_idxs: %s\n", utils::vec_to_string(perm_idxs).c_str());
-      }
-
-      for (auto &labels : labels_arr)
-      {
-        // print labels
-        DEBUG_PRINT("Multi-labeling: %s\n", utils::vec_to_string(labels).c_str());
-
-        // TODO check the MIN table increase
-        multi_label_mapping(a, cm, labels);
       }
     };
 
