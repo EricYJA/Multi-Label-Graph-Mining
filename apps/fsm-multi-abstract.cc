@@ -95,6 +95,8 @@ int main(int argc, char *argv[])
   while (step <= k)
   {
 
+    std::unordered_map<uint64_t, std::vector<uint32_t>> labeled_pattern_aut_arr_map;
+
     auto t_steps_start = utils::get_timestamp();
 
     /* ---------- Generate Unlabeled Patterns ---------- */
@@ -127,7 +129,8 @@ int main(int argc, char *argv[])
 
       // assert((step == 1 || candidate_patterns_hash.size() > 0));
 
-      if (step != 1 && candidate_patterns_hash.find(current.bliss_hash()) == candidate_patterns_hash.end())
+      uint64_t current_bliss_hash = current.bliss_hash();
+      if (step != 1 && candidate_patterns_hash.find(current_bliss_hash) == candidate_patterns_hash.end())
       {
         // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
         DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
@@ -136,20 +139,34 @@ int main(int argc, char *argv[])
 
       // Use the canonical labeling to get the automorphism mapping
       // the extension and the all does not have the same canonical labeling
-      Peregrine::AnalyzedPattern current_ap(current);
 
-      DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
-                  original_mapping_str.c_str(),
-                  cm.to_string().c_str(),
-                  utils::vec_to_string(labels).c_str(),
-                  current.to_string().c_str(),
-                  current.bliss_hash(),
-                  (candidate_patterns_hash.find(current.bliss_hash()) == candidate_patterns_hash.end()),
-                  utils::vec_to_string(current_ap.aut_map).c_str(),
-                  utils::vec_to_string(canonical_labeling_vseq.first).c_str(),
-                  utils::vec_to_string(canonical_labeling_vseq.second).c_str());
+      std::vector<uint32_t> aut_map_arr;
+      if (labeled_pattern_aut_arr_map.find(current_bliss_hash) == labeled_pattern_aut_arr_map.end())
+      {
+        // new entry
+        Peregrine::AnalyzedPattern current_ap(current);
+        labeled_pattern_aut_arr_map[current_bliss_hash] = current_ap.aut_map;
+        aut_map_arr = current_ap.aut_map;
+      }
+      else
+      {
+        aut_map_arr = labeled_pattern_aut_arr_map[current_bliss_hash];
+      }
 
-      a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, current_ap.aut_map);
+      assert(aut_map_arr.size() == current.num_vertices());
+
+      // DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
+      //             original_mapping_str.c_str(),
+      //             cm.to_string().c_str(),
+      //             utils::vec_to_string(labels).c_str(),
+      //             current.to_string().c_str(),
+      //             current.bliss_hash(),
+      //             (candidate_patterns_hash.find(current.bliss_hash()) == candidate_patterns_hash.end()),
+      //             utils::vec_to_string(current_ap.aut_map).c_str(),
+      //             utils::vec_to_string(canonical_labeling_vseq.first).c_str(),
+      //             utils::vec_to_string(canonical_labeling_vseq.second).c_str());
+
+      a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, aut_map_arr);
     };
 
     const auto multi_label_process = [&](auto &&a, auto &&cm)
@@ -187,7 +204,8 @@ int main(int argc, char *argv[])
 
         DEBUG_PRINT("Current Multi-labeling: %s\n", utils::vec_to_string(current_labels).c_str());
 
-        if (is_freq || step == 1) {
+        if (is_freq || step == 1)
+        {
           multi_label_mapping(a, cm, current_labels);
         }
 
@@ -206,8 +224,7 @@ int main(int argc, char *argv[])
 
           num_perm_count += 1;
         }
-
-       }
+      }
     };
 
     /* ---------- Matching and Filtering Result ---------- */
@@ -224,7 +241,7 @@ int main(int argc, char *argv[])
         freq_patterns.push_back(p);
         supports.push_back(supp);
 
-        // store the frequent label set ids 
+        // store the frequent label set ids
         for (auto &l : p.get_labels())
         {
           // loop over the unordered set
