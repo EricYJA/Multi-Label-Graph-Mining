@@ -69,7 +69,8 @@ int main(int argc, char *argv[])
   std::cout << k << "-FSM with threshold " << threshold << std::endl;
 
   Peregrine::DataGraph dg(data_graph_name, is_multi_valued);
-  dg.generate_label_sets(threshold, 20);
+  dg.generate_label_sets(threshold, 32);
+  dg.print_current_label_sets();
   uint64_t max_MNI_count_in_memory = dg.update_label_partition_info(k);
 
   INFO_PRINT("Data graph: %s estimate size: %d B\n", data_graph_name.c_str(), dg.get_estimate_memory_usage());
@@ -82,6 +83,9 @@ int main(int argc, char *argv[])
 
   /* ----- For calculating automorphism ----- */
   std::unordered_map<uint64_t, Peregrine::AnalyzedPattern> candidate_patterns_map; // essentially the extended frequent patterns exclude the extended infrequent patterns
+
+  /* ----- For filtering labels*/
+  std::unordered_set<uint32_t> freq_label_set_ids;
 
   // step should be 1 at this point
   assert(step == 1);
@@ -163,17 +167,29 @@ int main(int argc, char *argv[])
       std::vector<uint32_t> perm_idxs(cm.mapping.size(), 0);
       while (num_perm_count < num_perm)
       {
+        bool is_freq = true;
+
         std::vector<uint32_t> current_labels;
 
         for (uint32_t i = 0; i < cm.mapping.size(); ++i)
         {
           // match label sets id instead of labels
-          current_labels.push_back(dg.valid_label_sets(cm.mapping[i])[perm_idxs[i]]);
+          uint32_t label_set_id = dg.valid_label_sets(cm.mapping[i])[perm_idxs[i]];
+
+          if (freq_label_set_ids.find(label_set_id) == freq_label_set_ids.end() && step > 1)
+          {
+            is_freq = false;
+            break;
+          }
+
+          current_labels.push_back(label_set_id);
         }
 
         DEBUG_PRINT("Current Multi-labeling: %s\n", utils::vec_to_string(current_labels).c_str());
 
-        labels_arr.push_back(current_labels);
+        if (is_freq || step == 1) {
+          multi_label_mapping(a, cm, current_labels);
+        }
 
         for (uint32_t i = cm.mapping.size() - 1; i < INVALID32 - 1; --i)
         {
@@ -191,17 +207,7 @@ int main(int argc, char *argv[])
           num_perm_count += 1;
         }
 
-        DEBUG_PRINT("Current perm_idxs: %s\n", utils::vec_to_string(perm_idxs).c_str());
-      }
-
-      for (auto &labels : labels_arr)
-      {
-        // print labels
-        DEBUG_PRINT("Multi-labeling: %s\n", utils::vec_to_string(labels).c_str());
-
-        // TODO check the MIN table increase
-        multi_label_mapping(a, cm, labels);
-      }
+       }
     };
 
     /* ---------- Matching and Filtering Result ---------- */
@@ -217,6 +223,13 @@ int main(int argc, char *argv[])
       {
         freq_patterns.push_back(p);
         supports.push_back(supp);
+
+        // store the frequent label set ids 
+        for (auto &l : p.get_labels())
+        {
+          // loop over the unordered set
+          freq_label_set_ids.insert(l);
+        }
 
         if (step == 1)
         {
@@ -273,7 +286,6 @@ int main(int argc, char *argv[])
 
       for (auto &c : infreq_candidates)
       {
-
         // check infrequent patterns
         DEBUG_PRINT("Initial infrequent pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
 
@@ -330,9 +342,6 @@ int main(int argc, char *argv[])
       frequent_actual_labels.insert(curr_label_set.begin(), curr_label_set.end());
     }
   }
-      
-
-  dg.print_current_label_sets();
 
   auto t_abs_end = utils::get_timestamp();
   INFO_PRINT("Time for abstract matching: %f s\n", (t_abs_end - t_start) / 1e6);
@@ -470,7 +479,7 @@ int main(int argc, char *argv[])
 
           current_labels.push_back(label);
         }
-        
+
         if (is_frequent)
         {
           // labels_arr.push_back(current_labels);
@@ -492,8 +501,6 @@ int main(int argc, char *argv[])
 
           num_perm_count += 1;
         }
-
-        DEBUG_PRINT("Current perm_idxs: %s\n", utils::vec_to_string(perm_idxs).c_str());
       }
     };
 
@@ -511,9 +518,6 @@ int main(int argc, char *argv[])
         freq_patterns.push_back(p);
         supports.push_back(supp);
       }
-
-      // print p
-      // INFO_PRINT("Extended matched patterns: %s, sup: %u\n", p.to_string().c_str(), supp);
     }
   }
 
