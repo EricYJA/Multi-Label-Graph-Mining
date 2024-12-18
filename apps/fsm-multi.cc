@@ -192,9 +192,6 @@ int main(int argc, char *argv[])
       {
         // print labels
         DEBUG_PRINT("Multi-labeling: %s\n", utils::vec_to_string(labels).c_str());
-        DEBUG_PRINT("Current Label Set: %s\n", utils::vec_to_string(Context::c_labels_set_permutation));
-
-
 
         // for(uint32_t i = 0; i < labels.size(); i++)
         // {

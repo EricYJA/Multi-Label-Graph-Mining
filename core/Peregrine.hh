@@ -635,6 +635,8 @@ namespace Peregrine
       assert(result.empty());
       assert(vector_result.empty());
       assert(!multi_result.empty());
+      
+      INFO_PRINT("Match multi abstract finished: %ld\n", multi_result.size());
 
       result.insert(result.end(), vector_result.begin(), vector_result.end());
       result.insert(result.end(), multi_result.begin(), multi_result.end());
@@ -869,7 +871,7 @@ namespace Peregrine
     for (const auto &p : patterns)
     {
 
-      DEBUG_PRINT("Pattern matching: %s\n", p.to_string().c_str());
+      INFO_PRINT("Pattern matching: %s\n", p.to_string().c_str());
       // reset state
       Context::task_ctr = 0;
 
@@ -939,7 +941,7 @@ namespace Peregrine
         aggregator.get_result();
       }
 
-      DEBUG_PRINT("Pattern matching multi finished: %s, result: %ld\n", p.to_string().c_str(), aggregator.latest_result.size());
+      INFO_PRINT("Pattern matching multi finished: %s, result: %ld\n", p.to_string().c_str(), aggregator.latest_result.size());
 
       uint32_t max_sup = 0;
       for (auto &[k, v] : aggregator.latest_result)
@@ -985,7 +987,7 @@ namespace Peregrine
     }
 
     utils::Log{} << "-------" << "\n";
-    utils::Log{} << "ENGINE: match_multi finished after " << (t2-t1)/1e6 << "s" << "\n";
+    utils::Log{} << "ENGINE: match_multi_abstract finished after " << (t2-t1)/1e6 << "s" << "\n";
 
     return results;
   }

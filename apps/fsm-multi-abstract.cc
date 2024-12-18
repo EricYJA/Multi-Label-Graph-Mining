@@ -147,6 +147,8 @@ int main(int argc, char *argv[])
         Peregrine::AnalyzedPattern current_ap(current);
         labeled_pattern_aut_arr_map[current_bliss_hash] = current_ap.aut_map;
         aut_map_arr = current_ap.aut_map;
+
+        // INFO_PRINT("unique pattern size: %lu\n", labeled_pattern_aut_arr_map.size());
       }
       else
       {
@@ -288,6 +290,7 @@ int main(int argc, char *argv[])
 
     /* ---------- Get Candidate Patterns ---------- */
     {
+      INFO_PRINT("Step %u: Start Candidate Patterns\n", step);
       candidate_patterns_hash.clear();
 
       std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false, frequent_edges_hash);
@@ -301,6 +304,8 @@ int main(int argc, char *argv[])
       // VF2++/VF3 can generate vertex mapping for label reordering
       // May use eigen valus and degree sequence for isomorphic checking https://deepblue.lib.umich.edu/bitstream/handle/2027.42/135469/blms0321.pdf]
 
+      INFO_PRINT("Step %u: Calc infrequent patterns\n", step);
+
       for (auto &c : infreq_candidates)
       {
         // check infrequent patterns
@@ -309,6 +314,8 @@ int main(int argc, char *argv[])
         c.set_labelling(Peregrine::Graph::LABELLED);
         infrequent_patterns_hash.insert(c.bliss_hash());
       }
+
+      INFO_PRINT("Step %u: Calc candidate patterns\n", step);
 
       for (auto &c : candidates)
       {
