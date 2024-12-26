@@ -18,6 +18,19 @@
 namespace Peregrine
 {
 
+  std::vector<uint32_t> get_inverse_permutation(std::vector<uint32_t>& perm) {
+    std::vector<uint32_t> inverse_perm(perm.size());
+
+    printf("perm size: %d\n", perm.size());
+    for (uint32_t i = 0; i < perm.size(); i++) {
+      assert(perm[i] < perm.size());
+
+      printf("perm[%d]: %d\n", i, perm[i]);
+      inverse_perm[perm[i]] = i;
+    }
+    return inverse_perm;
+}
+
   // forward declaration to allow friendship with SmallGraph
   struct PatternGenerator;
   class DataGraph;
@@ -225,8 +238,55 @@ namespace Peregrine
         }
 
         bliss::Stats s;
+
+        // print permutation
+        // printf("Permutation: ");
+        // for (size_t i = 0; i < num_vertices(); i++)
+        // {
+        //   printf("%d ", bliss_qg.canonical_form(s, NULL, NULL)[i]);
+        // }
+        // printf("\n");
+
         return std::unique_ptr<bliss::Graph>(bliss_qg.permute(bliss_qg.canonical_form(s, NULL, NULL)));
       }
+
+      std::vector<uint32_t> get_canonical_form_permutation() 
+      {
+        // do the permutation based on the unlabeled graph
+        bliss::Graph bliss_qg;
+
+        {
+          for (size_t i = 0; i < num_vertices(); i++)
+          {
+              bliss_qg.add_vertex();
+          }
+        }
+
+        for (const auto &[u, nbrs] : true_adj_list)
+        {
+          for (uint32_t v : nbrs)
+          {
+            if (u < v)
+            {
+              bliss_qg.add_edge(u - 1, v - 1);
+            }
+          }
+        }
+
+        bliss::Stats s;
+
+        printf("num_vertices: %d\n", num_vertices());
+
+        const unsigned int * perm_arr = bliss_qg.canonical_form(s, NULL, NULL);
+        std::vector<uint32_t> canonical_permutation_vec;
+        for (size_t i = 0; i < num_vertices(); i++)
+        {
+          canonical_permutation_vec.push_back(perm_arr[i]);
+        }
+
+        return canonical_permutation_vec;
+      }
+
       /**
        * Only works for undirected patterns with only true edges/vertices.
        */
@@ -296,6 +356,63 @@ namespace Peregrine
           }
         }
         return res;
+      }
+
+      void generate_labeling_from_isomorphic_labeling(Peregrine::SmallGraph &p, std::vector<uint32_t> &isomorphic_labeling) {
+        if (p.bliss_hash() != bliss_hash()) {
+          printf("Error: generate_labeling_from_isomorphic_labeling called with non-isomorphic graphs\n");
+          return;
+        }
+
+        assert(num_vertices() == isomorphic_labeling.size());
+
+        std::vector<uint32_t> canonical_perm = get_canonical_form_permutation();
+        // print canonical_perm
+        printf("canonical_perm: ");
+        for (size_t i = 0; i < num_vertices(); i++)
+        {
+          printf("%d ", canonical_perm[i]);
+        }
+        printf("\n");
+
+        printf("canonical_perm size: %d\n", canonical_perm.size());
+        std::vector<uint32_t> inv_canonical_perm = get_inverse_permutation(canonical_perm);
+
+        std::vector<uint32_t> p_canonical_form_permutation = p.get_canonical_form_permutation();
+        std::vector<uint32_t> p_canonical_labels = p.get_labels();
+        for (size_t i = 0; i < num_vertices(); i++)
+        {
+          p_canonical_labels[p_canonical_form_permutation[i]] = p.get_labels()[i];
+        }
+
+        //print inv_canonical_perm
+        printf("inv_canonical_perm: ");
+        for (size_t i = 0; i < num_vertices(); i++)
+        {
+          printf("%d ", inv_canonical_perm[i]);
+        }
+        printf("\n");
+
+        // print p_canonical_labels
+        printf("p_canonical_labels: ");
+        for (size_t i = 0; i < num_vertices(); i++)
+        {
+          printf("%d ", p_canonical_labels[i]);
+        }
+        printf("\n");
+
+        for (size_t i = 0; i < num_vertices(); i++)
+        {
+          isomorphic_labeling[inv_canonical_perm[i]] = p_canonical_labels[i];
+        }
+
+        // print isomorphic_labeling
+        printf("isomorphic_labeling: ");
+        for (size_t i = 0; i < num_vertices(); i++)
+        {
+          printf("%d ", isomorphic_labeling[i]);
+        }
+        printf("\n");
       }
 
       SmallGraph() {}

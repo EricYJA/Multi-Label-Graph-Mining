@@ -8,7 +8,7 @@ CC=g++
 
 all: bliss fsm fsm-multi test-bliss convert_data freq-pattern-comp fsm-multi-abstract #test existence-query convert_data count
 
-tests: test-bliss test-multi-label test-memavailable test-analyzed-pattern
+tests: test-bliss test-multi-label test-memavailable test-analyzed-pattern test-bliss-perm
 
 core/roaring.o: core/roaring/roaring.c
 	gcc -c core/roaring/roaring.c -o $@ -O3 -Wall -Wextra -Wpedantic -fPIC 
@@ -45,6 +45,9 @@ freq-pattern-comp: apps/freq-pattern-comp.cpp $(OBJ) core/roaring.o bliss
 
 convert_data: core/convert_data.cc core/DataConverter.o core/utils.o
 	$(CC) -o $(OUTDIR)/$@ $? $(LDFLAGS) $(CFLAGS)
+
+test-bliss-perm: tests/test-bliss-perm.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-bliss-perm.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
 test-bliss: tests/test-bliss.cc $(OBJ) core/roaring.o bliss
 	$(CC) -g tests/test-bliss.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
