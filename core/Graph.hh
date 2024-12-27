@@ -17,20 +17,6 @@
 
 namespace Peregrine
 {
-
-  std::vector<uint32_t> get_inverse_permutation(std::vector<uint32_t>& perm) {
-    std::vector<uint32_t> inverse_perm(perm.size());
-
-    printf("perm size: %d\n", perm.size());
-    for (uint32_t i = 0; i < perm.size(); i++) {
-      assert(perm[i] < perm.size());
-
-      printf("perm[%d]: %d\n", i, perm[i]);
-      inverse_perm[perm[i]] = i;
-    }
-    return inverse_perm;
-}
-
   // forward declaration to allow friendship with SmallGraph
   struct PatternGenerator;
   class DataGraph;
@@ -56,6 +42,20 @@ namespace Peregrine
       std::unordered_map<uint32_t, std::vector<uint32_t>> anti_adj_list;
       std::vector<uint32_t> labels;
       Graph::Labelling labelling = Graph::UNLABELLED;
+
+
+      std::vector<uint32_t> get_inverse_permutation(std::vector<uint32_t>& perm) {
+        std::vector<uint32_t> inverse_perm(perm.size());
+
+        printf("perm size: %d\n", perm.size());
+        for (uint32_t i = 0; i < perm.size(); i++) {
+          assert(perm[i] < perm.size());
+
+          printf("perm[%d]: %d\n", i, perm[i]);
+          inverse_perm[perm[i]] = i;
+        }
+        return inverse_perm;
+      }
     public:
       friend std::ostream &operator<<(std::ostream &os, const SmallGraph &p)
       {
@@ -156,58 +156,6 @@ namespace Peregrine
         return labelling;
       }
 
-      // TODO: test use this for canonical labeling
-      // should return a canonical labeling of the graph (a bijection on {0,...,get_nof_vertices()-1}) 
-      // this should be very expensive which is peregrine is trying to avoid
-      // ref: https://users.aalto.fi/~tjunttil/bliss/cppapi/classbliss_1_1AbstractGraph.html#aab45de5e63170a838726f9f805dd536b
-      std::vector<unsigned int> bliss_canonical_labeling(bool use_labels = true) const
-      {
-        bliss::Graph bliss_qg;
-        if (use_labels && labelling != Graph::UNLABELLED && labelling != Graph::DISCOVER_LABELS)
-        {
-          for (size_t i = 0; i < num_vertices(); i++)
-          {
-              // DEBUG_PRINT("Adding vertex %ld with label %ld\n", i, labels[i]);
-              bliss_qg.add_vertex(labels[i]);
-          }
-        }
-        else
-        {
-          for (size_t i = 0; i < num_vertices(); i++)
-          {
-              bliss_qg.add_vertex();
-          }
-        }
-
-        for (const auto &[u, nbrs] : true_adj_list)
-        {
-          for (uint32_t v : nbrs)
-          {
-            if (u < v)
-            {
-              bliss_qg.add_edge(u - 1, v - 1);
-            }
-          }
-        }
-
-        bliss::Stats s;
-        const unsigned int *canonical_labeling = bliss_qg.canonical_form(s, NULL, NULL);
-        std::string canonical_labeling_str;
-        for (uint32_t i = 0; i < bliss_qg.get_nof_vertices(); ++i)
-        {
-          canonical_labeling_str += std::to_string(canonical_labeling[i]) + " ";
-        }
-
-        DEBUG_PRINT("Canonical labeling: %s bliss hash: %s\n", canonical_labeling_str.c_str(), std::to_string(bliss_qg.get_hash()).c_str());
-        
-        // Copy the canonical labeling into a vector to avoid pointer lifetime issues
-        std::vector<unsigned int> canonical_labeling_vec(canonical_labeling, canonical_labeling + bliss_qg.get_nof_vertices());
-
-
-        return canonical_labeling_vec;
-      }
-
-
       std::unique_ptr<bliss::Graph> bliss_graph(bool use_labels = true) const
       {
         bliss::Graph bliss_qg;
@@ -239,11 +187,19 @@ namespace Peregrine
 
         bliss::Stats s;
 
-        // print permutation
+        // // print permutation
         // printf("Permutation: ");
         // for (size_t i = 0; i < num_vertices(); i++)
         // {
         //   printf("%d ", bliss_qg.canonical_form(s, NULL, NULL)[i]);
+        // }
+        // printf("\n");
+
+        // // print labeling
+        // printf("Labeling: ");
+        // for (size_t i = 0; i < num_vertices(); i++)
+        // {
+        //   printf("%d ", labels[i]);
         // }
         // printf("\n");
 
@@ -293,6 +249,12 @@ namespace Peregrine
       uint64_t bliss_hash() const
       {
         auto new_graph = bliss_graph();
+        return new_graph->get_hash();
+      }
+
+      uint64_t unlabeled_bliss_hash() const
+      {
+        auto new_graph = bliss_graph(false);
         return new_graph->get_hash();
       }
 
@@ -359,8 +321,8 @@ namespace Peregrine
       }
 
       void generate_labeling_from_isomorphic_labeling(Peregrine::SmallGraph &p, std::vector<uint32_t> &isomorphic_labeling) {
-        if (p.bliss_hash() != bliss_hash()) {
-          printf("Error: generate_labeling_from_isomorphic_labeling called with non-isomorphic graphs\n");
+        if (p.unlabeled_bliss_hash() != unlabeled_bliss_hash()) {
+          printf("Error: generate_labeling_from_isomorphic_labeling called with non-isomorphic unlabeled graph\n");
           return;
         }
 
