@@ -93,7 +93,7 @@ namespace Peregrine
     std::unordered_set<uint32_t>& get_label_set(uint32_t set_id);
     std::vector<uint32_t> all_label_sets(uint32_t dv);
     std::vector<uint32_t> valid_label_sets(uint32_t dv);
-    void extend_label_sets_to_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes);
+    void extend_label_sets_to_candidate_pattern_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes);
     
 
     void print_current_label_sets() {

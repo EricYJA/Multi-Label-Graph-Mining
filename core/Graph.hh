@@ -332,15 +332,15 @@ namespace Peregrine
         assert(num_vertices() == isomorphic_labeling.size());
 
         std::vector<uint32_t> canonical_perm = get_canonical_form_permutation();
-        // print canonical_perm
-        printf("canonical_perm: ");
-        for (size_t i = 0; i < num_vertices(); i++)
-        {
-          printf("%d ", canonical_perm[i]);
-        }
-        printf("\n");
+        // // print canonical_perm
+        // printf("canonical_perm: ");
+        // for (size_t i = 0; i < num_vertices(); i++)
+        // {
+        //   printf("%d ", canonical_perm[i]);
+        // }
+        // printf("\n");
 
-        printf("canonical_perm size: %lu\n", canonical_perm.size());
+        // printf("canonical_perm size: %lu\n", canonical_perm.size());
         std::vector<uint32_t> inv_canonical_perm = get_inverse_permutation(canonical_perm);
 
         std::vector<uint32_t> p_canonical_form_permutation = p.get_canonical_form_permutation();

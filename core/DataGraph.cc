@@ -622,7 +622,7 @@ namespace Peregrine
     // }
   }
 
-  void DataGraph::extend_label_sets_to_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes)
+  void DataGraph::extend_label_sets_to_candidate_pattern_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes)
   {
 
     const std::vector<uint32_t> &label_set_ids = p.get_labels();
@@ -636,8 +636,7 @@ namespace Peregrine
       num_perm *= m_label_sets[label_set_ids[i]].size();
     }
 
-    printf("num_perm: %d\n", num_perm);
-
+    // printf("num_perm: %d\n", num_perm);
 
     uint32_t num_perm_count = 0;
     while (num_perm_count < num_perm)

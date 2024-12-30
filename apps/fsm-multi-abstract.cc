@@ -465,7 +465,7 @@ int main(int argc, char *argv[])
 
   for (auto &p : freq_patterns)
   {
-    dg.extend_label_sets_to_hash(p, candidate_patterns_hash);
+    dg.extend_label_sets_to_candidate_pattern_hash(p, candidate_patterns_hash);
     // break;
   }
 

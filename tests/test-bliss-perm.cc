@@ -110,9 +110,5 @@ int main() {
   elapsed = end - start;
   printf("Elapsed time hash: %f\n", elapsed.count());
 
-  
-
-  
-
   return 0;
 }
