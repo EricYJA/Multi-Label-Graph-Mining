@@ -62,9 +62,9 @@ int main() {
   printf("Bliss hash of p2: %lu\n", p2.bliss_hash());
   printf("Bliss hash of p3: %lu\n", p3.bliss_hash());
 
-  // generate_labeling_from_isomorphic_labeling
+  // generate_labeling_from_isomorphic_structure
   std::vector<uint32_t> isomorphic_labeling(p2.num_vertices());
-  p2.generate_labeling_from_isomorphic_labeling(p1, isomorphic_labeling);
+  p2.generate_labeling_from_isomorphic_structure(p1, isomorphic_labeling);
 
   printf("Isomorphic labeling: ");
   for (size_t i = 0; i < p2.num_vertices(); i++)

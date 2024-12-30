@@ -43,11 +43,14 @@ namespace Peregrine
       std::vector<uint32_t> labels;
       Graph::Labelling labelling = Graph::UNLABELLED;
 
+      // for identifying the pattern in the unlabeled pattern vector
+      uint32_t unlabeled_pattern_idx;
+
 
       std::vector<uint32_t> get_inverse_permutation(std::vector<uint32_t>& perm) {
         std::vector<uint32_t> inverse_perm(perm.size());
 
-        printf("perm size: %d\n", perm.size());
+        printf("perm size: %lu\n", perm.size());
         for (uint32_t i = 0; i < perm.size(); i++) {
           assert(perm[i] < perm.size());
 
@@ -320,9 +323,9 @@ namespace Peregrine
         return res;
       }
 
-      void generate_labeling_from_isomorphic_labeling(Peregrine::SmallGraph &p, std::vector<uint32_t> &isomorphic_labeling) {
+      void generate_labeling_from_isomorphic_structure(Peregrine::SmallGraph &p, std::vector<uint32_t> &isomorphic_labeling) {
         if (p.unlabeled_bliss_hash() != unlabeled_bliss_hash()) {
-          printf("Error: generate_labeling_from_isomorphic_labeling called with non-isomorphic unlabeled graph\n");
+          printf("Error: generate_labeling_from_isomorphic_structure called with non-isomorphic unlabeled graph\n");
           return;
         }
 
@@ -337,7 +340,7 @@ namespace Peregrine
         }
         printf("\n");
 
-        printf("canonical_perm size: %d\n", canonical_perm.size());
+        printf("canonical_perm size: %lu\n", canonical_perm.size());
         std::vector<uint32_t> inv_canonical_perm = get_inverse_permutation(canonical_perm);
 
         std::vector<uint32_t> p_canonical_form_permutation = p.get_canonical_form_permutation();
@@ -347,34 +350,42 @@ namespace Peregrine
           p_canonical_labels[p_canonical_form_permutation[i]] = p.get_labels()[i];
         }
 
-        //print inv_canonical_perm
-        printf("inv_canonical_perm: ");
-        for (size_t i = 0; i < num_vertices(); i++)
-        {
-          printf("%d ", inv_canonical_perm[i]);
-        }
-        printf("\n");
+        // //print inv_canonical_perm
+        // printf("inv_canonical_perm: ");
+        // for (size_t i = 0; i < num_vertices(); i++)
+        // {
+        //   printf("%d ", inv_canonical_perm[i]);
+        // }
+        // printf("\n");
 
-        // print p_canonical_labels
-        printf("p_canonical_labels: ");
-        for (size_t i = 0; i < num_vertices(); i++)
-        {
-          printf("%d ", p_canonical_labels[i]);
-        }
-        printf("\n");
+        // // print p_canonical_labels
+        // printf("p_canonical_labels: ");
+        // for (size_t i = 0; i < num_vertices(); i++)
+        // {
+        //   printf("%d ", p_canonical_labels[i]);
+        // }
+        // printf("\n");
 
         for (size_t i = 0; i < num_vertices(); i++)
         {
           isomorphic_labeling[inv_canonical_perm[i]] = p_canonical_labels[i];
         }
 
-        // print isomorphic_labeling
-        printf("isomorphic_labeling: ");
-        for (size_t i = 0; i < num_vertices(); i++)
-        {
-          printf("%d ", isomorphic_labeling[i]);
-        }
-        printf("\n");
+        // // print isomorphic_labeling
+        // printf("isomorphic_labeling: ");
+        // for (size_t i = 0; i < num_vertices(); i++)
+        // {
+        //   printf("%d ", isomorphic_labeling[i]);
+        // }
+        // printf("\n");
+      }
+
+      void set_unlabeled_pattern_idx(uint32_t idx) {
+        unlabeled_pattern_idx = idx;
+      }
+
+      uint32_t get_unlabeled_pattern_idx() {
+        return unlabeled_pattern_idx;
       }
 
       SmallGraph() {}

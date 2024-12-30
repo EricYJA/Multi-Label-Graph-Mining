@@ -61,6 +61,7 @@ int main(int argc, char *argv[])
   std::vector<Peregrine::SmallGraph> freq_patterns;
   std::vector<Peregrine::SmallGraph> infrequent_patterns;
   std::vector<Peregrine::SmallGraph> ul_expanding_patterns;
+  std::vector<Peregrine::SmallGraph> candidate_patterns;
 
   std::vector<uint32_t> ul_expanding_patterns_max_sup;
 
@@ -82,7 +83,8 @@ int main(int argc, char *argv[])
   std::unordered_set<uint64_t> candidate_patterns_hash;
 
   /* ----- For calculating automorphism ----- */
-  std::unordered_map<uint64_t, Peregrine::AnalyzedPattern> candidate_patterns_map; // essentially the extended frequent patterns exclude the extended infrequent patterns
+  // the key is {first #v element are pattern labels, last #v + 1 element is the unlabeled graph index from input pattern vector
+  std::unordered_map<std::vector<uint32_t>, Peregrine::AnalyzedPattern> candidate_pattern_labeling_map; // essentially the extended frequent patterns exclude the extended infrequent patterns
 
   /* ----- For filtering labels*/
   std::unordered_set<uint32_t> freq_label_set_ids;
@@ -102,11 +104,54 @@ int main(int argc, char *argv[])
     /* ---------- Generate Unlabeled Patterns ---------- */
     std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(step, extension_strategy, false);
 
-    for (auto &p : patterns)
+    for (uint32_t i = 0; i < patterns.size(); ++i)
     {
+      Peregrine::SmallGraph &p = patterns[i];
       p.set_labelling(Peregrine::Graph::UNLABELLED);
+      p.set_unlabeled_pattern_idx(i);
       DEBUG_PRINT("Initial ALL pattern: %s\n", p.to_string().c_str());
     }
+
+    // populate the canonical labeling for candidate patterns
+    for (auto &cp : candidate_patterns)
+    {
+      uint32_t unlabeled_pattern_idx = INVALID32;
+      for (uint32_t i = 0; i < patterns.size(); ++i)
+      {
+
+        INFO_PRINT("cp: %s, hash: %lu\n", cp.to_string().c_str(), cp.unlabeled_bliss_hash());
+        INFO_PRINT("patterns[%u]: %s, hash: %lu\n", i, patterns[i].to_string().c_str(), patterns[i].unlabeled_bliss_hash());
+        if (cp.unlabeled_bliss_hash() == patterns[i].unlabeled_bliss_hash())
+        {
+          unlabeled_pattern_idx = i;
+          break;
+        }
+      }
+
+      assert(unlabeled_pattern_idx != INVALID32 && "Candidate pattern not found in the unlabeled patterns");
+      assert(unlabeled_pattern_idx == patterns[unlabeled_pattern_idx].get_unlabeled_pattern_idx());
+
+      Peregrine::SmallGraph &template_pattern = patterns[unlabeled_pattern_idx];
+
+      std::vector<uint32_t> isomorphic_labeling(template_pattern.num_vertices());
+      template_pattern.generate_labeling_from_isomorphic_structure(cp, isomorphic_labeling);
+
+      Peregrine::AnalyzedPattern ap_tp(template_pattern);
+      auto result = ap_tp.get_canonical_labeling_and_vseq(isomorphic_labeling, std::vector<uint32_t>(cp.num_vertices()));
+
+      std::vector<uint32_t> labeling_key = result.first;
+
+      // print labels
+      INFO_PRINT("labeling key: %s\n", utils::vec_to_string(labeling_key).c_str());
+
+      labeling_key.push_back(unlabeled_pattern_idx);
+
+      // generate the analyzed pattern from canonical labeling
+      candidate_pattern_labeling_map[labeling_key] = Peregrine::AnalyzedPattern(Peregrine::SmallGraph(template_pattern, result.first));
+    }
+
+    INFO_PRINT("Step %u: candidate_patterns size: %lu\n", step, candidate_patterns.size());
+    INFO_PRINT("Step %u: candidate_pattern_labeling_map size: %lu\n", step, candidate_pattern_labeling_map.size());
 
     // for propogate multiple labels
     const auto multi_label_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
@@ -119,7 +164,10 @@ int main(int argc, char *argv[])
 
       std::pair<std::vector<uint32_t>, std::vector<uint32_t>> canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
 
-      Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, canonical_labeling_vseq.first);
+      std::vector<uint32_t> candidate_pattern_key = canonical_labeling_vseq.first;
+      candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
+
+      // Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, canonical_labeling_vseq.first);
 
       if ((step == 1 || candidate_patterns_hash.size() > 0) == false)
       {
@@ -129,8 +177,17 @@ int main(int argc, char *argv[])
 
       // assert((step == 1 || candidate_patterns_hash.size() > 0));
 
-      uint64_t current_bliss_hash = current.bliss_hash();
-      if (step != 1 && candidate_patterns_hash.find(current_bliss_hash) == candidate_patterns_hash.end())
+      // bliss hash check
+      // uint64_t current_bliss_hash = current.bliss_hash();
+      // if (step != 1 && candidate_patterns_hash.find(current_bliss_hash) == candidate_patterns_hash.end())
+      // {
+      //   // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
+      //   DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
+      //   return;
+      // }
+
+      // Use the canonical labeling to get the candidate pattern
+      if (step != 1 && candidate_pattern_labeling_map.find(candidate_pattern_key) == candidate_pattern_labeling_map.end())
       {
         // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
         DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
@@ -140,33 +197,31 @@ int main(int argc, char *argv[])
       // Use the canonical labeling to get the automorphism mapping
       // the extension and the all does not have the same canonical labeling
 
-      std::vector<uint32_t> aut_map_arr;
-      if (labeled_pattern_aut_arr_map.find(current_bliss_hash) == labeled_pattern_aut_arr_map.end())
-      {
-        // new entry
-        Peregrine::AnalyzedPattern current_ap(current);
-        labeled_pattern_aut_arr_map[current_bliss_hash] = current_ap.aut_map;
-        aut_map_arr = current_ap.aut_map;
+      assert(step == 1 || candidate_pattern_labeling_map.find(candidate_pattern_key) != candidate_pattern_labeling_map.end());
 
-        // INFO_PRINT("unique pattern size: %lu\n", labeled_pattern_aut_arr_map.size());
+      std::vector<uint32_t> aut_map_arr(1);
+
+      if (step == 1)
+      {
+        // handle oen edge case with no candidate checking
+        assert(canonical_labeling_vseq.first[0] <= canonical_labeling_vseq.first[1]);
+        if (canonical_labeling_vseq.first[0] == canonical_labeling_vseq.first[1])
+        {
+          aut_map_arr = {0, 0};
+        }
+        else
+        {
+          aut_map_arr = {0, 1};
+        }
+
+        assert(aut_map_arr.size() == 2);
       }
       else
       {
-        aut_map_arr = labeled_pattern_aut_arr_map[current_bliss_hash];
+        aut_map_arr = candidate_pattern_labeling_map[candidate_pattern_key].aut_map;
       }
 
-      assert(aut_map_arr.size() == current.num_vertices());
-
-      // DEBUG_PRINT("Complete Match: %s | %s \n Labels: %s \n Current SmallGraph: %s - %lu - %d\n Current aut mapping: %s | \n canonical labeling: %s \n vseq: %s\n\n",
-      //             original_mapping_str.c_str(),
-      //             cm.to_string().c_str(),
-      //             utils::vec_to_string(labels).c_str(),
-      //             current.to_string().c_str(),
-      //             current.bliss_hash(),
-      //             (candidate_patterns_hash.find(current.bliss_hash()) == candidate_patterns_hash.end()),
-      //             utils::vec_to_string(current_ap.aut_map).c_str(),
-      //             utils::vec_to_string(canonical_labeling_vseq.first).c_str(),
-      //             utils::vec_to_string(canonical_labeling_vseq.second).c_str());
+      assert(aut_map_arr.size() == cm.mapping.size());
 
       a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, aut_map_arr);
     };
@@ -292,6 +347,8 @@ int main(int argc, char *argv[])
     {
       INFO_PRINT("Step %u: Start Candidate Patterns\n", step);
       candidate_patterns_hash.clear();
+      candidate_patterns.clear();
+      candidate_pattern_labeling_map.clear();
 
       std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false, frequent_edges_hash);
 
@@ -330,13 +387,13 @@ int main(int argc, char *argv[])
           continue;
         }
 
-        candidate_patterns_map[c.bliss_hash()] = Peregrine::AnalyzedPattern(c);
+        candidate_patterns.push_back(c);
 
         candidate_patterns_hash.insert(c.bliss_hash());
       }
     }
 
-    INFO_PRINT("Step %u: %lu candidate patterns\n", step, candidate_patterns_map.size());
+    INFO_PRINT("Step %u: %lu candidate patterns\n", step, candidate_pattern_labeling_map.size());
 
     freq_patterns.clear();
     infrequent_patterns.clear();
