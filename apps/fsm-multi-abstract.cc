@@ -96,7 +96,6 @@ int main(int argc, char *argv[])
 
   while (step <= k)
   {
-
     std::unordered_map<uint64_t, std::vector<uint32_t>> labeled_pattern_aut_arr_map;
 
     auto t_steps_start = utils::get_timestamp();
@@ -119,8 +118,8 @@ int main(int argc, char *argv[])
       for (uint32_t i = 0; i < patterns.size(); ++i)
       {
 
-        INFO_PRINT("cp: %s, hash: %lu\n", cp.to_string().c_str(), cp.unlabeled_bliss_hash());
-        INFO_PRINT("patterns[%u]: %s, hash: %lu\n", i, patterns[i].to_string().c_str(), patterns[i].unlabeled_bliss_hash());
+        // INFO_PRINT("cp: %s, hash: %lu\n", cp.to_string().c_str(), cp.unlabeled_bliss_hash());
+        // INFO_PRINT("patterns[%u]: %s, hash: %lu\n", i, patterns[i].to_string().c_str(), patterns[i].unlabeled_bliss_hash());
         if (cp.unlabeled_bliss_hash() == patterns[i].unlabeled_bliss_hash())
         {
           unlabeled_pattern_idx = i;
@@ -142,7 +141,7 @@ int main(int argc, char *argv[])
       std::vector<uint32_t> labeling_key = result.first;
 
       // print labels
-      INFO_PRINT("labeling key: %s\n", utils::vec_to_string(labeling_key).c_str());
+      // INFO_PRINT("labeling key: %s\n", utils::vec_to_string(labeling_key).c_str());
 
       labeling_key.push_back(unlabeled_pattern_idx);
 
@@ -168,12 +167,6 @@ int main(int argc, char *argv[])
       candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
 
       // Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, canonical_labeling_vseq.first);
-
-      if ((step == 1 || candidate_patterns_hash.size() > 0) == false)
-      {
-        printf("WARNING!!! Step %u: %lu frequent patterns\n", step, freq_patterns.size());
-        exit(1);
-      }
 
       // assert((step == 1 || candidate_patterns_hash.size() > 0));
 
@@ -253,7 +246,7 @@ int main(int argc, char *argv[])
           if (freq_label_set_ids.find(label_set_id) == freq_label_set_ids.end() && step > 1)
           {
             is_freq = false;
-            break;
+            // break;
           }
 
           current_labels.push_back(label_set_id);
@@ -473,8 +466,8 @@ int main(int argc, char *argv[])
     for (uint32_t i = 0; i < ul_expanding_patterns.size(); ++i)
     {
 
-      INFO_PRINT("p: %s, hash: %lu\n", p.to_string().c_str(), p.unlabeled_bliss_hash());
-      INFO_PRINT("patterns[%u]: %s, hash: %lu\n", i, ul_expanding_patterns[i].to_string().c_str(), ul_expanding_patterns[i].unlabeled_bliss_hash());
+      // INFO_PRINT("p: %s, hash: %lu\n", p.to_string().c_str(), p.unlabeled_bliss_hash());
+      // INFO_PRINT("patterns[%u]: %s, hash: %lu\n", i, ul_expanding_patterns[i].to_string().c_str(), ul_expanding_patterns[i].unlabeled_bliss_hash());
       if (p.unlabeled_bliss_hash() == ul_expanding_patterns[i].unlabeled_bliss_hash())
       {
         unlabeled_pattern_idx = i;

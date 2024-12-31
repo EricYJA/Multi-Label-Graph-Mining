@@ -50,12 +50,12 @@ namespace Peregrine
       std::vector<uint32_t> get_inverse_permutation(std::vector<uint32_t>& perm) {
         std::vector<uint32_t> inverse_perm(perm.size());
 
-        printf("perm size: %lu\n", perm.size());
+        // printf("perm size: %lu\n", perm.size());
         for (uint32_t i = 0; i < perm.size(); i++) {
           assert(perm[i] < perm.size());
 
-          printf("perm[%d]: %d\n", i, perm[i]);
-          inverse_perm[perm[i]] = i;
+          // printf("perm[%d]: %d\n", i, perm[i]);
+          // inverse_perm[perm[i]] = i;
         }
         return inverse_perm;
       }
@@ -234,7 +234,7 @@ namespace Peregrine
 
         bliss::Stats s;
 
-        printf("num_vertices: %d\n", num_vertices());
+        // printf("num_vertices: %d\n", num_vertices());
 
         const unsigned int * perm_arr = bliss_qg.canonical_form(s, NULL, NULL);
         std::vector<uint32_t> canonical_permutation_vec;
