@@ -5,25 +5,28 @@
 #include "../Barrier.hh"
 #include "../OutputManager.hh"
 
+#include "../pattern_hash.hh"
+
 #include "tbb/concurrent_unordered_map.h"
 #include <unordered_map>
 
-namespace std
-{
-  template <>
-  struct hash<Peregrine::Pattern>
-  {
-    std::size_t operator()(const Peregrine::Pattern &k) const
-    {
-      std::size_t seed = k.size();
+// Eric fix for unordered_map, moved to ../pattern_hash.hh
+// namespace std
+// {
+//   template <>
+//   struct hash<Peregrine::Pattern>
+//   {
+//     std::size_t operator()(const Peregrine::Pattern &k) const
+//     {
+//       std::size_t seed = k.size();
 
-      for (auto &i : k) {
-        seed ^= i + 0x9e3779b9 + (seed << 6) + (seed >> 2);
-      }
-      return seed;
-    }
-  };
-}
+//       for (auto &i : k) {
+//         seed ^= i + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+//       }
+//       return seed;
+//     }
+//   };
+// }
 
 namespace Peregrine
 {

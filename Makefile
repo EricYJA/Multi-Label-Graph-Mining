@@ -14,7 +14,7 @@ core/roaring.o: core/roaring/roaring.c
 	gcc -c core/roaring/roaring.c -o $@ -O3 -Wall -Wextra -Wpedantic -fPIC 
 
 %.o: %.cc
-	$(CC) -c $? -o $@ $(CFLAGS)
+	$(CC) -c $? -o $@ $(CFLAGS) $(LDFLAGS)
 
 fsm: apps/fsm.cc $(OBJ) core/roaring.o bliss
 	$(CC) apps/fsm.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)

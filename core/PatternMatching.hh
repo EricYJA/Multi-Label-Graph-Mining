@@ -4,6 +4,8 @@
 #include <vector>
 #include <execution>
 
+#include "pattern_hash.hh"
+
 #include "DataGraph.hh"
 
 #include "utils.hh"
@@ -146,9 +148,10 @@ namespace Peregrine
     return res;
   }
 
-  // XXX: this is a weak alias. is there any way to make this a strong typedef
-  // without a performance degradation?
-  using Pattern = std::vector<uint32_t>;
+  // Eric fix for the hash function moved to pattern_hash.hh
+  // // XXX: this is a weak alias. is there any way to make this a strong typedef
+  // // without a performance degradation?
+  // using Pattern = std::vector<uint32_t>;
   Pattern unused_labels;
 
   struct CompleteMatch

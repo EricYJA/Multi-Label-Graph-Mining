@@ -12,9 +12,9 @@
 
 #include <filesystem>
 
-#include "utils.hh"
-#include "Graph.hh"
 #include "DataGraph.hh"
+
+#include "pattern_hash.hh"
 
 namespace Peregrine
 {
@@ -397,7 +397,7 @@ namespace Peregrine
     return result;
   }
 
-  std::unordered_set<uint32_t>& DataGraph::get_label_set(uint32_t set_id) 
+  std::unordered_set<uint32_t> &DataGraph::get_label_set(uint32_t set_id)
   {
     return m_label_sets[set_id];
   }
@@ -655,6 +655,59 @@ namespace Peregrine
       uint64_t hash = SmallGraph(p, current_real_labels).bliss_hash();
 
       cand_hashes.insert(hash);
+
+      for (uint32_t i = label_set_ids.size() - 1; i < INVALID32 - 1; --i)
+      {
+        perm_idxs[i] += 1;
+        if (perm_idxs[i] >= m_label_sets[label_set_ids[i]].size())
+        {
+          perm_idxs[i] = 0;
+        }
+        else
+        {
+          break;
+        }
+      }
+
+      num_perm_count++;
+    }
+  }
+
+  void DataGraph::extend_label_sets_to_candidate_labeling_map(Peregrine::SmallGraph &p, Peregrine::SmallGraph &template_p, std::unordered_map<std::vector<uint32_t>, Peregrine::AnalyzedPattern> &candidate_pattern_labeling_map)
+  {
+    const std::vector<uint32_t> &label_set_ids = p.get_labels();
+
+    // INFO_PRINT("label_set_ids: %s\n", utils::vec_to_string(label_set_ids).c_str());
+
+    std::vector<uint32_t> perm_idxs(label_set_ids.size(), 0);
+    uint32_t num_perm = 1;
+    for (uint32_t i = 0; i < label_set_ids.size(); ++i)
+    {
+      num_perm *= m_label_sets[label_set_ids[i]].size();
+    }
+
+    // printf("num_perm: %d\n", num_perm);
+
+    uint32_t num_perm_count = 0;
+    while (num_perm_count < num_perm)
+    {
+      std::vector<uint32_t> current_real_labels;
+
+      for (uint32_t i = 0; i < label_set_ids.size(); ++i)
+      {
+        current_real_labels.push_back(*std::next(m_label_sets[label_set_ids[i]].begin(), perm_idxs[i]));
+      }
+
+      Peregrine::AnalyzedPattern ap_tp(template_p);
+      auto result = ap_tp.get_canonical_labeling_and_vseq(current_real_labels, std::vector<uint32_t>(p.num_vertices()));
+
+      std::vector<uint32_t> labeling_key = result.first;
+
+      uint32_t unlabeled_pattern_idx = template_p.get_unlabeled_pattern_idx();
+      labeling_key.push_back(unlabeled_pattern_idx);
+
+      // generate the analyzed pattern from canonical labeling
+      candidate_pattern_labeling_map[labeling_key] = Peregrine::AnalyzedPattern(Peregrine::SmallGraph(template_p, result.first));
 
       for (uint32_t i = label_set_ids.size() - 1; i < INVALID32 - 1; --i)
       {

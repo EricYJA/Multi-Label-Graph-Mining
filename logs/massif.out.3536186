@@ -1,0 +1,736 @@
+desc: (none)
+cmd: bin/fsm-multi-abstract data/test-small-multi/ 3 20 1
+time_unit: i
+#-----------
+snapshot=0
+#-----------
+time=0
+mem_heap_B=0
+mem_heap_extra_B=0
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=1
+#-----------
+time=5505294
+mem_heap_B=86309
+mem_heap_extra_B=2219
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=2
+#-----------
+time=4513498395
+mem_heap_B=86549
+mem_heap_extra_B=2235
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=3
+#-----------
+time=4519583793
+mem_heap_B=247067
+mem_heap_extra_B=2389
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=4
+#-----------
+time=316241254892
+mem_heap_B=247135
+mem_heap_extra_B=2385
+mem_stacks_B=0
+heap_tree=detailed
+n4: 247135 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 160252 0x4394B7: __gnu_cxx::new_allocator<unsigned int>::allocate(unsigned long, void const*) (new_allocator.h:121)
+  n1: 160252 0x41450D: allocate (allocator.h:181)
+   n2: 160252 0x41450D: std::allocator_traits<std::allocator<unsigned int> >::allocate(std::allocator<unsigned int>&, unsigned long) (alloc_traits.h:460)
+    n2: 160252 0x406B31: std::_Vector_base<unsigned int, std::allocator<unsigned int> >::_M_allocate(unsigned long) (stl_vector.h:346)
+     n1: 160000 0x3FB766: std::vector<unsigned int, std::allocator<unsigned int> >::reserve(unsigned long) (vector.tcc:78)
+      n1: 160000 0x12B75B: void Peregrine::map_worker<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>, main::{lambda(auto:1&&, auto:2&&)#3} const&, (Peregrine::OutputOption)1>(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&) (Peregrine.hh:227)
+       n1: 160000 0x3E5774: void std::__invoke_impl<void, void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> >(std::__invoke_other, void (*&&)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token&&, unsigned int&&, Peregrine::DataGraph*&&, std::reference_wrapper<Peregrine::Barrier>&&, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >&&, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const>&&) (invoke.h:60)
+        n1: 160000 0x3E4BBC: std::__invoke_result<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> >::type std::__invoke<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> >(void (*&&)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token&&, unsigned int&&, Peregrine::DataGraph*&&, std::reference_wrapper<Peregrine::Barrier>&&, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >&&, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const>&&) (invoke.h:95)
+         n1: 160000 0x3E4308: void std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> > >::_M_invoke<0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul>(std::_Index_tuple<0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul>) (thread:264)
+          n1: 160000 0x3E3F49: std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> > >::operator()() (thread:271)
+           n1: 160000 0x3E3E91: std::thread::_State_impl<std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> > > >::_M_run() (thread:215)
+            n1: 160000 0x4BCD673: ??? (in /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.29)
+             n1: 160000 0x4866608: start_thread (pthread_create.c:477)
+              n0: 160000 0x4E49352: clone (clone.S:95)
+     n0: 252 in 9 places, all below massif's threshold (1.00%)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 72704 0x4B9CBD9: ??? (in /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.29)
+  n1: 72704 0x4011B99: call_init.part.0 (dl-init.c:72)
+   n1: 72704 0x4011CA0: call_init (dl-init.c:30)
+    n1: 72704 0x4011CA0: _dl_init (dl-init.c:119)
+     n1: 72704 0x4001139: ??? (in /lib/x86_64-linux-gnu/ld-2.31.so)
+      n1: 72704 0x4: ???
+       n1: 72704 0x1FFEFFFDB6: ???
+        n1: 72704 0x1FFEFFFDCD: ???
+         n1: 72704 0x1FFEFFFDE4: ???
+          n1: 72704 0x1FFEFFFDE6: ???
+           n0: 72704 0x1FFEFFFDE9: ???
+ n0: 11655 in 85 places, all below massif's threshold (1.00%)
+ n1: 2524 0x45E13E: std::_MakeUniq<unsigned int []>::__array std::make_unique<unsigned int []>(unsigned long) (unique_ptr.h:968)
+  n0: 2524 in 4 places, all below massif's threshold (1.00%)
+#-----------
+snapshot=5
+#-----------
+time=316243750110
+mem_heap_B=87737
+mem_heap_extra_B=2727
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=6
+#-----------
+time=791889744043
+mem_heap_B=88001
+mem_heap_extra_B=2751
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=7
+#-----------
+time=1133005778150
+mem_heap_B=88101
+mem_heap_extra_B=2747
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=8
+#-----------
+time=1133018536049
+mem_heap_B=288801
+mem_heap_extra_B=3183
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=9
+#-----------
+time=1308548018466
+mem_heap_B=288737
+mem_heap_extra_B=2959
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=10
+#-----------
+time=1308551067330
+mem_heap_B=91785
+mem_heap_extra_B=4015
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=11
+#-----------
+time=1712193149507
+mem_heap_B=92101
+mem_heap_extra_B=4195
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=12
+#-----------
+time=1715617186459
+mem_heap_B=92201
+mem_heap_extra_B=4191
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=13
+#-----------
+time=1715622649743
+mem_heap_B=292683
+mem_heap_extra_B=4445
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=14
+#-----------
+time=2328912682133
+mem_heap_B=292703
+mem_heap_extra_B=4369
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=15
+#-----------
+time=2328934459733
+mem_heap_B=255065
+mem_heap_extra_B=5447
+mem_stacks_B=0
+heap_tree=detailed
+n5: 255065 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 161036 0x4394B7: __gnu_cxx::new_allocator<unsigned int>::allocate(unsigned long, void const*) (new_allocator.h:121)
+  n1: 161036 0x41450D: allocate (allocator.h:181)
+   n2: 161036 0x41450D: std::allocator_traits<std::allocator<unsigned int> >::allocate(std::allocator<unsigned int>&, unsigned long) (alloc_traits.h:460)
+    n2: 161036 0x406B31: std::_Vector_base<unsigned int, std::allocator<unsigned int> >::_M_allocate(unsigned long) (stl_vector.h:346)
+     n1: 160000 0x3FB766: std::vector<unsigned int, std::allocator<unsigned int> >::reserve(unsigned long) (vector.tcc:78)
+      n1: 160000 0x12B75B: void Peregrine::map_worker<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>, main::{lambda(auto:1&&, auto:2&&)#3} const&, (Peregrine::OutputOption)1>(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&) (Peregrine.hh:227)
+       n1: 160000 0x3E5774: void std::__invoke_impl<void, void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> >(std::__invoke_other, void (*&&)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token&&, unsigned int&&, Peregrine::DataGraph*&&, std::reference_wrapper<Peregrine::Barrier>&&, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >&&, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const>&&) (invoke.h:60)
+        n1: 160000 0x3E4BBC: std::__invoke_result<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> >::type std::__invoke<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> >(void (*&&)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token&&, unsigned int&&, Peregrine::DataGraph*&&, std::reference_wrapper<Peregrine::Barrier>&&, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >&&, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const>&&) (invoke.h:95)
+         n1: 160000 0x3E4308: void std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> > >::_M_invoke<0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul>(std::_Index_tuple<0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul>) (thread:264)
+          n1: 160000 0x3E3F49: std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> > >::operator()() (thread:271)
+           n1: 160000 0x3E3E91: std::thread::_State_impl<std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> > > >::_M_run() (thread:215)
+            n1: 160000 0x4BCD673: ??? (in /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.29)
+             n1: 160000 0x4866608: start_thread (pthread_create.c:477)
+              n0: 160000 0x4E49352: clone (clone.S:95)
+     n0: 1036 in 11 places, all below massif's threshold (1.00%)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 72704 0x4B9CBD9: ??? (in /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.29)
+  n1: 72704 0x4011B99: call_init.part.0 (dl-init.c:72)
+   n1: 72704 0x4011CA0: call_init (dl-init.c:30)
+    n1: 72704 0x4011CA0: _dl_init (dl-init.c:119)
+     n1: 72704 0x4001139: ??? (in /lib/x86_64-linux-gnu/ld-2.31.so)
+      n1: 72704 0x4: ???
+       n1: 72704 0x1FFEFFFDB6: ???
+        n1: 72704 0x1FFEFFFDCD: ???
+         n1: 72704 0x1FFEFFFDE4: ???
+          n1: 72704 0x1FFEFFFDE6: ???
+           n0: 72704 0x1FFEFFFDE9: ???
+ n0: 13853 in 94 places, all below massif's threshold (1.00%)
+ n1: 3952 0x440057: __gnu_cxx::new_allocator<std::__detail::_Hash_node_base*>::allocate(unsigned long, void const*) (new_allocator.h:121)
+  n1: 3952 0x41D870: allocate (allocator.h:181)
+   n2: 3952 0x41D870: std::allocator_traits<std::allocator<std::__detail::_Hash_node_base*> >::allocate(std::allocator<std::__detail::_Hash_node_base*>&, unsigned long) (alloc_traits.h:460)
+    n1: 2912 0x41D8C8: std::__detail::_Hashtable_alloc<std::allocator<std::__detail::_Hash_node<std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > >, false> > >::_M_allocate_buckets(unsigned long) (hashtable_policy.h:2086)
+     n1: 2912 0x40D16C: std::_Hashtable<unsigned int, std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > >, std::allocator<std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > > >, std::__detail::_Select1st, std::equal_to<unsigned int>, std::hash<unsigned int>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<false, false, true> >::_M_allocate_buckets(unsigned long) (hashtable.h:412)
+      n0: 2912 in 3 places, all below massif's threshold (1.00%)
+    n0: 1040 in 5 places, all below massif's threshold (1.00%)
+ n1: 3520 0x449101: __gnu_cxx::new_allocator<std::__detail::_Hash_node<std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > >, false> >::allocate(unsigned long, void const*) (new_allocator.h:121)
+  n1: 3520 0x4339F1: allocate (allocator.h:181)
+   n2: 3520 0x4339F1: std::allocator_traits<std::allocator<std::__detail::_Hash_node<std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > >, false> > >::allocate(std::allocator<std::__detail::_Hash_node<std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > >, false> >&, unsigned long) (alloc_traits.h:460)
+    n1: 2640 0x41D9C9: std::__detail::_Hash_node<std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > >, false>* std::__detail::_Hashtable_alloc<std::allocator<std::__detail::_Hash_node<std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > >, false> > >::_M_allocate_node<std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > > const&>(std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > > const&) (hashtable_policy.h:2033)
+     n0: 2640 in 2 places, all below massif's threshold (1.00%)
+    n0: 880 in 2 places, all below massif's threshold (1.00%)
+#-----------
+snapshot=16
+#-----------
+time=2798939009226
+mem_heap_B=254953
+mem_heap_extra_B=5231
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=17
+#-----------
+time=2798943802944
+mem_heap_B=340641
+mem_heap_extra_B=6263
+mem_stacks_B=0
+heap_tree=peak
+n5: 340641 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 241244 0x4394B7: __gnu_cxx::new_allocator<unsigned int>::allocate(unsigned long, void const*) (new_allocator.h:121)
+  n1: 241244 0x41450D: allocate (allocator.h:181)
+   n2: 241244 0x41450D: std::allocator_traits<std::allocator<unsigned int> >::allocate(std::allocator<unsigned int>&, unsigned long) (alloc_traits.h:460)
+    n2: 241244 0x406B31: std::_Vector_base<unsigned int, std::allocator<unsigned int> >::_M_allocate(unsigned long) (stl_vector.h:346)
+     n1: 240000 0x3FB766: std::vector<unsigned int, std::allocator<unsigned int> >::reserve(unsigned long) (vector.tcc:78)
+      n1: 240000 0x12B75B: void Peregrine::map_worker<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>, main::{lambda(auto:1&&, auto:2&&)#3} const&, (Peregrine::OutputOption)1>(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&) (Peregrine.hh:227)
+       n1: 240000 0x3E5774: void std::__invoke_impl<void, void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> >(std::__invoke_other, void (*&&)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token&&, unsigned int&&, Peregrine::DataGraph*&&, std::reference_wrapper<Peregrine::Barrier>&&, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >&&, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const>&&) (invoke.h:60)
+        n1: 240000 0x3E4BBC: std::__invoke_result<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> >::type std::__invoke<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> >(void (*&&)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token&&, unsigned int&&, Peregrine::DataGraph*&&, std::reference_wrapper<Peregrine::Barrier>&&, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >&&, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const>&&) (invoke.h:95)
+         n1: 240000 0x3E4308: void std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> > >::_M_invoke<0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul>(std::_Index_tuple<0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul>) (thread:264)
+          n1: 240000 0x3E3F49: std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> > >::operator()() (thread:271)
+           n1: 240000 0x3E3E91: std::thread::_State_impl<std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#3} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#3} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#3} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#3} const> > > >::_M_run() (thread:215)
+            n1: 240000 0x4BCD673: ??? (in /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.29)
+             n1: 240000 0x4866608: start_thread (pthread_create.c:477)
+              n0: 240000 0x4E49352: clone (clone.S:95)
+     n0: 1244 in 11 places, all below massif's threshold (1.00%)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 72704 0x4B9CBD9: ??? (in /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.29)
+  n1: 72704 0x4011B99: call_init.part.0 (dl-init.c:72)
+   n1: 72704 0x4011CA0: call_init (dl-init.c:30)
+    n1: 72704 0x4011CA0: _dl_init (dl-init.c:119)
+     n1: 72704 0x4001139: ??? (in /lib/x86_64-linux-gnu/ld-2.31.so)
+      n1: 72704 0x4: ???
+       n1: 72704 0x1FFEFFFDB6: ???
+        n1: 72704 0x1FFEFFFDCD: ???
+         n1: 72704 0x1FFEFFFDE4: ???
+          n1: 72704 0x1FFEFFFDE6: ???
+           n0: 72704 0x1FFEFFFDE9: ???
+ n0: 17957 in 94 places, all below massif's threshold (1.00%)
+ n1: 4576 0x440057: __gnu_cxx::new_allocator<std::__detail::_Hash_node_base*>::allocate(unsigned long, void const*) (new_allocator.h:121)
+  n1: 4576 0x41D870: allocate (allocator.h:181)
+   n2: 4576 0x41D870: std::allocator_traits<std::allocator<std::__detail::_Hash_node_base*> >::allocate(std::allocator<std::__detail::_Hash_node_base*>&, unsigned long) (alloc_traits.h:460)
+    n1: 3536 0x41D8C8: std::__detail::_Hashtable_alloc<std::allocator<std::__detail::_Hash_node<std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > >, false> > >::_M_allocate_buckets(unsigned long) (hashtable_policy.h:2086)
+     n1: 3536 0x40D16C: std::_Hashtable<unsigned int, std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > >, std::allocator<std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > > >, std::__detail::_Select1st, std::equal_to<unsigned int>, std::hash<unsigned int>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<false, false, true> >::_M_allocate_buckets(unsigned long) (hashtable.h:412)
+      n0: 3536 in 3 places, all below massif's threshold (1.00%)
+    n0: 1040 in 5 places, all below massif's threshold (1.00%)
+ n1: 4160 0x449101: __gnu_cxx::new_allocator<std::__detail::_Hash_node<std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > >, false> >::allocate(unsigned long, void const*) (new_allocator.h:121)
+  n1: 4160 0x4339F1: allocate (allocator.h:181)
+   n1: 4160 0x4339F1: std::allocator_traits<std::allocator<std::__detail::_Hash_node<std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > >, false> > >::allocate(std::allocator<std::__detail::_Hash_node<std::pair<unsigned int const, std::vector<unsigned int, std::allocator<unsigned int> > >, false> >&, unsigned long) (alloc_traits.h:460)
+    n0: 4160 in 3 places, all below massif's threshold (1.00%)
+#-----------
+snapshot=18
+#-----------
+time=2798956053268
+mem_heap_B=336261
+mem_heap_extra_B=5491
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=19
+#-----------
+time=2808183225964
+mem_heap_B=336301
+mem_heap_extra_B=5443
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=20
+#-----------
+time=2808185761604
+mem_heap_B=92593
+mem_heap_extra_B=4399
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=21
+#-----------
+time=2834008171668
+mem_heap_B=91685
+mem_heap_extra_B=4251
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=22
+#-----------
+time=2834132307131
+mem_heap_B=332213
+mem_heap_extra_B=4459
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=23
+#-----------
+time=2834224666392
+mem_heap_B=332213
+mem_heap_extra_B=4459
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=24
+#-----------
+time=2834364452398
+mem_heap_B=252237
+mem_heap_extra_B=4499
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=25
+#-----------
+time=2834466787005
+mem_heap_B=252265
+mem_heap_extra_B=4511
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=26
+#-----------
+time=2834579102995
+mem_heap_B=252265
+mem_heap_extra_B=4511
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=27
+#-----------
+time=2834683933531
+mem_heap_B=254317
+mem_heap_extra_B=5403
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=28
+#-----------
+time=2834831204516
+mem_heap_B=252265
+mem_heap_extra_B=4511
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=29
+#-----------
+time=2834998444615
+mem_heap_B=252249
+mem_heap_extra_B=4447
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=30
+#-----------
+time=2835095795978
+mem_heap_B=252249
+mem_heap_extra_B=4447
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=31
+#-----------
+time=2835248059434
+mem_heap_B=252317
+mem_heap_extra_B=4491
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=32
+#-----------
+time=2835372863251
+mem_heap_B=252317
+mem_heap_extra_B=4491
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=33
+#-----------
+time=2835445253009
+mem_heap_B=252317
+mem_heap_extra_B=4491
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=34
+#-----------
+time=2835545091663
+mem_heap_B=252277
+mem_heap_extra_B=4475
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=35
+#-----------
+time=2835694869895
+mem_heap_B=252277
+mem_heap_extra_B=4475
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=36
+#-----------
+time=2835797218485
+mem_heap_B=252277
+mem_heap_extra_B=4475
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=37
+#-----------
+time=2835872110762
+mem_heap_B=254833
+mem_heap_extra_B=5847
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=38
+#-----------
+time=2835996920864
+mem_heap_B=252265
+mem_heap_extra_B=4479
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=39
+#-----------
+time=2836069308196
+mem_heap_B=252265
+mem_heap_extra_B=4479
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=40
+#-----------
+time=2836171650103
+mem_heap_B=252297
+mem_heap_extra_B=4479
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=41
+#-----------
+time=2836301461845
+mem_heap_B=252297
+mem_heap_extra_B=4479
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=42
+#-----------
+time=2836418781484
+mem_heap_B=252297
+mem_heap_extra_B=4479
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=43
+#-----------
+time=2836496163131
+mem_heap_B=252297
+mem_heap_extra_B=4479
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=44
+#-----------
+time=2836620965500
+mem_heap_B=255513
+mem_heap_extra_B=6191
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=45
+#-----------
+time=2836745767937
+mem_heap_B=252329
+mem_heap_extra_B=4495
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=46
+#-----------
+time=2836870569274
+mem_heap_B=252341
+mem_heap_extra_B=4491
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=47
+#-----------
+time=2836995381032
+mem_heap_B=252333
+mem_heap_extra_B=4499
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=48
+#-----------
+time=2837120186104
+mem_heap_B=252329
+mem_heap_extra_B=4519
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=49
+#-----------
+time=2837244988019
+mem_heap_B=252333
+mem_heap_extra_B=4515
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=50
+#-----------
+time=2837247484421
+mem_heap_B=252325
+mem_heap_extra_B=4499
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=51
+#-----------
+time=2837249979847
+mem_heap_B=252325
+mem_heap_extra_B=4499
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=52
+#-----------
+time=2837252475768
+mem_heap_B=252325
+mem_heap_extra_B=4499
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=53
+#-----------
+time=2837254971404
+mem_heap_B=252325
+mem_heap_extra_B=4499
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=54
+#-----------
+time=2837257466686
+mem_heap_B=252329
+mem_heap_extra_B=4519
+mem_stacks_B=0
+heap_tree=detailed
+n4: 252329 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 160796 0x4394B7: __gnu_cxx::new_allocator<unsigned int>::allocate(unsigned long, void const*) (new_allocator.h:121)
+  n1: 160796 0x41450D: allocate (allocator.h:181)
+   n2: 160796 0x41450D: std::allocator_traits<std::allocator<unsigned int> >::allocate(std::allocator<unsigned int>&, unsigned long) (alloc_traits.h:460)
+    n2: 160796 0x406B31: std::_Vector_base<unsigned int, std::allocator<unsigned int> >::_M_allocate(unsigned long) (stl_vector.h:346)
+     n2: 160000 0x3FB766: std::vector<unsigned int, std::allocator<unsigned int> >::reserve(unsigned long) (vector.tcc:78)
+      n1: 160000 0x130533: void Peregrine::map_worker<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>, main::{lambda(auto:1&&, auto:2&&)#5} const&, (Peregrine::OutputOption)1>(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&) (Peregrine.hh:227)
+       n1: 160000 0x3E511B: void std::__invoke_impl<void, void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const> >(std::__invoke_other, void (*&&)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token&&, unsigned int&&, Peregrine::DataGraph*&&, std::reference_wrapper<Peregrine::Barrier>&&, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >&&, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const>&&) (invoke.h:60)
+        n1: 160000 0x3E468E: std::__invoke_result<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const> >::type std::__invoke<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const> >(void (*&&)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token&&, unsigned int&&, Peregrine::DataGraph*&&, std::reference_wrapper<Peregrine::Barrier>&&, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >&&, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const>&&) (invoke.h:95)
+         n1: 160000 0x3E4056: void std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const> > >::_M_invoke<0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul>(std::_Index_tuple<0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul>) (thread:264)
+          n1: 160000 0x3E3EF5: std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const> > >::operator()() (thread:271)
+           n1: 160000 0x3E3E25: std::thread::_State_impl<std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const> > > >::_M_run() (thread:215)
+            n1: 160000 0x4BCD673: ??? (in /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.29)
+             n1: 160000 0x4866608: start_thread (pthread_create.c:477)
+              n0: 160000 0x4E49352: clone (clone.S:95)
+      n0: 0 in 1 place, below massif's threshold (1.00%)
+     n0: 796 in 11 places, all below massif's threshold (1.00%)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 72704 0x4B9CBD9: ??? (in /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.29)
+  n1: 72704 0x4011B99: call_init.part.0 (dl-init.c:72)
+   n1: 72704 0x4011CA0: call_init (dl-init.c:30)
+    n1: 72704 0x4011CA0: _dl_init (dl-init.c:119)
+     n1: 72704 0x4001139: ??? (in /lib/x86_64-linux-gnu/ld-2.31.so)
+      n1: 72704 0x4: ???
+       n1: 72704 0x1FFEFFFDB6: ???
+        n1: 72704 0x1FFEFFFDCD: ???
+         n1: 72704 0x1FFEFFFDE4: ???
+          n1: 72704 0x1FFEFFFDE6: ???
+           n0: 72704 0x1FFEFFFDE9: ???
+ n0: 15813 in 98 places, all below massif's threshold (1.00%)
+ n1: 3016 0x440057: __gnu_cxx::new_allocator<std::__detail::_Hash_node_base*>::allocate(unsigned long, void const*) (new_allocator.h:121)
+  n1: 3016 0x41D870: allocate (allocator.h:181)
+   n1: 3016 0x41D870: std::allocator_traits<std::allocator<std::__detail::_Hash_node_base*> >::allocate(std::allocator<std::__detail::_Hash_node_base*>&, unsigned long) (alloc_traits.h:460)
+    n0: 3016 in 6 places, all below massif's threshold (1.00%)
+#-----------
+snapshot=55
+#-----------
+time=2837259962146
+mem_heap_B=254517
+mem_heap_extra_B=5595
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=56
+#-----------
+time=2837262457738
+mem_heap_B=252365
+mem_heap_extra_B=4531
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=57
+#-----------
+time=2837264953556
+mem_heap_B=252365
+mem_heap_extra_B=4531
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=58
+#-----------
+time=2837267449477
+mem_heap_B=252365
+mem_heap_extra_B=4531
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=59
+#-----------
+time=2837269944881
+mem_heap_B=252365
+mem_heap_extra_B=4531
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=60
+#-----------
+time=2837272440228
+mem_heap_B=252329
+mem_heap_extra_B=4519
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=61
+#-----------
+time=2837274936610
+mem_heap_B=254613
+mem_heap_extra_B=5587
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=62
+#-----------
+time=2837277432313
+mem_heap_B=252325
+mem_heap_extra_B=4499
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=63
+#-----------
+time=2837279928256
+mem_heap_B=252325
+mem_heap_extra_B=4499
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=64
+#-----------
+time=2837282423989
+mem_heap_B=252325
+mem_heap_extra_B=4499
+mem_stacks_B=0
+heap_tree=detailed
+n4: 252325 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 160792 0x4394B7: __gnu_cxx::new_allocator<unsigned int>::allocate(unsigned long, void const*) (new_allocator.h:121)
+  n1: 160792 0x41450D: allocate (allocator.h:181)
+   n2: 160792 0x41450D: std::allocator_traits<std::allocator<unsigned int> >::allocate(std::allocator<unsigned int>&, unsigned long) (alloc_traits.h:460)
+    n2: 160792 0x406B31: std::_Vector_base<unsigned int, std::allocator<unsigned int> >::_M_allocate(unsigned long) (stl_vector.h:346)
+     n2: 160000 0x3FB766: std::vector<unsigned int, std::allocator<unsigned int> >::reserve(unsigned long) (vector.tcc:78)
+      n1: 160000 0x130533: void Peregrine::map_worker<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>, main::{lambda(auto:1&&, auto:2&&)#5} const&, (Peregrine::OutputOption)1>(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&) (Peregrine.hh:227)
+       n1: 160000 0x3E511B: void std::__invoke_impl<void, void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const> >(std::__invoke_other, void (*&&)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token&&, unsigned int&&, Peregrine::DataGraph*&&, std::reference_wrapper<Peregrine::Barrier>&&, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >&&, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const>&&) (invoke.h:60)
+        n1: 160000 0x3E468E: std::__invoke_result<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const> >::type std::__invoke<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const> >(void (*&&)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token&&, unsigned int&&, Peregrine::DataGraph*&&, std::reference_wrapper<Peregrine::Barrier>&&, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >&&, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const>&&) (invoke.h:95)
+         n1: 160000 0x3E4056: void std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const> > >::_M_invoke<0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul>(std::_Index_tuple<0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul>) (thread:264)
+          n1: 160000 0x3E3EF5: std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const> > >::operator()() (thread:271)
+           n1: 160000 0x3E3E25: std::thread::_State_impl<std::thread::_Invoker<std::tuple<void (*)(std::stop_token, unsigned int, Peregrine::DataGraph*, Peregrine::Barrier&, Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1>&, main::{lambda(auto:1&&, auto:2&&)#5} const&), std::stop_token, unsigned int, Peregrine::DataGraph*, std::reference_wrapper<Peregrine::Barrier>, std::reference_wrapper<Peregrine::MapAggregator<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::match_abstract<std::vector<unsigned int, std::allocator<unsigned int> >, IndyDomain, (Peregrine::OnTheFlyOption)1, (Peregrine::StoppableOption)1, Peregrine::DataGraph&, main::{lambda(auto:1&&, auto:2&&)#5} const&, main::{lambda(auto:1&&)#1}, (Peregrine::OutputOption)1>(Peregrine::DataGraph&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> > const&, unsigned int, main::{lambda(auto:1&&, auto:2&&)#5} const&, std::vector<Peregrine::SmallGraph, std::allocator<Peregrine::SmallGraph> >&, std::vector<unsigned int, std::allocator<unsigned int> >&, main::{lambda(auto:1&&)#1})::{lambda(auto:1&&)#1}&, (Peregrine::OutputOption)1> >, std::reference_wrapper<main::{lambda(auto:1&&, auto:2&&)#5} const> > > >::_M_run() (thread:215)
+            n1: 160000 0x4BCD673: ??? (in /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.29)
+             n1: 160000 0x4866608: start_thread (pthread_create.c:477)
+              n0: 160000 0x4E49352: clone (clone.S:95)
+      n0: 0 in 1 place, below massif's threshold (1.00%)
+     n0: 792 in 11 places, all below massif's threshold (1.00%)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 72704 0x4B9CBD9: ??? (in /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.29)
+  n1: 72704 0x4011B99: call_init.part.0 (dl-init.c:72)
+   n1: 72704 0x4011CA0: call_init (dl-init.c:30)
+    n1: 72704 0x4011CA0: _dl_init (dl-init.c:119)
+     n1: 72704 0x4001139: ??? (in /lib/x86_64-linux-gnu/ld-2.31.so)
+      n1: 72704 0x4: ???
+       n1: 72704 0x1FFEFFFDB6: ???
+        n1: 72704 0x1FFEFFFDCD: ???
+         n1: 72704 0x1FFEFFFDE4: ???
+          n1: 72704 0x1FFEFFFDE6: ???
+           n0: 72704 0x1FFEFFFDE9: ???
+ n0: 15813 in 98 places, all below massif's threshold (1.00%)
+ n1: 3016 0x440057: __gnu_cxx::new_allocator<std::__detail::_Hash_node_base*>::allocate(unsigned long, void const*) (new_allocator.h:121)
+  n1: 3016 0x41D870: allocate (allocator.h:181)
+   n1: 3016 0x41D870: std::allocator_traits<std::allocator<std::__detail::_Hash_node_base*> >::allocate(std::allocator<std::__detail::_Hash_node_base*>&, unsigned long) (alloc_traits.h:460)
+    n0: 3016 in 6 places, all below massif's threshold (1.00%)
+#-----------
+snapshot=65
+#-----------
+time=2837284919625
+mem_heap_B=252325
+mem_heap_extra_B=4499
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=66
+#-----------
+time=2837287415525
+mem_heap_B=252325
+mem_heap_extra_B=4499
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=67
+#-----------
+time=2837289912363
+mem_heap_B=254181
+mem_heap_extra_B=5411
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=68
+#-----------
+time=2855311886175
+mem_heap_B=252329
+mem_heap_extra_B=4407
+mem_stacks_B=0
+heap_tree=empty
