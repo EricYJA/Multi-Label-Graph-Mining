@@ -55,7 +55,7 @@ namespace Peregrine
           assert(perm[i] < perm.size());
 
           // printf("perm[%d]: %d\n", i, perm[i]);
-          // inverse_perm[perm[i]] = i;
+          inverse_perm[perm[i]] = i;
         }
         return inverse_perm;
       }

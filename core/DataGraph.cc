@@ -556,8 +556,6 @@ namespace Peregrine
 
       assert(current_label_set_idx < last_label_set_idx);
 
-      // TODO: purge the labels that doesn't fit the support_threshold
-
       m_label_sets[current_label_set_idx].insert(label);
       m_labels_mapping[label] = current_label_set_idx;
       current_label_set_freq += label_freq;
@@ -578,6 +576,12 @@ namespace Peregrine
         uint32_t label = labels[v * MAX_LABELS + i];
         if (label != INVALID32)
         {
+          if (m_label_sets[m_labels_mapping[label]].size() == 0 || m_labels_mapping[label] == last_label_set_idx)
+          {
+            // if the label set is empty or the label is in the last label set, skip it
+            continue;
+          }
+
           current_v_label_set_ids.insert(m_labels_mapping[label]);
         }
       }
@@ -590,6 +594,10 @@ namespace Peregrine
         local_i++;
       }
     }
+
+    INFO_PRINT("all label sets for v(%d): %s\n", 10, utils::vec_to_string(all_label_sets(10)).c_str());
+    INFO_PRINT("all label sets for v(%d): %s\n", 15, utils::vec_to_string(all_label_sets(10)).c_str());
+
 
     // // check m_label_set_ids
     // printf("Label set ids:\n");
