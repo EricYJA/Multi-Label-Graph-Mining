@@ -397,6 +397,26 @@ namespace Peregrine
     return result;
   }
 
+  std::pair<uint32_t *, size_t> DataGraph::all_label_sets_ptr(uint32_t dv)
+  {
+    assert(m_label_set_ids_size[dv] <= MAX_LABELS);
+
+    // Calculate the starting pointer for the given dv
+    uint32_t *start = m_label_set_ids.get() + dv * MAX_LABELS;
+
+    uint32_t count = m_label_set_ids_size[dv];
+
+    return std::make_pair(start, count);
+  }
+
+  std::span<uint32_t> DataGraph::all_label_sets_span(uint32_t dv)
+  {
+    assert(m_label_set_ids_size[dv] <= MAX_LABELS);
+    uint32_t *start = m_label_set_ids.get() + dv * MAX_LABELS;
+    size_t count = m_label_set_ids_size[dv];
+    return std::span<uint32_t>(start, count);
+  }
+
   std::unordered_set<uint32_t> &DataGraph::get_label_set(uint32_t set_id)
   {
     return m_label_sets[set_id];
@@ -490,6 +510,7 @@ namespace Peregrine
     }
 
     m_label_set_ids = std::make_unique<uint32_t[]>((vertex_count + 1) * (MAX_LABELS + 1));
+    m_label_set_ids_size = std::make_unique<uint32_t[]>(vertex_count + 1);
     m_label_sets = std::vector<std::unordered_set<uint32_t>>(num_label_sets, std::unordered_set<uint32_t>());
     m_labels_mapping = std::vector<uint32_t>(label_range.second + 1, INVALID32);
 
@@ -593,11 +614,12 @@ namespace Peregrine
         m_label_set_ids[v * MAX_LABELS + local_i] = label_set_idx;
         local_i++;
       }
+
+      m_label_set_ids_size[v] = local_i;
     }
 
     INFO_PRINT("all label sets for v(%d): %s\n", 10, utils::vec_to_string(all_label_sets(10)).c_str());
-    INFO_PRINT("all label sets for v(%d): %s\n", 15, utils::vec_to_string(all_label_sets(10)).c_str());
-
+    INFO_PRINT("all label sets for v(%d): %s\n", 15, utils::vec_to_string(all_label_sets(15)).c_str());
 
     // // check m_label_set_ids
     // printf("Label set ids:\n");

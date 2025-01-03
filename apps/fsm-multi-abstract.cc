@@ -206,7 +206,7 @@ int main(int argc, char *argv[])
       for (uint32_t i = 0; i < cm.mapping.size(); ++i)
       {
         // match label sets id instead of labels
-        num_perm *= dg.valid_label_sets(cm.mapping[i]).size();
+        num_perm *= dg.all_label_sets_span(cm.mapping[i]).size();
       }
 
       uint32_t num_perm_count = 0;
@@ -220,7 +220,7 @@ int main(int argc, char *argv[])
         for (uint32_t i = 0; i < cm.mapping.size(); ++i)
         {
           // match label sets id instead of labels
-          uint32_t label_set_id = dg.valid_label_sets(cm.mapping[i])[perm_idxs[i]];
+          uint32_t label_set_id = dg.all_label_sets_span(cm.mapping[i])[perm_idxs[i]];
 
           if (freq_label_set_ids.find(label_set_id) == freq_label_set_ids.end() && step > 1)
           {
@@ -242,7 +242,7 @@ int main(int argc, char *argv[])
         {
           perm_idxs[i] += 1;
           // match label sets id instead of labels
-          if (perm_idxs[i] >= dg.valid_label_sets(cm.mapping[i]).size())
+          if (perm_idxs[i] >= dg.all_label_sets_span(cm.mapping[i]).size())
           {
             perm_idxs[i] = 0;
           }

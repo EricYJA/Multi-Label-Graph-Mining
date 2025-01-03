@@ -8,6 +8,7 @@
 #include <list>
 #include <unordered_set>
 #include <stdint.h> // uint32_t
+#include <span>
 
 #include "Graph.hh"
 #include "DataConverter.hh"
@@ -92,6 +93,8 @@ namespace Peregrine
     void generate_label_sets(uint32_t support_threshold, uint32_t num_label_sets);
     std::unordered_set<uint32_t> &get_label_set(uint32_t set_id);
     std::vector<uint32_t> all_label_sets(uint32_t dv);
+    std::pair<uint32_t *, size_t> all_label_sets_ptr(uint32_t dv);
+    std::span<uint32_t> all_label_sets_span(uint32_t dv);
     std::vector<uint32_t> valid_label_sets(uint32_t dv);
     void extend_label_sets_to_candidate_pattern_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes);
     void extend_label_sets_to_candidate_labeling_map(Peregrine::SmallGraph &p, Peregrine::SmallGraph &template_p, std::unordered_map<std::vector<uint32_t>, Peregrine::AnalyzedPattern> &candidate_pattern_labeling_map);
@@ -151,7 +154,8 @@ namespace Peregrine
     unsigned forest_count;
     bool labelled_graph = false;
     bool m_is_multi_valued = false;
-    std::unique_ptr<uint32_t[]> labels; // make this a CSR structure to store all labels
+    std::unique_ptr<uint32_t[]> labels; // set to the #v * MAX_LABELSsa
+    std::unique_ptr<uint32_t[]> labels_size; // the actuall lanbel size
     std::pair<uint32_t, uint32_t> label_range;
     std::unique_ptr<uint32_t[]> ids;             // original id
     std::unique_ptr<adjlist[]> data_graph;       // adjacency list // TODO: maybe we could mask inactive edges
@@ -160,6 +164,7 @@ namespace Peregrine
 
     // TODO: maybe we could mask inactive labels
     std::unique_ptr<uint32_t[]> m_label_set_ids;
+    std::unique_ptr<uint32_t[]> m_label_set_ids_size;
     std::vector<std::unordered_set<uint32_t>> m_label_sets;
     std::vector<uint32_t> m_labels_mapping;
   };
