@@ -155,41 +155,20 @@ int main(int argc, char *argv[])
     // for propogate multiple labels
     const auto multi_label_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
     {
-      std::string original_mapping_str;
-      for (auto v : cm.mapping)
-      {
-        original_mapping_str += std::to_string(dg.original_id(v)) + " ";
-      }
-
       std::pair<std::vector<uint32_t>, std::vector<uint32_t>> canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
 
       std::vector<uint32_t> candidate_pattern_key = canonical_labeling_vseq.first;
       candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
 
-      // Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, canonical_labeling_vseq.first);
-
-      // assert((step == 1 || candidate_patterns_hash.size() > 0));
-
-      // bliss hash check
-      // uint64_t current_bliss_hash = current.bliss_hash();
-      // if (step != 1 && candidate_patterns_hash.find(current_bliss_hash) == candidate_patterns_hash.end())
-      // {
-      //   // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
-      //   DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
-      //   return;
-      // }
-
       // Use the canonical labeling to get the candidate pattern
       if (step != 1 && candidate_pattern_labeling_map.find(candidate_pattern_key) == candidate_pattern_labeling_map.end())
       {
         // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
-        DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
         return;
       }
 
       // Use the canonical labeling to get the automorphism mapping
       // the extension and the all does not have the same canonical labeling
-
       assert(step == 1 || candidate_pattern_labeling_map.find(candidate_pattern_key) != candidate_pattern_labeling_map.end());
 
       std::vector<uint32_t> aut_map_arr(1);
@@ -501,15 +480,7 @@ int main(int argc, char *argv[])
     // for propogate multiple labels
     const auto multi_label_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
     {
-      std::string original_mapping_str;
-      for (auto v : cm.mapping)
-      {
-        original_mapping_str += std::to_string(dg.original_id(v)) + " ";
-      }
-
       std::pair<std::vector<uint32_t>, std::vector<uint32_t>> canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
-
-      Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, canonical_labeling_vseq.first);
 
       std::vector<uint32_t> candidate_pattern_key = canonical_labeling_vseq.first;
       candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
@@ -517,10 +488,11 @@ int main(int argc, char *argv[])
       if (step != 1 && current_candidate_labeling_map.find(candidate_pattern_key) == current_candidate_labeling_map.end())
       {
         // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
-        DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
         return;
       }
 
+      // Use the canonical labeling to get the automorphism mapping
+      // the extension and the all does not have the same canonical labeling
       assert((step == 1 || current_candidate_labeling_map.find(candidate_pattern_key) != current_candidate_labeling_map.end()));
 
       std::vector<uint32_t> aut_map_arr(1);
