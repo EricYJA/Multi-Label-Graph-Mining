@@ -33,6 +33,7 @@ namespace Peregrine
   template <typename AggKeyT, typename AggValueT>
   struct MapAggItem
   {
+    // TRACK: the size of the map
     std::unordered_map<AggKeyT, AggValueT> *v;
     bool fresh;
   };

@@ -188,6 +188,7 @@ int main(int argc, char *argv[])
         DEBUG_PRINT("Current perm_idxs: %s\n", utils::vec_to_string(perm_idxs).c_str());
       }
 
+      // TRACK: the size of the labels_arr
       for (auto &labels : labels_arr)
       {
         // print labels
@@ -210,6 +211,8 @@ int main(int argc, char *argv[])
 
     /* ---------- Matching and Filtering Result ---------- */
     auto psupps = Peregrine::match<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, multi_label_process, view);
+
+    //TRACK matched patterns size, psupps size
 
     INFO_PRINT("Step %u: %lu matched patterns\n", step, psupps.size());
 
