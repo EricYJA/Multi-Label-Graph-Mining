@@ -876,7 +876,7 @@ namespace Peregrine
   void DataGraph::disconnect_vertex(uint32_t vertex_id)
   {
     // Step 1: Get the adjacency list of the vertex to disconnect
-    adjlist &target_adj = data_graph[vertex_id];
+    adjlist &target_adj = get_adj_mod(vertex_id);
 
     if (target_adj.length == 0)
     {
@@ -888,7 +888,7 @@ namespace Peregrine
     for (uint32_t i = 0; i < target_adj.length; ++i)
     {
       uint32_t neighbor = target_adj.ptr[i];
-      adjlist &neighbor_adj = data_graph[neighbor];
+      adjlist &neighbor_adj = get_adj_mod(neighbor);
 
       // Modify the neighbor's adjacency list in place
       uint32_t write_idx = 0;

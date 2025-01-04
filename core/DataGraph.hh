@@ -50,7 +50,7 @@ namespace Peregrine
     const SmallGraph &get_pattern() const;
     const std::vector<std::vector<uint32_t>> &get_qs(unsigned fi) const;
     uint32_t vmap_at(unsigned fi, uint32_t v, unsigned qsi) const;
-    
+
     uint32_t label(uint32_t dv) const;
     std::vector<uint32_t> all_labels(uint32_t dv);
     std::span<uint32_t> all_labels_span(uint32_t dv);
@@ -162,12 +162,17 @@ namespace Peregrine
       return r.getSizeInBytes();
     }
 
+    adjlist& get_adj_mod(uint32_t v)
+    {
+      return data_graph[v - 1];
+    }
+
     uint32_t vertex_count;
     uint64_t edge_count;
     unsigned forest_count;
     bool labelled_graph = false;
     bool m_is_multi_valued = false;
-    std::unique_ptr<uint32_t[]> labels; // set to the #v * MAX_LABELS 
+    std::unique_ptr<uint32_t[]> labels;        // set to the #v * MAX_LABELS
     std::unique_ptr<uint32_t[]> m_labels_size; // the actuall lanbel size
     std::pair<uint32_t, uint32_t> label_range;
     std::unique_ptr<uint32_t[]> ids;             // original id

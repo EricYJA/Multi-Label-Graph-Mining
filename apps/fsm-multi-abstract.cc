@@ -332,33 +332,33 @@ int main(int argc, char *argv[])
     // }
 
     // dis-connect the vertices that don't have valid label sets
-    for (uint32_t i = 0; i < dg.get_vertex_count(); ++i)
+    for (uint32_t i = 1; i < dg.get_vertex_count(); ++i)
     {
-      // std::span<uint32_t> label_sets = dg.all_label_sets_span(i);
-      // std::span<uint32_t> label_sets_valid_status = dg.all_label_sets_valid_status_span(i);
+      std::span<uint32_t> label_sets = dg.all_label_sets_span(i);
+      std::span<uint32_t> label_sets_valid_status = dg.all_label_sets_valid_status_span(i);
 
-      // assert(label_sets.size() == label_sets_valid_status.size());
+      assert(label_sets.size() == label_sets_valid_status.size());
 
-      // if (label_sets.size() == 0)
-      // {
-      //   dg.disconnect_vertex(i);
-      //   continue;
-      // }
+      if (label_sets.size() == 0)
+      {
+        dg.disconnect_vertex(i);
+        continue;
+      }
 
-      // bool is_infreq = true;
-      // for (uint32_t j = 0; j < label_sets.size(); ++j)
-      // {
-      //   if (label_sets_valid_status[j] >= step)
-      //   {
-      //     is_infreq = false;
-      //     break;
-      //   }
-      // }
+      bool is_infreq = true;
+      for (uint32_t j = 0; j < label_sets.size(); ++j)
+      {
+        if (label_sets_valid_status[j] >= step)
+        {
+          is_infreq = false;
+          break;
+        }
+      }
 
-      // if (is_infreq)
-      // {
-      //   dg.disconnect_vertex(i);
-      // }
+      if (is_infreq)
+      {
+        dg.disconnect_vertex(i);
+      }
     }
 
     if (step == k)
