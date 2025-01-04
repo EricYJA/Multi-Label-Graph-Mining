@@ -50,8 +50,13 @@ namespace Peregrine
     const SmallGraph &get_pattern() const;
     const std::vector<std::vector<uint32_t>> &get_qs(unsigned fi) const;
     uint32_t vmap_at(unsigned fi, uint32_t v, unsigned qsi) const;
+    
     uint32_t label(uint32_t dv) const;
     std::vector<uint32_t> all_labels(uint32_t dv);
+    std::span<uint32_t> all_labels_span(uint32_t dv);
+    std::vector<uint32_t> all_labels_valid_status(uint32_t dv);
+    std::span<uint32_t> all_labels_valid_status_span(uint32_t dv);
+
     const std::vector<uint32_t> &get_qo(uint32_t fi) const;
     uint32_t original_id(uint32_t v) const;
     const std::pair<uint32_t, uint32_t> &get_label_range() const;
@@ -98,6 +103,14 @@ namespace Peregrine
     std::vector<uint32_t> valid_label_sets(uint32_t dv);
     void extend_label_sets_to_candidate_pattern_hash(Peregrine::SmallGraph &p, std::unordered_set<uint64_t> &cand_hashes);
     void extend_label_sets_to_candidate_labeling_map(Peregrine::SmallGraph &p, Peregrine::SmallGraph &template_p, std::unordered_map<std::vector<uint32_t>, Peregrine::AnalyzedPattern> &candidate_pattern_labeling_map);
+
+    void set_label_set_valid(uint32_t dv, uint32_t set_idx, uint32_t step);
+    std::vector<uint32_t> all_label_sets_valid_status(uint32_t dv);
+    std::span<uint32_t> all_label_sets_valid_status_span(uint32_t dv);
+    void reset_all_valid_label_sets();
+    void update_valid_actual_labels_from_valid_label_sets(uint32_t step);
+
+    void disconnect_vertex(uint32_t vertex_id);
 
     void print_current_label_sets()
     {
@@ -154,11 +167,11 @@ namespace Peregrine
     unsigned forest_count;
     bool labelled_graph = false;
     bool m_is_multi_valued = false;
-    std::unique_ptr<uint32_t[]> labels; // set to the #v * MAX_LABELSsa
-    std::unique_ptr<uint32_t[]> labels_size; // the actuall lanbel size
+    std::unique_ptr<uint32_t[]> labels; // set to the #v * MAX_LABELS 
+    std::unique_ptr<uint32_t[]> m_labels_size; // the actuall lanbel size
     std::pair<uint32_t, uint32_t> label_range;
     std::unique_ptr<uint32_t[]> ids;             // original id
-    std::unique_ptr<adjlist[]> data_graph;       // adjacency list // TODO: maybe we could mask inactive edges
+    std::unique_ptr<adjlist[]> data_graph;       // adjacency list
     std::unique_ptr<uint32_t[]> graph_in_memory; // intermediate storage for data_graph
     std::unordered_set<uint32_t> known_labels;
 
@@ -167,6 +180,9 @@ namespace Peregrine
     std::unique_ptr<uint32_t[]> m_label_set_ids_size;
     std::vector<std::unordered_set<uint32_t>> m_label_sets;
     std::vector<uint32_t> m_labels_mapping;
+
+    std::unique_ptr<uint32_t[]> m_labels_valid;
+    std::unique_ptr<uint32_t[]> m_label_set_ids_valid;
   };
 }
 

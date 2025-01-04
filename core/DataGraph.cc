@@ -213,6 +213,13 @@ namespace Peregrine
       INFO_PRINT("Connectivity data loaded\n");
 
       labels = std::make_unique<uint32_t[]>((vertex_count + 1) * (MAX_LABELS + 1)); // Allocate space for MAX_LABELS per vertex
+
+      // init the param and set everything to INVALID32
+      m_labels_valid = std::make_unique<uint32_t[]>((vertex_count + 1) * (MAX_LABELS + 1)); // Allocate space for MAX_LABELS per vertex
+      std::fill(m_labels_valid.get(), m_labels_valid.get() + (vertex_count + 1) * (MAX_LABELS + 1), INVALID32);
+
+      m_labels_size = std::make_unique<uint32_t[]>(vertex_count + 1); // Allocate space for MAX_LABELS per vertex
+
       std::ifstream labels_file(data_graph_path / "labels.bin", std::ios::binary);
       if (labels_file)
       {
@@ -228,6 +235,7 @@ namespace Peregrine
           uint32_t v = buf[0]; // Vertex ID is the first element in the buffer
 
           // Loop through the MAX_LABELS labels
+          uint32_t label_count = 0;
           for (uint32_t label_idx = 0; label_idx < MAX_LABELS; ++label_idx)
           {
             uint32_t label = buf[label_idx + 1]; // Labels start from buf[1] to buf[MAX_LABELS]
@@ -237,15 +245,16 @@ namespace Peregrine
               // only count valid labels
               min_label = std::min(min_label, label);
               max_label = std::max(max_label, label);
+              label_count++;
             }
-
-            printf("Vertex %d, Label %d\n", v, label);
-            printf("Idx %d, Label %d\n", v * MAX_LABELS + label_idx, label);
 
             // Store the label at the appropriate position in the labels array
             // storeregardless of whether the label is valid or not to maintain the correct indexing
             labels[v * MAX_LABELS + label_idx] = label;
           }
+
+          // Store the number of valid labels for the vertex
+          m_labels_size[v] = label_count;
         }
         label_range = std::make_pair(min_label, max_label);
       }
@@ -388,6 +397,31 @@ namespace Peregrine
     return result;
   }
 
+  std::span<uint32_t> DataGraph::all_labels_span(uint32_t dv)
+  {
+    assert(m_labels_size[dv] <= MAX_LABELS);
+    uint32_t *start = labels.get() + dv * MAX_LABELS;
+    size_t count = m_labels_size[dv];
+    return std::span<uint32_t>(start, count);
+  }
+
+  std::vector<uint32_t> DataGraph::all_labels_valid_status(uint32_t dv)
+  {
+    std::vector<uint32_t> result(&m_labels_valid[dv * MAX_LABELS], &m_labels_valid[(dv + 1) * MAX_LABELS]);
+
+    result.erase(std::remove(result.begin(), result.end(), INVALID32), result.end());
+
+    return result;
+  }
+
+  std::span<uint32_t> DataGraph::all_labels_valid_status_span(uint32_t dv)
+  {
+    assert(m_labels_size[dv] <= MAX_LABELS);
+    uint32_t *start = m_labels_valid.get() + dv * MAX_LABELS;
+    size_t count = m_labels_size[dv];
+    return std::span<uint32_t>(start, count);
+  }
+
   std::vector<uint32_t> DataGraph::all_label_sets(uint32_t dv)
   {
     std::vector<uint32_t> result(&m_label_set_ids[dv * MAX_LABELS], &m_label_set_ids[(dv + 1) * MAX_LABELS]);
@@ -415,6 +449,45 @@ namespace Peregrine
     uint32_t *start = m_label_set_ids.get() + dv * MAX_LABELS;
     size_t count = m_label_set_ids_size[dv];
     return std::span<uint32_t>(start, count);
+  }
+
+  void DataGraph::set_label_set_valid(uint32_t dv, uint32_t set_idx, uint32_t step)
+  {
+    m_label_set_ids_valid[dv * MAX_LABELS + set_idx] = step;
+  }
+
+  std::vector<uint32_t> DataGraph::all_label_sets_valid_status(uint32_t dv)
+  {
+    std::vector<uint32_t> result(&m_label_set_ids_valid[dv * MAX_LABELS], &m_label_set_ids_valid[(dv + 1) * MAX_LABELS]);
+
+    result.erase(std::remove(result.begin(), result.end(), INVALID32), result.end());
+
+    return result;
+  }
+
+  std::span<uint32_t> DataGraph::all_label_sets_valid_status_span(uint32_t dv)
+  {
+    assert(m_label_set_ids_size[dv] <= MAX_LABELS);
+    uint32_t *start = m_label_set_ids_valid.get() + dv * MAX_LABELS;
+    size_t count = m_label_set_ids_size[dv];
+    return std::span<uint32_t>(start, count);
+  }
+
+  void DataGraph::reset_all_valid_label_sets()
+  {
+    // only set all the 1s to 0s
+    for (uint32_t i = 0; i < (vertex_count + 1) * (MAX_LABELS + 1); ++i)
+    {
+      if (m_label_set_ids_valid[i] == INVALID32)
+      {
+        assert(m_label_set_ids_valid[i] == m_label_set_ids[i]);
+      }
+
+      if (m_label_set_ids_valid[i] == 1)
+      {
+        m_label_set_ids_valid[i] = 0;
+      }
+    }
   }
 
   std::unordered_set<uint32_t> &DataGraph::get_label_set(uint32_t set_id)
@@ -511,10 +584,12 @@ namespace Peregrine
 
     m_label_set_ids = std::make_unique<uint32_t[]>((vertex_count + 1) * (MAX_LABELS + 1));
     m_label_set_ids_size = std::make_unique<uint32_t[]>(vertex_count + 1);
+    m_label_set_ids_valid = std::make_unique<uint32_t[]>((vertex_count + 1) * (MAX_LABELS + 1));
     m_label_sets = std::vector<std::unordered_set<uint32_t>>(num_label_sets, std::unordered_set<uint32_t>());
     m_labels_mapping = std::vector<uint32_t>(label_range.second + 1, INVALID32);
 
     std::fill(m_label_set_ids.get(), m_label_set_ids.get() + (vertex_count + 1) * (MAX_LABELS + 1), INVALID32);
+    std::fill(m_label_set_ids_valid.get(), m_label_set_ids_valid.get() + (vertex_count + 1) * (MAX_LABELS + 1), INVALID32);
 
     uint32_t total_label_frequency = 0;
     std::vector<uint32_t> label_frequency(label_range.second + 1, 0);
@@ -612,14 +687,15 @@ namespace Peregrine
       for (uint32_t label_set_idx : current_v_label_set_ids)
       {
         m_label_set_ids[v * MAX_LABELS + local_i] = label_set_idx;
+        m_label_set_ids_valid[v * MAX_LABELS + local_i] = 0;
         local_i++;
       }
 
       m_label_set_ids_size[v] = local_i;
     }
 
-    INFO_PRINT("all label sets for v(%d): %s\n", 10, utils::vec_to_string(all_label_sets(10)).c_str());
-    INFO_PRINT("all label sets for v(%d): %s\n", 15, utils::vec_to_string(all_label_sets(15)).c_str());
+    // INFO_PRINT("all label sets for v(%d): %s\n", 10, utils::vec_to_string(all_label_sets(10)).c_str());
+    // INFO_PRINT("all label sets for v(%d): %s\n", 15, utils::vec_to_string(all_label_sets(15)).c_str());
 
     // // check m_label_set_ids
     // printf("Label set ids:\n");
@@ -754,5 +830,82 @@ namespace Peregrine
 
       num_perm_count++;
     }
+  }
+
+  void DataGraph::update_valid_actual_labels_from_valid_label_sets(uint32_t step)
+  {
+    for (uint32_t v = 1; v <= vertex_count; ++v)
+    {
+      std::span<uint32_t> label_set_ids_span = all_label_sets_span(v);
+      std::span<uint32_t> label_set_ids_valid_status_span = all_label_sets_valid_status_span(v);
+
+      // get all the valid actual labels
+      std::unordered_set<uint32_t> valid_actual_labels;
+      for (uint32_t i = 0; i < label_set_ids_span.size(); ++i)
+      {
+        uint32_t label_set_id = label_set_ids_span[i];
+        uint32_t valid_status = label_set_ids_valid_status_span[i];
+
+        if (valid_status == step)
+        {
+          for (uint32_t label : get_label_set(label_set_id))
+          {
+            valid_actual_labels.insert(label);
+          }
+        }
+      }
+
+      // update the valid status for each actual label
+      for (uint32_t i = 0; i < MAX_LABELS; ++i)
+      {
+        if (labels[v * MAX_LABELS + i] != INVALID32)
+        {
+          if (valid_actual_labels.find(labels[v * MAX_LABELS + i]) != valid_actual_labels.end())
+          {
+            m_labels_valid[v * MAX_LABELS + i] = step;
+          }
+          else
+          {
+            m_labels_valid[v * MAX_LABELS + i] = 0;
+          }
+        }
+      }
+    }
+  }
+
+  void DataGraph::disconnect_vertex(uint32_t vertex_id)
+  {
+    // Step 1: Get the adjacency list of the vertex to disconnect
+    adjlist &target_adj = data_graph[vertex_id];
+
+    if (target_adj.length == 0)
+    {
+      // The vertex is already disconnected
+      return;
+    }
+
+    // Step 2: Iterate through the neighbors and remove `vertex_id` from their adjacency lists
+    for (uint32_t i = 0; i < target_adj.length; ++i)
+    {
+      uint32_t neighbor = target_adj.ptr[i];
+      adjlist &neighbor_adj = data_graph[neighbor];
+
+      // Modify the neighbor's adjacency list in place
+      uint32_t write_idx = 0;
+      for (uint32_t j = 0; j < neighbor_adj.length; ++j)
+      {
+        if (neighbor_adj.ptr[j] != vertex_id)
+        {
+          neighbor_adj.ptr[write_idx++] = neighbor_adj.ptr[j];
+        }
+      }
+
+      // Update the length of the adjacency list
+      neighbor_adj.length = write_idx;
+    }
+
+    // Step 3: Empty the adjacency list of `vertex_id`
+    target_adj.length = 0; // Simply set the length to 0
+                           // No need to free memory or set `ptr` to nullptr because the structure is reused
   }
 }

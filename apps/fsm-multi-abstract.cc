@@ -164,7 +164,7 @@ int main(int argc, char *argv[])
       if (step != 1 && candidate_pattern_labeling_map.find(candidate_pattern_key) == candidate_pattern_labeling_map.end())
       {
         // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
-        return;
+        return false;
       }
 
       // Use the canonical labeling to get the automorphism mapping
@@ -196,6 +196,8 @@ int main(int argc, char *argv[])
       assert(aut_map_arr.size() == cm.mapping.size());
 
       a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, aut_map_arr);
+
+      return true;
     };
 
     const auto multi_label_process = [&](auto &&a, auto &&cm)
@@ -221,11 +223,14 @@ int main(int argc, char *argv[])
         {
           // match label sets id instead of labels
           uint32_t label_set_id = dg.all_label_sets_span(cm.mapping[i])[perm_idxs[i]];
+          uint32_t label_set_valid_status = dg.all_label_sets_valid_status_span(cm.mapping[i])[perm_idxs[i]];
 
-          if (freq_label_set_ids.find(label_set_id) == freq_label_set_ids.end() && step > 1)
+          assert(label_set_valid_status != INVALID32);
+
+          if (step != 1 && label_set_valid_status < step)
           {
             is_freq = false;
-            // break;
+            break;
           }
 
           current_labels.push_back(label_set_id);
@@ -235,7 +240,15 @@ int main(int argc, char *argv[])
 
         if (is_freq || step == 1)
         {
-          multi_label_mapping(a, cm, current_labels);
+          bool success = multi_label_mapping(a, cm, current_labels);
+
+          if (success)
+          {
+            for (uint32_t i = 0; i < cm.mapping.size(); ++i)
+            {
+              dg.set_label_set_valid(cm.mapping[i], perm_idxs[i], step + 1);
+            }
+          }
         }
 
         for (uint32_t i = cm.mapping.size() - 1; i < INVALID32 - 1; --i)
@@ -309,6 +322,45 @@ int main(int argc, char *argv[])
     auto t_steps_end = utils::get_timestamp();
     INFO_PRINT("Time for Step %u: %f s\n", step, (t_steps_end - t_steps_start) / 1e6);
 
+    // DUMMY check
+    // for (uint32_t i = 0; i < dg.get_vertex_count(); ++i)
+    // {
+    //   std::vector<uint32_t> label_sets = dg.all_label_sets(i);
+    //   INFO_PRINT("Vertex %u: %s\n", i, utils::vec_to_string(label_sets).c_str());
+    //   std::vector<uint32_t> label_sets_valid_status = dg.all_label_sets_valid_status(i);
+    //   INFO_PRINT("Vertex %u valid status: %s\n", i, utils::vec_to_string(label_sets_valid_status).c_str());
+    // }
+
+    // dis-connect the vertices that don't have valid label sets
+    for (uint32_t i = 0; i < dg.get_vertex_count(); ++i)
+    {
+      // std::span<uint32_t> label_sets = dg.all_label_sets_span(i);
+      // std::span<uint32_t> label_sets_valid_status = dg.all_label_sets_valid_status_span(i);
+
+      // assert(label_sets.size() == label_sets_valid_status.size());
+
+      // if (label_sets.size() == 0)
+      // {
+      //   dg.disconnect_vertex(i);
+      //   continue;
+      // }
+
+      // bool is_infreq = true;
+      // for (uint32_t j = 0; j < label_sets.size(); ++j)
+      // {
+      //   if (label_sets_valid_status[j] >= step)
+      //   {
+      //     is_infreq = false;
+      //     break;
+      //   }
+      // }
+
+      // if (is_infreq)
+      // {
+      //   dg.disconnect_vertex(i);
+      // }
+    }
+
     if (step == k)
     {
       INFO_PRINT("Reach the maximum size: %u \n", step);
@@ -375,7 +427,6 @@ int main(int argc, char *argv[])
 
     step++;
   }
-
   /* ---------- Print Out Result ---------- */
   std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;
   for (uint32_t i = 0; i < freq_patterns.size(); ++i)
@@ -384,24 +435,14 @@ int main(int argc, char *argv[])
   }
   printf("\n");
 
-  std::unordered_set<uint32_t> frequent_actual_labels;
-
-  for (auto &p : freq_patterns)
-  {
-    for (auto &l : p.get_labels())
-    {
-      // loop over the unordered set
-      std::unordered_set<uint32_t> curr_label_set = dg.get_label_set(l);
-      frequent_actual_labels.insert(curr_label_set.begin(), curr_label_set.end());
-    }
-  }
-
   auto t_abs_end = utils::get_timestamp();
   INFO_PRINT("Time for abstract matching: %f s\n", (t_abs_end - t_start) / 1e6);
 
   auto t_act_start = utils::get_timestamp();
 
   /* from abstract labels to actual labels */
+  step++;
+  INFO_PRINT("Step %u: Start Actual Matching\n", step);
   INFO_PRINT("Determinine the unlabeled patterns to expand\n");
   // check the extending unlabeled patterns
   for (uint32_t i = 0; i < ul_expanding_patterns.size(); ++i)
@@ -439,6 +480,7 @@ int main(int argc, char *argv[])
 
   assert(candidate_patterns_hash.size() == 0);
 
+  // update the candidate patterns
   for (auto &p : freq_patterns)
   {
     uint32_t unlabeled_pattern_idx = INVALID32;
@@ -461,6 +503,9 @@ int main(int argc, char *argv[])
 
     dg.extend_label_sets_to_candidate_labeling_map(p, template_pattern, candidate_pattern_labeling_map);
   }
+
+  //update the ferequent abels
+  dg.update_valid_actual_labels_from_valid_label_sets(step);
 
   freq_patterns.clear();
   supports.clear();
@@ -488,7 +533,7 @@ int main(int argc, char *argv[])
       if (step != 1 && current_candidate_labeling_map.find(candidate_pattern_key) == current_candidate_labeling_map.end())
       {
         // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
-        return;
+        return false;
       }
 
       // Use the canonical labeling to get the automorphism mapping
@@ -520,6 +565,8 @@ int main(int argc, char *argv[])
       assert(aut_map_arr.size() == cm.mapping.size());
 
       a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, aut_map_arr);
+
+      return true;
     };
 
     const auto multi_label_process = [&](auto &&a, auto &&cm)
@@ -530,7 +577,7 @@ int main(int argc, char *argv[])
       for (uint32_t i = 0; i < cm.mapping.size(); ++i)
       {
         // match label sets id instead of labels
-        num_perm *= dg.all_labels(cm.mapping[i]).size();
+        num_perm *= dg.all_labels_span(cm.mapping[i]).size();
       }
 
       uint32_t num_perm_count = 0;
@@ -542,13 +589,11 @@ int main(int argc, char *argv[])
         for (uint32_t i = 0; i < cm.mapping.size(); ++i)
         {
           // match label sets id instead of labels
-          uint32_t label = dg.all_labels(cm.mapping[i])[perm_idxs[i]];
+          uint32_t label = dg.all_labels_span(cm.mapping[i])[perm_idxs[i]];
 
-          if (frequent_actual_labels.find(label) == frequent_actual_labels.end())
+          if (step != 1 && dg.all_labels_valid_status_span(cm.mapping[i])[perm_idxs[i]] < step)
           {
-            // not a frequent label
             is_frequent = false;
-            DEBUG_PRINT("Skip non-frequent label: %u\n", label);
             break;
           }
 
@@ -557,7 +602,6 @@ int main(int argc, char *argv[])
 
         if (is_frequent)
         {
-          // labels_arr.push_back(current_labels);
           multi_label_mapping(a, cm, current_labels);
         }
 
@@ -565,7 +609,7 @@ int main(int argc, char *argv[])
         {
           perm_idxs[i] += 1;
           // match label sets id instead of labels
-          if (perm_idxs[i] >= dg.all_labels(cm.mapping[i]).size())
+          if (perm_idxs[i] >= dg.all_labels_span(cm.mapping[i]).size())
           {
             perm_idxs[i] = 0;
           }
