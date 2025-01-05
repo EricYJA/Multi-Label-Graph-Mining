@@ -438,6 +438,39 @@ int main(int argc, char *argv[])
   auto t_abs_end = utils::get_timestamp();
   INFO_PRINT("Time for abstract matching: %f s\n", (t_abs_end - t_start) / 1e6);
 
+  INFO_PRINT("Trying naive extension\n");
+
+  bool need_extension = false;
+  for (uint32_t i = 0; i < freq_patterns.size(); ++i)
+  {
+    Peregrine::SmallGraph &p = freq_patterns[i];
+
+    for (uint32_t i = 1; i < p.num_vertices(); ++i)
+    {
+      uint32_t label_set_id = p.get_labels()[i];
+      if (dg.get_label_set(label_set_id).size() > 1)
+      {
+        need_extension = true;
+      }
+
+      assert(dg.get_label_set(label_set_id).size() > 0);
+
+      p.set_label(i, *dg.get_label_set(label_set_id).begin());
+    }
+
+    std::cout << freq_patterns[i].to_string() << ": " << supports[i] << std::endl;
+  }
+
+  if (!need_extension)
+  {
+    INFO_PRINT("No need to extend the frequent patterns\n");
+    return 0;
+  }
+  else
+  {
+    INFO_PRINT("Incorrect extension. Matching is needed\n");
+  }
+
   auto t_act_start = utils::get_timestamp();
 
   /* from abstract labels to actual labels */
@@ -504,7 +537,7 @@ int main(int argc, char *argv[])
     dg.extend_label_sets_to_candidate_labeling_map(p, template_pattern, candidate_pattern_labeling_map);
   }
 
-  //update the ferequent abels
+  // update the ferequent abels
   dg.update_valid_actual_labels_from_valid_label_sets(step);
 
   freq_patterns.clear();
