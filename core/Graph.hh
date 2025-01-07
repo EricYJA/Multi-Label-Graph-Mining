@@ -1370,7 +1370,7 @@ namespace Peregrine
         
       }
 
-      std::pair<std::vector<uint32_t>, std::vector<uint32_t>> get_canonical_labeling_and_vseq(std::vector<uint32_t> input_labels, std::vector<uint32_t> input_vseq)
+      std::pair<std::vector<uint32_t>, std::vector<uint32_t>> get_canonical_labeling_and_vseq(std::vector<uint32_t>& input_labels, std::vector<uint32_t>& input_vseq)
       {
         std::vector<uint32_t> mapped_vseq = input_vseq;
         std::vector<uint32_t> mapped_labels = input_labels;
@@ -1394,10 +1394,12 @@ namespace Peregrine
 
         } else {
           DEBUG_PRINT("Unlabeled Automorphism group size: %lu\n", aut_unlabeled_mappings.size());
+          
+          std::vector<uint32_t> tmp_mapped_labels(query_graph.num_vertices());
+          std::vector<uint32_t> tmp_mapped_vseq(query_graph.num_vertices());
+          
           for (auto &&f : aut_unlabeled_mappings)
           {
-            std::vector<uint32_t> tmp_mapped_labels(query_graph.num_vertices());
-            std::vector<uint32_t> tmp_mapped_vseq(query_graph.num_vertices());
             for (size_t i = 0; i < query_graph.num_vertices(); i++)
             {
               tmp_mapped_labels[i] = input_labels[aut_sorted_v[f[i]]];

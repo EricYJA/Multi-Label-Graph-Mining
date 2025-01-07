@@ -202,70 +202,83 @@ int main(int argc, char *argv[])
 
     const auto multi_label_process = [&](auto &&a, auto &&cm)
     {
-      std::vector<std::vector<uint32_t>> labels_arr;
+      // 0. Precompute how many vertices we’re dealing with
+      const uint32_t n = static_cast<uint32_t>(cm.mapping.size());
 
+      // 1. Figure out how many permutations (num_perm) we need
       uint32_t num_perm = 1;
-      for (uint32_t i = 0; i < cm.mapping.size(); ++i)
+      for (uint32_t i = 0; i < n; ++i)
       {
         // match label sets id instead of labels
         num_perm *= dg.all_label_sets_span(cm.mapping[i]).size();
       }
 
+      // 2. Pre-allocate our index array and label array
+      std::vector<uint32_t> perm_idxs(n, 0);
+      std::vector<uint32_t> current_labels(n, 0);
+
       uint32_t num_perm_count = 0;
-      std::vector<uint32_t> perm_idxs(cm.mapping.size(), 0);
+
+      // 3. Enumerate over all permutations
       while (num_perm_count < num_perm)
       {
         bool is_freq = true;
 
-        std::vector<uint32_t> current_labels;
-
-        for (uint32_t i = 0; i < cm.mapping.size(); ++i)
+        // 3a. Build the current label assignment
+        for (uint32_t i = 0; i < n; ++i)
         {
-          // match label sets id instead of labels
-          uint32_t label_set_id = dg.all_label_sets_span(cm.mapping[i])[perm_idxs[i]];
-          uint32_t label_set_valid_status = dg.all_label_sets_valid_status_span(cm.mapping[i])[perm_idxs[i]];
+          const uint32_t label_set_id = dg.all_label_sets_span(cm.mapping[i])[perm_idxs[i]];
+          const uint32_t label_status = dg.all_label_sets_valid_status_span(cm.mapping[i])[perm_idxs[i]];
 
-          assert(label_set_valid_status != INVALID32);
+          // Make sure it's not marked invalid
+          assert(label_status != INVALID32);
 
-          if (step != 1 && label_set_valid_status < step)
+          // If we’re beyond step 1, check that the label is still frequent/valid
+          if (step != 1 && label_status < step)
           {
             is_freq = false;
             break;
           }
 
-          current_labels.push_back(label_set_id);
+          // Store directly into our pre-allocated vector
+          current_labels[i] = label_set_id;
         }
 
-        DEBUG_PRINT("Current Multi-labeling: %s\n", utils::vec_to_string(current_labels).c_str());
+        DEBUG_PRINT("Current Multi-labeling: %s\n",
+                    utils::vec_to_string(current_labels).c_str());
 
+        // 3b. If it’s frequent or we’re in step 1, we attempt the mapping
         if (is_freq || step == 1)
         {
           bool success = multi_label_mapping(a, cm, current_labels);
-
           if (success)
           {
-            for (uint32_t i = 0; i < cm.mapping.size(); ++i)
+            // If successful, update each label status
+            for (uint32_t i = 0; i < n; ++i)
             {
               dg.set_label_set_valid(cm.mapping[i], perm_idxs[i], step + 1);
             }
           }
         }
 
-        for (uint32_t i = cm.mapping.size() - 1; i < INVALID32 - 1; --i)
+        // 3c. “Increment” perm_idxs in a multi-digit manner (like base-N counting),
+        //     starting from the rightmost index
+        for (int32_t i = static_cast<int32_t>(n) - 1; i >= 0; --i)
         {
-          perm_idxs[i] += 1;
-          // match label sets id instead of labels
+          ++perm_idxs[i];
+
           if (perm_idxs[i] >= dg.all_label_sets_span(cm.mapping[i]).size())
           {
+            // Roll over and continue “carry”
             perm_idxs[i] = 0;
           }
           else
           {
             break;
           }
-
-          num_perm_count += 1;
         }
+
+        ++num_perm_count;
       }
     };
 
