@@ -138,6 +138,30 @@ int main(int argc, char *argv[])
       Peregrine::AnalyzedPattern ap_tp(template_pattern);
       auto result = ap_tp.get_canonical_labeling_and_vseq(isomorphic_labeling, std::vector<uint32_t>(cp.num_vertices()));
 
+
+      Peregrine::SmallGraph current(template_pattern, result.first);
+      INFO_PRINT("Current graph: %s\n", current.to_string().c_str());
+
+      // get all the automorphism mappings
+      std::vector<std::vector<uint32_t>> ap_tp_aut_unlabeled_mappings = ap_tp.get_aut_unlabeled_mappings();
+      std::vector<uint32_t> ap_tp_aut_sorted_v = ap_tp.get_aut_sorted_v();
+
+      INFO_PRINT("ap_tp_aut_sorted_v %s\n", utils::vec_to_string(ap_tp_aut_sorted_v).c_str());
+
+      // print each one of them
+      for (std::vector<uint32_t> mapping : ap_tp_aut_unlabeled_mappings)
+      {
+        INFO_PRINT("mapping: %s\n", utils::vec_to_string(mapping).c_str());
+        std::vector<uint32_t> tmp_mapped_labels(template_pattern.num_vertices());
+        std::vector<uint32_t> perm(template_pattern.num_vertices());
+        for (size_t i = 0; i < template_pattern.num_vertices(); i++)
+        {
+          perm[i] = ap_tp_aut_sorted_v[mapping[i]];
+          tmp_mapped_labels[i] = isomorphic_labeling[perm[i]];
+        }
+        INFO_PRINT("tmp_mapped_labels: %s\n", utils::vec_to_string(tmp_mapped_labels).c_str());
+      }
+
       std::vector<uint32_t> labeling_key = result.first;
 
       // print labels
@@ -157,6 +181,10 @@ int main(int argc, char *argv[])
     {
       
       std::vector v_seq = std::move(cm.mapping);
+
+      // TODO: relace this with a more efficient method, be O(1)
+      // TODO: use a lambda function, if it's clique, quick sort, otherwise, use a global map for look up
+      // pass by reference and return t or false to indicate find or not
       Peregrine::Context::current_pattern->update_canonical_labeling_and_vseq(labels, v_seq);
 
       std::vector<uint32_t> candidate_pattern_key = labels;

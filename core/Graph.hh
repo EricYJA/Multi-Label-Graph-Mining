@@ -1482,6 +1482,13 @@ namespace Peregrine
           DEBUG_PRINT("Canonical vseq: %s\n", utils::vec_to_string(input_vseq).c_str());
       }
 
+      std::vector<std::vector<uint32_t>> get_aut_unlabeled_mappings() {
+        return aut_unlabeled_mappings;
+      }
+
+      std::vector<uint32_t> get_aut_sorted_v() {
+        return aut_sorted_v;
+      }
 
       void get_rbi_v()
       {
