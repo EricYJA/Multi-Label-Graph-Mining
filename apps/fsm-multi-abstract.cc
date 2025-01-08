@@ -155,9 +155,11 @@ int main(int argc, char *argv[])
     // for propogate multiple labels
     const auto multi_label_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
     {
-      std::pair<std::vector<uint32_t>, std::vector<uint32_t>> canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
+      
+      std::vector v_seq = std::move(cm.mapping);
+      Peregrine::Context::current_pattern->update_canonical_labeling_and_vseq(labels, v_seq);
 
-      std::vector<uint32_t> candidate_pattern_key = canonical_labeling_vseq.first;
+      std::vector<uint32_t> candidate_pattern_key = labels;
       candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
 
       // Use the canonical labeling to get the candidate pattern
@@ -176,8 +178,8 @@ int main(int argc, char *argv[])
       if (step == 1)
       {
         // handle oen edge case with no candidate checking
-        assert(canonical_labeling_vseq.first[0] <= canonical_labeling_vseq.first[1]);
-        if (canonical_labeling_vseq.first[0] == canonical_labeling_vseq.first[1])
+        assert(labels[0] <= labels[1]);
+        if (labels[0] == labels[1])
         {
           aut_map_arr = {0, 0};
         }
@@ -195,7 +197,7 @@ int main(int argc, char *argv[])
 
       assert(aut_map_arr.size() == cm.mapping.size());
 
-      a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, aut_map_arr);
+      a.map_with_aut(labels, v_seq, aut_map_arr);
 
       return true;
     };

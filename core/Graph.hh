@@ -1370,7 +1370,7 @@ namespace Peregrine
         
       }
 
-      std::pair<std::vector<uint32_t>, std::vector<uint32_t>> get_canonical_labeling_and_vseq(std::vector<uint32_t>& input_labels, std::vector<uint32_t>& input_vseq)
+      std::pair<std::vector<uint32_t>, std::vector<uint32_t>> get_canonical_labeling_and_vseq(std::vector<uint32_t> input_labels, std::vector<uint32_t> input_vseq)
       {
         std::vector<uint32_t> mapped_vseq = input_vseq;
         std::vector<uint32_t> mapped_labels = input_labels;
@@ -1419,6 +1419,69 @@ namespace Peregrine
 
         return std::make_pair(mapped_labels, mapped_vseq);
       }
+
+      void update_canonical_labeling_and_vseq(std::vector<uint32_t>& input_labels,
+                                     std::vector<uint32_t>& input_vseq)
+      {
+          if (is_clique()) {
+              // Reorder input_labels and input_vseq in place based on the sorted order of input_labels
+              std::vector<size_t> indices(input_labels.size());
+              for (size_t i = 0; i < indices.size(); ++i) {
+                  indices[i] = i;
+              }
+
+              // Sort the indices according to the values in input_labels
+              std::sort(indices.begin(), indices.end(), 
+                        [&input_labels](size_t i1, size_t i2) {
+                            return input_labels[i1] < input_labels[i2];
+                        });
+
+              // Create temporaries to store the rearranged data
+              std::vector<uint32_t> temp_labels(indices.size());
+              std::vector<uint32_t> temp_vseq(indices.size());
+              
+              // Apply the new ordering
+              for (size_t i = 0; i < indices.size(); ++i) {
+                  temp_labels[i] = input_labels[indices[i]];
+                  temp_vseq[i]   = input_vseq[indices[i]];
+              }
+
+              // Copy back into the original vectors (now input_labels and input_vseq are updated in place)
+              input_labels = std::move(temp_labels);
+              input_vseq   = std::move(temp_vseq);
+          }
+          else {
+              DEBUG_PRINT("Unlabeled Automorphism group size: %lu\n", aut_unlabeled_mappings.size());
+
+              // Keep track of the "best" (canonical) arrangement
+              std::vector<uint32_t> best_labels = input_labels;
+              std::vector<uint32_t> best_vseq   = input_vseq;
+
+              // Temporary containers used during each comparison
+              std::vector<uint32_t> tmp_mapped_labels(query_graph.num_vertices());
+              std::vector<uint32_t> tmp_mapped_vseq  (query_graph.num_vertices());
+
+              for (auto&& f : aut_unlabeled_mappings) {
+                  for (size_t i = 0; i < query_graph.num_vertices(); i++) {
+                      tmp_mapped_labels[i] = input_labels[aut_sorted_v[f[i]]];
+                      tmp_mapped_vseq[i]   = input_vseq  [aut_sorted_v[f[i]]];
+                  }
+
+                  if (tmp_mapped_labels < best_labels) {
+                      best_labels = tmp_mapped_labels;
+                      best_vseq   = tmp_mapped_vseq;
+                  }
+              }
+
+              // Update the original vectors in place with the best (canonical) arrangement
+              input_labels = std::move(best_labels);
+              input_vseq   = std::move(best_vseq);
+          }
+
+          DEBUG_PRINT("Canonical labels: %s\n", utils::vec_to_string(input_labels).c_str());
+          DEBUG_PRINT("Canonical vseq: %s\n", utils::vec_to_string(input_vseq).c_str());
+      }
+
 
       void get_rbi_v()
       {

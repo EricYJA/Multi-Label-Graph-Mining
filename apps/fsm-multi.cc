@@ -212,7 +212,7 @@ int main(int argc, char *argv[])
     /* ---------- Matching and Filtering Result ---------- */
     auto psupps = Peregrine::match<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, multi_label_process, view);
 
-    //TRACK matched patterns size, psupps size
+    // TRACK matched patterns size == psupps size
 
     INFO_PRINT("Step %u: %lu matched patterns\n", step, psupps.size());
 
