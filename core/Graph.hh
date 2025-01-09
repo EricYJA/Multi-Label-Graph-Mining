@@ -46,7 +46,8 @@ namespace Peregrine
       // for identifying the pattern in the unlabeled pattern vector
       uint32_t unlabeled_pattern_idx;
 
-
+    public:
+      // Eric: ugly helper method, tmp fix here to expose it to public
       std::vector<uint32_t> get_inverse_permutation(std::vector<uint32_t>& perm) {
         std::vector<uint32_t> inverse_perm(perm.size());
 
@@ -59,7 +60,7 @@ namespace Peregrine
         }
         return inverse_perm;
       }
-    public:
+
       friend std::ostream &operator<<(std::ostream &os, const SmallGraph &p)
       {
         os << p.to_string();
@@ -652,6 +653,8 @@ namespace Peregrine
       SmallGraph rbi_v; // core pattern for matching
 
       bool is_star = false;
+
+      bool m_is_clique_flag;
 
       AnalyzedPattern() {}
 

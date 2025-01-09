@@ -86,6 +86,9 @@ int main(int argc, char *argv[])
   // the key is {first #v element are pattern labels, last #v + 1 element is the unlabeled graph index from input pattern vector
   std::unordered_map<std::vector<uint32_t>, Peregrine::AnalyzedPattern> candidate_pattern_labeling_map; // essentially the extended frequent patterns exclude the extended infrequent patterns
 
+  // perm map for storing the automorphism permutation
+  std::unordered_map<std::vector<uint32_t>, std::vector<uint32_t>> candidate_perm_map;
+
   /* ----- For filtering labels*/
   std::unordered_set<uint32_t> freq_label_set_ids;
 
@@ -138,7 +141,6 @@ int main(int argc, char *argv[])
       Peregrine::AnalyzedPattern ap_tp(template_pattern);
       auto result = ap_tp.get_canonical_labeling_and_vseq(isomorphic_labeling, std::vector<uint32_t>(cp.num_vertices()));
 
-
       Peregrine::SmallGraph current(template_pattern, result.first);
       INFO_PRINT("Current graph: %s\n", current.to_string().c_str());
 
@@ -157,10 +159,19 @@ int main(int argc, char *argv[])
         for (size_t i = 0; i < template_pattern.num_vertices(); i++)
         {
           perm[i] = ap_tp_aut_sorted_v[mapping[i]];
-          tmp_mapped_labels[i] = isomorphic_labeling[perm[i]];
+          tmp_mapped_labels[i] = result.first[perm[i]];
         }
+
+        tmp_mapped_labels.push_back(unlabeled_pattern_idx);
+
+        candidate_perm_map[tmp_mapped_labels] = current.get_inverse_permutation(perm);
+
+        INFO_PRINT("result.first: %s\n", utils::vec_to_string(result.first).c_str());
+        INFO_PRINT("perm: %s\n", utils::vec_to_string(perm).c_str());
         INFO_PRINT("tmp_mapped_labels: %s\n", utils::vec_to_string(tmp_mapped_labels).c_str());
       }
+
+      INFO_PRINT("result.first: %s\n", utils::vec_to_string(result.first).c_str());
 
       std::vector<uint32_t> labeling_key = result.first;
 
@@ -175,6 +186,107 @@ int main(int argc, char *argv[])
 
     INFO_PRINT("Step %u: candidate_patterns size: %lu\n", step, candidate_patterns.size());
     INFO_PRINT("Step %u: candidate_pattern_labeling_map size: %lu\n", step, candidate_pattern_labeling_map.size());
+
+    // for filtering the labeling permutation
+    const auto multi_label_opt_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
+    {
+      std::vector v_seq = std::move(cm.mapping);
+
+      std::vector<uint32_t> aut_map_arr(1);
+
+      std::vector<uint32_t> labels_copy = labels;
+      std::vector<uint32_t> v_seq_copy = v_seq;
+
+      // INFO_PRINT("clique? %d, %d\n", Peregrine::Context::current_pattern->is_clique(), Peregrine::Context::current_pattern->m_is_clique_flag);
+
+      if (Peregrine::Context::current_pattern->is_clique() || step == 1)
+      {
+        // handle one edge case and clique(#v > 2) case
+        std::vector<size_t> indices(labels.size());
+        for (size_t i = 0; i < indices.size(); ++i)
+        {
+          indices[i] = i;
+        }
+
+        // Sort the indices based on the values in vector 'a'
+        std::sort(indices.begin(), indices.end(), [&labels](size_t i1, size_t i2)
+                  { return labels[i1] < labels[i2]; });
+
+        // Apply the sorted order to both 'a' and 'b'
+        for (size_t i = 0; i < indices.size(); ++i)
+        {
+          v_seq[i] = v_seq_copy[indices[i]];
+          labels[i] = labels_copy[indices[i]];
+        }
+
+        std::vector<uint32_t> candidate_pattern_key = labels;
+        candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
+
+        if (step != 1 && candidate_pattern_labeling_map.find(candidate_pattern_key) == candidate_pattern_labeling_map.end())
+        {
+          // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
+          return false;
+        }
+
+        if (step == 1)
+        {
+          // handle oen edge case with no candidate checking
+          assert(labels[0] <= labels[1]);
+          if (labels[0] == labels[1])
+          {
+            aut_map_arr = {0, 0};
+          }
+          else
+          {
+            aut_map_arr = {0, 1};
+          }
+
+          assert(aut_map_arr.size() == 2);
+        }
+        else
+        {
+          aut_map_arr = candidate_pattern_labeling_map[candidate_pattern_key].aut_map;
+        }
+      }
+      else
+      {
+
+        assert(step != 1);
+
+        std::vector<uint32_t> raw_candidate_pattern_key = labels;
+        raw_candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
+
+        // INFO_PRINT("raw_candidate_pattern_key: %s\n", utils::vec_to_string(raw_candidate_pattern_key).c_str());
+
+        if (candidate_perm_map.find(raw_candidate_pattern_key) == candidate_perm_map.end())
+        {
+          return false;
+        }
+
+        std::vector<uint32_t> &canonical_perm_arr = candidate_perm_map[raw_candidate_pattern_key];
+
+        for (size_t i = 0; i < labels.size(); i++)
+        {
+          labels[i] = labels_copy[canonical_perm_arr[i]];
+          v_seq[i] = v_seq_copy[canonical_perm_arr[i]];
+        }
+
+        std::vector<uint32_t> candidate_pattern_key = labels;
+        candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
+
+        // INFO_PRINT("candidate_pattern_key: %s\n", utils::vec_to_string(candidate_pattern_key).c_str());
+
+        assert(candidate_pattern_labeling_map.find(candidate_pattern_key) != candidate_pattern_labeling_map.end());
+
+        aut_map_arr = candidate_pattern_labeling_map[candidate_pattern_key].aut_map;
+      }
+
+      assert(aut_map_arr.size() == cm.mapping.size());
+
+      a.map_with_aut(labels, v_seq, aut_map_arr);
+
+      return true;
+    };
 
     // for propogate multiple labels
     const auto multi_label_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
@@ -280,7 +392,7 @@ int main(int argc, char *argv[])
         // 3b. If it’s frequent or we’re in step 1, we attempt the mapping
         if (is_freq || step == 1)
         {
-          bool success = multi_label_mapping(a, cm, current_labels);
+          bool success = multi_label_opt_mapping(a, cm, current_labels);
           if (success)
           {
             // If successful, update each label status
@@ -563,8 +675,6 @@ int main(int argc, char *argv[])
     for (uint32_t i = 0; i < ul_expanding_patterns.size(); ++i)
     {
 
-      // INFO_PRINT("p: %s, hash: %lu\n", p.to_string().c_str(), p.unlabeled_bliss_hash());
-      // INFO_PRINT("patterns[%u]: %s, hash: %lu\n", i, ul_expanding_patterns[i].to_string().c_str(), ul_expanding_patterns[i].unlabeled_bliss_hash());
       if (p.unlabeled_bliss_hash() == ul_expanding_patterns[i].unlabeled_bliss_hash())
       {
         unlabeled_pattern_idx = i;
