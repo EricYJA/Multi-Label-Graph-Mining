@@ -1,12 +1,12 @@
 ROOT_DIR:=$(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 LDFLAGS=-L/usr/local/lib -lpthread -latomic -Ltbb2020/lib/intel64/gcc4.8 -ltbb
 BLISS_LDFLAGS=-L$(ROOT_DIR)/core/bliss-0.73/ -lbliss
-CFLAGS=-O0 -ggdb3 -std=c++2a -Wall -Wextra -Wpedantic -fPIC -fconcepts -I$(ROOT_DIR)/core/ -Itbb2020/include -DINFO
-OBJ=core/DataGraph.o core/PO.o core/utils.o core/PatternGenerator.o $(ROOT_DIR)/core/showg.o
+CFLAGS=-O3 -std=c++2a -Wall -Wextra -Wpedantic -fPIC -fconcepts -I$(ROOT_DIR)/core/ -Itbb2020/include -DINFO -DNDEBUG
+OBJ=core/DataGraph.o core/PO.o core/utils.o core/PatternGenerator.o core/pattern_analyzer.o $(ROOT_DIR)/core/showg.o
 OUTDIR=bin/
 CC=g++
 
-all: bliss fsm fsm-multi test-bliss convert_data freq-pattern-comp fsm-multi-abstract #test existence-query convert_data count
+all: bliss fsm-multi test-bliss convert_data fsm-multi-abstract
 
 tests: test-bliss test-multi-label test-memavailable test-analyzed-pattern test-bliss-perm
 
@@ -28,20 +28,20 @@ fsm-multi-abstract: apps/fsm-multi-abstract.cc $(OBJ) core/roaring.o bliss
 freq-pattern-comp: apps/freq-pattern-comp.cpp $(OBJ) core/roaring.o bliss
 	$(CC) apps/freq-pattern-comp.cpp $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
-# existence-query: apps/existence-query.cc $(OBJ) bliss
-# 	$(CC) apps/existence-query.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+existence-query: apps/existence-query.cc $(OBJ) bliss
+	$(CC) apps/existence-query.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
-# enumerate: apps/enumerate.cc $(OBJ) bliss
-# 	$(CC) apps/enumerate.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+enumerate: apps/enumerate.cc $(OBJ) bliss
+	$(CC) apps/enumerate.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
-# count: apps/count.cc $(OBJ) bliss
-# 	$(CC) apps/count.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+count: apps/count.cc $(OBJ) bliss
+	$(CC) apps/count.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
-# output: apps/output.cc $(OBJ) bliss
-# 	$(CC) apps/output.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+output: apps/output.cc $(OBJ) bliss
+	$(CC) apps/output.cc $(OBJ) -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
-# test: core/test.cc $(OBJ) core/DataConverter.o core/roaring.o bliss
-# 	$(CC) core/test.cc -DTESTING $(OBJ) core/DataConverter.o core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) -lUnitTest++ $(CFLAGS)
+test: core/test.cc $(OBJ) core/DataConverter.o core/roaring.o bliss
+	$(CC) core/test.cc -DTESTING $(OBJ) core/DataConverter.o core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) -lUnitTest++ $(CFLAGS)
 
 convert_data: core/convert_data.cc core/DataConverter.o core/utils.o
 	$(CC) -o $(OUTDIR)/$@ $? $(LDFLAGS) $(CFLAGS)

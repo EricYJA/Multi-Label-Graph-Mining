@@ -19,6 +19,7 @@ data/*
 
 *.png
 .vscode
+.idea/
 logs/*.txt
 logs/*.log
 tests/out/*.txt
