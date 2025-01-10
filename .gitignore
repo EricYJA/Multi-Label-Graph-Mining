@@ -14,6 +14,7 @@ data/*
 !data/fb-0/
 !data/fb-0-multi/
 !data/fb-107-multi/
+!data/fb*
 !data/gp-100129-normalized-multi/
 
 
