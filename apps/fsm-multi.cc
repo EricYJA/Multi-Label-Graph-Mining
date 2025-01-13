@@ -109,20 +109,20 @@ int main(int argc, char *argv[])
 
       Peregrine::SmallGraph current(Peregrine::Context::current_pattern->query_graph, canonical_labeling_vseq.first);
 
-      if ((step == 1 || candidate_patterns_hash.size() > 0) == false)
-      {
-        printf("WARNING!!! Step %u: %lu frequent patterns\n", step, freq_patterns.size());
-        exit(1);
-      }
+      // if ((step == 1 || candidate_patterns_hash.size() > 0) == false)
+      // {
+      //   printf("WARNING!!! Step %u: %lu frequent patterns\n", step, freq_patterns.size());
+      //   exit(1);
+      // }
 
-      // assert((step == 1 || candidate_patterns_hash.size() > 0));
+      // // assert((step == 1 || candidate_patterns_hash.size() > 0));
 
-      if (step != 1 && candidate_patterns_hash.find(current.bliss_hash()) == candidate_patterns_hash.end())
-      {
-        // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
-        DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
-        return;
-      }
+      // if (step != 1 && candidate_patterns_hash.find(current.bliss_hash()) == candidate_patterns_hash.end())
+      // {
+      //   // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
+      //   DEBUG_PRINT("-----------------WARNING: Skip non-frequent pattern: %s ------------------\n", current.to_string().c_str());
+      //   return;
+      // }
 
       // Use the canonical labeling to get the automorphism mapping
       // the extension and the all does not have the same canonical labeling
