@@ -142,18 +142,18 @@ int main(int argc, char *argv[])
       auto result = ap_tp.get_canonical_labeling_and_vseq(isomorphic_labeling, std::vector<uint32_t>(cp.num_vertices()));
 
       Peregrine::SmallGraph current(template_pattern, result.first);
-      INFO_PRINT("Current graph: %s\n", current.to_string().c_str());
+      // INFO_PRINT("Current graph: %s\n", current.to_string().c_str());
 
       // get all the automorphism mappings
       std::vector<std::vector<uint32_t>> ap_tp_aut_unlabeled_mappings = ap_tp.get_aut_unlabeled_mappings();
       std::vector<uint32_t> ap_tp_aut_sorted_v = ap_tp.get_aut_sorted_v();
 
-      INFO_PRINT("ap_tp_aut_sorted_v %s\n", utils::vec_to_string(ap_tp_aut_sorted_v).c_str());
+      // INFO_PRINT("ap_tp_aut_sorted_v %s\n", utils::vec_to_string(ap_tp_aut_sorted_v).c_str());
 
       // print each one of them
       for (std::vector<uint32_t> mapping : ap_tp_aut_unlabeled_mappings)
       {
-        INFO_PRINT("mapping: %s\n", utils::vec_to_string(mapping).c_str());
+        // INFO_PRINT("mapping: %s\n", utils::vec_to_string(mapping).c_str());
         std::vector<uint32_t> tmp_mapped_labels(template_pattern.num_vertices());
         std::vector<uint32_t> perm(template_pattern.num_vertices());
         for (size_t i = 0; i < template_pattern.num_vertices(); i++)
@@ -166,12 +166,12 @@ int main(int argc, char *argv[])
 
         candidate_perm_map[tmp_mapped_labels] = current.get_inverse_permutation(perm);
 
-        INFO_PRINT("result.first: %s\n", utils::vec_to_string(result.first).c_str());
-        INFO_PRINT("perm: %s\n", utils::vec_to_string(perm).c_str());
-        INFO_PRINT("tmp_mapped_labels: %s\n", utils::vec_to_string(tmp_mapped_labels).c_str());
+        // INFO_PRINT("result.first: %s\n", utils::vec_to_string(result.first).c_str());
+        // INFO_PRINT("perm: %s\n", utils::vec_to_string(perm).c_str());
+        // INFO_PRINT("tmp_mapped_labels: %s\n", utils::vec_to_string(tmp_mapped_labels).c_str());
       }
 
-      INFO_PRINT("result.first: %s\n", utils::vec_to_string(result.first).c_str());
+      // INFO_PRINT("result.first: %s\n", utils::vec_to_string(result.first).c_str());
 
       std::vector<uint32_t> labeling_key = result.first;
 
