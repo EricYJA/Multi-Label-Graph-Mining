@@ -272,7 +272,13 @@ int main(int argc, char *argv[])
 
         // INFO_PRINT("candidate_pattern_key: %s\n", utils::vec_to_string(candidate_pattern_key).c_str());
 
-        assert(candidate_pattern_labeling_map.find(candidate_pattern_key) != candidate_pattern_labeling_map.end());
+        if (candidate_pattern_labeling_map.find(candidate_pattern_key) == candidate_pattern_labeling_map.end())
+        {
+          // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
+          return false;
+        }
+
+        // assert(candidate_pattern_labeling_map.find(candidate_pattern_key) != candidate_pattern_labeling_map.end());
 
         aut_map_arr = candidate_pattern_labeling_map[candidate_pattern_key].aut_map;
       }
