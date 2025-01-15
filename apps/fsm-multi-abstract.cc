@@ -78,6 +78,9 @@ int main(int argc, char *argv[])
   INFO_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
   INFO_PRINT("Label range: %u - %u\n", dg.get_label_range().first, dg.get_label_range().second);
 
+  uint32_t num_embeddings = 0;
+  uint32_t num_labeled_embeddings = 0;
+
   /*----- Params for pruning ----- */
   std::unordered_set<uint64_t> frequent_edges_hash;
   std::unordered_set<uint64_t> candidate_patterns_hash;
@@ -190,6 +193,8 @@ int main(int argc, char *argv[])
     // for filtering the labeling permutation
     const auto multi_label_opt_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
     {
+      ++num_labeled_embeddings;
+
       std::vector v_seq = std::move(cm.mapping);
 
       std::vector<uint32_t> aut_map_arr;
@@ -345,6 +350,8 @@ int main(int argc, char *argv[])
 
     const auto multi_label_process = [&](auto &&a, auto &&cm)
     {
+      ++num_embeddings;
+
       // 0. Precompute how many vertices we’re dealing with
       const uint32_t n = static_cast<uint32_t>(cm.mapping.size());
 
@@ -582,7 +589,14 @@ int main(int argc, char *argv[])
     ul_expanding_patterns_max_sup.clear();
 
     step++;
+
+    std::cout << "total embeddings: " << num_embeddings << std::endl;
+    std::cout << "total labeled embeddings: " << num_labeled_embeddings << std::endl;
   }
+
+  std::cout << "total embeddings: " << num_embeddings << std::endl;
+  std::cout << "total labeled embeddings: " << num_labeled_embeddings << std::endl;
+
   /* ---------- Print Out Result ---------- */
   std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;
   for (uint32_t i = 0; i < freq_patterns.size(); ++i)
