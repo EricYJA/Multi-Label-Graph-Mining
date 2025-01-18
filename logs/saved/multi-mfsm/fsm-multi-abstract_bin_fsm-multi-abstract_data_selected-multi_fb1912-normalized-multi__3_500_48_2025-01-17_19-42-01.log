@@ -1,0 +1,670 @@
+Command: bin/fsm-multi-abstract data/selected-multi/fb1912-normalized-multi/ 3 500 48
+3-FSM with threshold 500
+2025-01-17 19:42:01 Memory Usage:  7372 KB
+Data graph has 747 vertices and 30025 edges
+Data graph file size: 243200 B
+Data graph body size: 60797 B
+Connectivity data loaded
+Labels loaded
+IDs loaded
+m_label_sets: 
+Label set 0 - 1 : 219 
+Label set 1 - 1 : 221 
+Label set 2 - 0 : 
+Label set 3 - 0 : 
+Label set 4 - 0 : 
+Label set 5 - 0 : 
+Label set 6 - 0 : 
+Label set 7 - 0 : 
+Label set 8 - 0 : 
+Label set 9 - 0 : 
+Label set 10 - 0 : 
+Label set 11 - 0 : 
+Label set 12 - 0 : 
+Label set 13 - 0 : 
+Label set 14 - 0 : 
+Label set 15 - 0 : 
+Label set 16 - 0 : 
+Label set 17 - 0 : 
+Label set 18 - 0 : 
+Label set 19 - 0 : 
+Label set 20 - 0 : 
+Label set 21 - 0 : 
+Label set 22 - 0 : 
+Label set 23 - 0 : 
+Label set 24 - 0 : 
+Label set 25 - 0 : 
+Label set 26 - 0 : 
+Label set 27 - 0 : 
+Label set 28 - 0 : 
+Label set 29 - 0 : 
+Label set 30 - 0 : 
+Label set 31 - 479 : 398 399 351 401 350 403 348 406 347 409 410 411 428 413 414 415 416 417 419 270 422 424 425 426 427 412 366 364 368 369 370 371 363 373 374 362 361 378 396 380 381 259 384 385 386 357 389 390 355 392 393 379 450 451 294 453 454 456 458 459 460 461 462 449 335 465 253 331 469 470 328 474 327 476 322 320 336 423 430 431 432 433 434 435 429 438 439 440 441 442 443 437 342 447 446 445 308 325 252 346 306 329 330 360 344 352 343 333 345 359 226 353 354 358 338 349 479 279 473 472 275 289 271 457 293 448 444 436 421 408 402 383 367 480 387 395 394 391 377 305 375 276 115 86 251 250 249 118 116 79 91 96 255 111 256 257 107 103 106 267 266 105 254 170 214 211 209 208 207 206 82 179 180 202 182 184 185 186 191 178 245 126 128 129 135 140 143 152 168 225 224 223 222 163 164 165 167 162 312 25 38 37 36 35 16 34 319 321 33 32 18 41 31 19 30 21 22 397 194 23 24 27 84 341 418 161 159 285 28 158 282 155 197 324 67 125 382 309 52 45 302 89 400 146 189 62 269 12 131 388 44 301 57 314 53 310 169 42 299 51 83 340 337 80 5 262 132 280 153 175 242 218 475 287 39 296 420 97 77 334 141 246 127 0 232 190 139 49 176 229 102 137 10 248 130 230 181 54 311 61 318 188 315 58 154 281 231 104 234 244 8 265 60 317 187 69 326 196 120 238 177 6 263 260 3 87 92 46 303 220 477 43 300 156 215 272 15 95 239 339 212 94 9 114 241 64 240 78 332 75 99 356 217 59 316 313 56 228 237 110 278 243 134 261 4 7 264 198 455 452 195 203 11 268 100 227 236 109 233 157 284 286 29 183 247 307 50 173 273 145 150 407 90 68 2 76 213 70 17 274 20 277 98 122 123 124 119 376 201 200 113 205 63 144 93 471 210 467 199 204 468 283 26 288 295 298 1 258 304 47 216 235 323 66 365 108 404 147 405 148 48 160 151 149 142 138 136 133 121 117 40 297 193 112 55 101 88 72 85 74 81 172 192 171 13 174 166 65 466 464 463 14 292 291 290 71 478 73 372 
+Data graph: data/selected-multi/fb1912-normalized-multi/ estimate size: 259013 B
+#v: 747
+#e: 30025
+Label range: 1 - 480
+Automorphism calculation took 0.000018 s
+Step 1: candidate_patterns size: 0
+Step 1: candidate_pattern_labeling_map size: 0
+Pattern matching: [1-2]
+Pattern matching multi finished: [1-2], result: 3
+-------
+ENGINE: match_multi_abstract finished after 0.019256s
+2025-01-17 19:42:04 Memory Usage:  8608 KB
+Match multi abstract finished: 3
+Time for Step 1 matching: 0.048249 s
+Step 1: 3 matched patterns
+Step 1 MNI size: 3
+Step 1 matched patterns: [1,1-2,1], sup: 561
+Step 1 matched patterns: [1,0-2,0], sup: 579
+Step 1 matched patterns: [1,0-2,1], sup: 563
+Step 1: 3 frequent patterns
+Time for Step 1: 0.048309 s
+Time for Step 1 disconnect: 0.002654 s
+Step 1: Start Candidate Patterns
+Step 1: Calc infrequent patterns
+Step 1: Calc candidate patterns
+Time for Step 1 candidate: 0.000761 s
+Step 1: 0 candidate patterns
+Automorphism calculation took 0.055456 s
+Step 2: candidate_patterns size: 6
+Step 2: candidate_pattern_labeling_map size: 6
+Pattern matching: [1-2][1-3]
+Pattern matching multi finished: [1-2][1-3], result: 6
+-------
+ENGINE: match_multi_abstract finished after 3.96824s
+2025-01-17 19:42:07 Memory Usage:  9080 KB
+2025-01-17 19:42:10 Memory Usage:  9080 KB
+2025-01-17 19:42:13 Memory Usage:  9080 KB
+2025-01-17 19:42:16 Memory Usage:  9080 KB
+2025-01-17 19:42:19 Memory Usage: 11172 KB
+2025-01-17 19:42:22 Memory Usage: 11200 KB
+2025-01-17 19:42:26 Memory Usage: 11388 KB
+2025-01-17 19:42:29 Memory Usage: 11388 KB
+2025-01-17 19:42:32 Memory Usage: 11388 KB
+2025-01-17 19:42:35 Memory Usage: 11388 KB
+2025-01-17 19:42:38 Memory Usage: 11416 KB
+2025-01-17 19:42:41 Memory Usage: 11416 KB
+2025-01-17 19:42:44 Memory Usage: 11416 KB
+2025-01-17 19:42:48 Memory Usage: 11416 KB
+2025-01-17 19:42:51 Memory Usage: 11416 KB
+2025-01-17 19:42:54 Memory Usage: 11416 KB
+2025-01-17 19:42:57 Memory Usage: 11416 KB
+2025-01-17 19:43:00 Memory Usage: 11440 KB
+2025-01-17 19:43:03 Memory Usage: 11448 KB
+2025-01-17 19:43:06 Memory Usage: 11448 KB
+2025-01-17 19:43:09 Memory Usage: 11448 KB
+2025-01-17 19:43:12 Memory Usage: 11448 KB
+2025-01-17 19:43:16 Memory Usage: 11448 KB
+2025-01-17 19:43:19 Memory Usage: 11520 KB
+2025-01-17 19:43:22 Memory Usage: 11520 KB
+2025-01-17 19:43:25 Memory Usage: 11524 KB
+2025-01-17 19:43:28 Memory Usage: 11524 KB
+2025-01-17 19:43:31 Memory Usage: 11524 KB
+2025-01-17 19:43:34 Memory Usage: 11524 KB
+2025-01-17 19:43:37 Memory Usage: 11528 KB
+2025-01-17 19:43:41 Memory Usage: 11528 KB
+2025-01-17 19:43:44 Memory Usage: 11528 KB
+2025-01-17 19:43:47 Memory Usage: 11528 KB
+2025-01-17 19:43:50 Memory Usage: 11528 KB
+2025-01-17 19:43:53 Memory Usage: 11528 KB
+2025-01-17 19:43:56 Memory Usage: 11536 KB
+2025-01-17 19:43:59 Memory Usage: 11540 KB
+2025-01-17 19:44:03 Memory Usage: 11664 KB
+2025-01-17 19:44:06 Memory Usage: 11664 KB
+2025-01-17 19:44:09 Memory Usage: 11664 KB
+2025-01-17 19:44:12 Memory Usage: 11664 KB
+2025-01-17 19:44:15 Memory Usage: 11664 KB
+2025-01-17 19:44:18 Memory Usage: 11664 KB
+2025-01-17 19:44:21 Memory Usage: 11664 KB
+2025-01-17 19:44:24 Memory Usage: 11664 KB
+2025-01-17 19:44:28 Memory Usage: 11664 KB
+2025-01-17 19:44:31 Memory Usage: 11664 KB
+2025-01-17 19:44:34 Memory Usage: 11664 KB
+2025-01-17 19:44:37 Memory Usage: 11664 KB
+2025-01-17 19:44:40 Memory Usage: 11664 KB
+2025-01-17 19:44:43 Memory Usage: 11664 KB
+2025-01-17 19:44:46 Memory Usage: 11664 KB
+2025-01-17 19:44:49 Memory Usage: 11664 KB
+2025-01-17 19:44:53 Memory Usage: 11672 KB
+2025-01-17 19:44:56 Memory Usage: 11672 KB
+2025-01-17 19:44:59 Memory Usage: 11672 KB
+2025-01-17 19:45:02 Memory Usage: 11672 KB
+2025-01-17 19:45:05 Memory Usage: 11672 KB
+2025-01-17 19:45:08 Memory Usage: 11672 KB
+2025-01-17 19:45:11 Memory Usage: 11672 KB
+2025-01-17 19:45:15 Memory Usage: 11672 KB
+2025-01-17 19:45:18 Memory Usage: 11676 KB
+2025-01-17 19:45:21 Memory Usage: 11676 KB
+2025-01-17 19:45:24 Memory Usage: 11676 KB
+2025-01-17 19:45:27 Memory Usage: 11676 KB
+2025-01-17 19:45:30 Memory Usage: 11676 KB
+2025-01-17 19:45:33 Memory Usage: 11676 KB
+2025-01-17 19:45:36 Memory Usage: 11676 KB
+2025-01-17 19:45:40 Memory Usage: 11676 KB
+2025-01-17 19:45:43 Memory Usage: 11676 KB
+2025-01-17 19:45:46 Memory Usage: 11676 KB
+2025-01-17 19:45:49 Memory Usage: 11676 KB
+2025-01-17 19:45:52 Memory Usage: 11676 KB
+2025-01-17 19:45:55 Memory Usage: 11676 KB
+2025-01-17 19:45:58 Memory Usage: 11676 KB
+2025-01-17 19:46:01 Memory Usage: 11676 KB
+2025-01-17 19:46:05 Memory Usage: 11676 KB
+2025-01-17 19:46:08 Memory Usage: 11676 KB
+2025-01-17 19:46:11 Memory Usage: 11676 KB
+2025-01-17 19:46:14 Memory Usage: 11676 KB
+2025-01-17 19:46:17 Memory Usage: 11676 KB
+2025-01-17 19:46:20 Memory Usage: 11676 KB
+2025-01-17 19:46:23 Memory Usage: 11676 KB
+2025-01-17 19:46:27 Memory Usage: 11676 KB
+2025-01-17 19:46:30 Memory Usage: 11676 KB
+2025-01-17 19:46:33 Memory Usage: 11676 KB
+2025-01-17 19:46:36 Memory Usage: 11676 KB
+2025-01-17 19:46:39 Memory Usage: 11676 KB
+2025-01-17 19:46:42 Memory Usage: 11676 KB
+2025-01-17 19:46:45 Memory Usage: 11984 KB
+2025-01-17 19:46:49 Memory Usage: 11984 KB
+2025-01-17 19:46:52 Memory Usage: 11984 KB
+2025-01-17 19:46:55 Memory Usage: 11992 KB
+2025-01-17 19:46:58 Memory Usage: 12000 KB
+2025-01-17 19:47:01 Memory Usage: 12000 KB
+2025-01-17 19:47:04 Memory Usage: 12000 KB
+2025-01-17 19:47:07 Memory Usage: 12000 KB
+2025-01-17 19:47:10 Memory Usage: 12000 KB
+2025-01-17 19:47:14 Memory Usage: 12000 KB
+2025-01-17 19:47:17 Memory Usage: 12000 KB
+2025-01-17 19:47:20 Memory Usage: 12000 KB
+2025-01-17 19:47:23 Memory Usage: 12000 KB
+2025-01-17 19:47:26 Memory Usage: 12000 KB
+2025-01-17 19:47:29 Memory Usage: 12000 KB
+2025-01-17 19:47:32 Memory Usage: 12000 KB
+2025-01-17 19:47:35 Memory Usage: 12000 KB
+2025-01-17 19:47:39 Memory Usage: 12000 KB
+2025-01-17 19:47:42 Memory Usage: 12000 KB
+2025-01-17 19:47:45 Memory Usage: 12080 KB
+2025-01-17 19:47:48 Memory Usage: 12080 KB
+2025-01-17 19:47:51 Memory Usage: 12080 KB
+2025-01-17 19:47:54 Memory Usage: 12080 KB
+2025-01-17 19:47:57 Memory Usage: 12080 KB
+2025-01-17 19:48:00 Memory Usage: 12080 KB
+2025-01-17 19:48:04 Memory Usage: 12080 KB
+2025-01-17 19:48:07 Memory Usage: 12080 KB
+2025-01-17 19:48:10 Memory Usage: 12080 KB
+2025-01-17 19:48:13 Memory Usage: 12088 KB
+2025-01-17 19:48:16 Memory Usage: 12088 KB
+2025-01-17 19:48:19 Memory Usage: 12088 KB
+2025-01-17 19:48:22 Memory Usage: 12088 KB
+2025-01-17 19:48:26 Memory Usage: 12088 KB
+2025-01-17 19:48:29 Memory Usage: 12088 KB
+2025-01-17 19:48:32 Memory Usage: 12088 KB
+2025-01-17 19:48:35 Memory Usage: 12088 KB
+2025-01-17 19:48:38 Memory Usage: 12088 KB
+2025-01-17 19:48:41 Memory Usage: 12088 KB
+2025-01-17 19:48:44 Memory Usage: 12088 KB
+2025-01-17 19:48:47 Memory Usage: 12088 KB
+2025-01-17 19:48:51 Memory Usage: 12088 KB
+2025-01-17 19:48:54 Memory Usage: 12088 KB
+2025-01-17 19:48:57 Memory Usage: 12088 KB
+2025-01-17 19:49:00 Memory Usage: 12088 KB
+2025-01-17 19:49:03 Memory Usage: 12088 KB
+2025-01-17 19:49:06 Memory Usage: 12088 KB
+2025-01-17 19:49:09 Memory Usage: 12088 KB
+2025-01-17 19:49:12 Memory Usage: 12104 KB
+2025-01-17 19:49:16 Memory Usage: 12104 KB
+2025-01-17 19:49:19 Memory Usage: 12104 KB
+2025-01-17 19:49:22 Memory Usage: 12104 KB
+2025-01-17 19:49:25 Memory Usage: 12104 KB
+2025-01-17 19:49:28 Memory Usage: 12104 KB
+2025-01-17 19:49:31 Memory Usage: 12104 KB
+2025-01-17 19:49:34 Memory Usage: 12104 KB
+2025-01-17 19:49:37 Memory Usage: 12104 KB
+2025-01-17 19:49:41 Memory Usage: 12104 KB
+2025-01-17 19:49:44 Memory Usage: 12172 KB
+2025-01-17 19:49:47 Memory Usage: 12176 KB
+2025-01-17 19:49:50 Memory Usage: 12176 KB
+2025-01-17 19:49:53 Memory Usage: 12176 KB
+2025-01-17 19:49:56 Memory Usage: 12176 KB
+2025-01-17 19:49:59 Memory Usage: 12176 KB
+2025-01-17 19:50:03 Memory Usage: 12176 KB
+2025-01-17 19:50:06 Memory Usage: 12176 KB
+2025-01-17 19:50:09 Memory Usage: 12176 KB
+2025-01-17 19:50:12 Memory Usage: 12176 KB
+2025-01-17 19:50:15 Memory Usage: 12176 KB
+2025-01-17 19:50:18 Memory Usage: 12176 KB
+2025-01-17 19:50:21 Memory Usage: 12176 KB
+2025-01-17 19:50:25 Memory Usage: 12176 KB
+2025-01-17 19:50:28 Memory Usage: 12176 KB
+2025-01-17 19:50:31 Memory Usage: 12176 KB
+2025-01-17 19:50:34 Memory Usage: 12176 KB
+2025-01-17 19:50:37 Memory Usage: 12184 KB
+2025-01-17 19:50:40 Memory Usage: 12184 KB
+2025-01-17 19:50:43 Memory Usage: 12184 KB
+2025-01-17 19:50:46 Memory Usage: 12184 KB
+2025-01-17 19:50:50 Memory Usage: 12184 KB
+2025-01-17 19:50:53 Memory Usage: 12184 KB
+2025-01-17 19:50:56 Memory Usage: 12184 KB
+2025-01-17 19:50:59 Memory Usage: 12184 KB
+2025-01-17 19:51:02 Memory Usage: 12184 KB
+2025-01-17 19:51:05 Memory Usage: 12184 KB
+2025-01-17 19:51:08 Memory Usage: 12184 KB
+2025-01-17 19:51:12 Memory Usage: 12184 KB
+2025-01-17 19:51:15 Memory Usage: 12184 KB
+2025-01-17 19:51:18 Memory Usage: 12184 KB
+2025-01-17 19:51:21 Memory Usage: 12184 KB
+2025-01-17 19:51:24 Memory Usage: 12184 KB
+2025-01-17 19:51:27 Memory Usage: 12184 KB
+2025-01-17 19:51:30 Memory Usage: 12184 KB
+2025-01-17 19:51:33 Memory Usage: 12184 KB
+2025-01-17 19:51:37 Memory Usage: 12184 KB
+2025-01-17 19:51:40 Memory Usage: 12184 KB
+2025-01-17 19:51:43 Memory Usage: 12184 KB
+2025-01-17 19:51:46 Memory Usage: 12184 KB
+2025-01-17 19:51:49 Memory Usage: 12184 KB
+2025-01-17 19:51:52 Memory Usage: 12184 KB
+2025-01-17 19:51:55 Memory Usage: 12184 KB
+2025-01-17 19:51:59 Memory Usage: 12184 KB
+2025-01-17 19:52:02 Memory Usage: 12184 KB
+2025-01-17 19:52:05 Memory Usage: 12184 KB
+2025-01-17 19:52:08 Memory Usage: 12184 KB
+2025-01-17 19:52:11 Memory Usage: 12188 KB
+2025-01-17 19:52:14 Memory Usage: 12188 KB
+2025-01-17 19:52:17 Memory Usage: 12188 KB
+2025-01-17 19:52:21 Memory Usage: 12188 KB
+2025-01-17 19:52:24 Memory Usage: 12188 KB
+2025-01-17 19:52:27 Memory Usage: 12188 KB
+2025-01-17 19:52:30 Memory Usage: 12188 KB
+2025-01-17 19:52:33 Memory Usage: 12188 KB
+2025-01-17 19:52:36 Memory Usage: 12188 KB
+2025-01-17 19:52:39 Memory Usage: 12188 KB
+2025-01-17 19:52:42 Memory Usage: 12188 KB
+2025-01-17 19:52:46 Memory Usage: 12188 KB
+2025-01-17 19:52:49 Memory Usage: 12188 KB
+2025-01-17 19:52:52 Memory Usage: 12188 KB
+2025-01-17 19:52:55 Memory Usage: 12188 KB
+2025-01-17 19:52:58 Memory Usage: 12188 KB
+2025-01-17 19:53:01 Memory Usage: 12188 KB
+2025-01-17 19:53:04 Memory Usage: 12188 KB
+2025-01-17 19:53:07 Memory Usage: 12188 KB
+2025-01-17 19:53:11 Memory Usage: 12188 KB
+2025-01-17 19:53:14 Memory Usage: 12188 KB
+2025-01-17 19:53:17 Memory Usage: 12188 KB
+2025-01-17 19:53:20 Memory Usage: 12188 KB
+2025-01-17 19:53:23 Memory Usage: 12188 KB
+2025-01-17 19:53:26 Memory Usage: 12196 KB
+2025-01-17 19:53:29 Memory Usage: 12196 KB
+2025-01-17 19:53:32 Memory Usage: 12196 KB
+2025-01-17 19:53:36 Memory Usage: 12196 KB
+2025-01-17 19:53:39 Memory Usage: 12196 KB
+2025-01-17 19:53:42 Memory Usage: 12196 KB
+2025-01-17 19:53:45 Memory Usage: 12196 KB
+2025-01-17 19:53:48 Memory Usage: 12200 KB
+2025-01-17 19:53:51 Memory Usage: 12200 KB
+2025-01-17 19:53:54 Memory Usage: 12200 KB
+2025-01-17 19:53:58 Memory Usage: 12200 KB
+2025-01-17 19:54:01 Memory Usage: 12200 KB
+2025-01-17 19:54:04 Memory Usage: 12200 KB
+2025-01-17 19:54:07 Memory Usage: 12200 KB
+2025-01-17 19:54:10 Memory Usage: 12200 KB
+2025-01-17 19:54:13 Memory Usage: 12200 KB
+2025-01-17 19:54:16 Memory Usage: 12200 KB
+2025-01-17 19:54:19 Memory Usage: 12200 KB
+2025-01-17 19:54:23 Memory Usage: 12200 KB
+2025-01-17 19:54:26 Memory Usage: 12200 KB
+2025-01-17 19:54:29 Memory Usage: 12200 KB
+2025-01-17 19:54:32 Memory Usage: 12200 KB
+2025-01-17 19:54:35 Memory Usage: 12200 KB
+2025-01-17 19:54:38 Memory Usage: 12200 KB
+2025-01-17 19:54:41 Memory Usage: 12200 KB
+2025-01-17 19:54:45 Memory Usage: 12200 KB
+2025-01-17 19:54:48 Memory Usage: 12200 KB
+2025-01-17 19:54:51 Memory Usage: 12328 KB
+2025-01-17 19:54:54 Memory Usage: 12328 KB
+2025-01-17 19:54:57 Memory Usage: 12328 KB
+2025-01-17 19:55:00 Memory Usage: 12328 KB
+2025-01-17 19:55:03 Memory Usage: 12328 KB
+2025-01-17 19:55:06 Memory Usage: 12328 KB
+2025-01-17 19:55:09 Memory Usage: 12384 KB
+2025-01-17 19:55:13 Memory Usage: 12384 KB
+2025-01-17 19:55:16 Memory Usage: 12384 KB
+2025-01-17 19:55:19 Memory Usage: 12384 KB
+2025-01-17 19:55:22 Memory Usage: 12384 KB
+2025-01-17 19:55:25 Memory Usage: 12384 KB
+2025-01-17 19:55:28 Memory Usage: 12384 KB
+2025-01-17 19:55:31 Memory Usage: 12384 KB
+2025-01-17 19:55:35 Memory Usage: 12384 KB
+2025-01-17 19:55:38 Memory Usage: 12384 KB
+2025-01-17 19:55:41 Memory Usage: 12384 KB
+2025-01-17 19:55:44 Memory Usage: 12384 KB
+2025-01-17 19:55:47 Memory Usage: 12384 KB
+2025-01-17 19:55:50 Memory Usage: 12384 KB
+2025-01-17 19:55:53 Memory Usage: 12384 KB
+2025-01-17 19:55:56 Memory Usage: 12384 KB
+2025-01-17 19:56:00 Memory Usage: 12384 KB
+2025-01-17 19:56:03 Memory Usage: 12384 KB
+2025-01-17 19:56:06 Memory Usage: 12384 KB
+2025-01-17 19:56:09 Memory Usage: 12384 KB
+2025-01-17 19:56:12 Memory Usage: 12384 KB
+2025-01-17 19:56:15 Memory Usage: 12384 KB
+2025-01-17 19:56:18 Memory Usage: 12384 KB
+2025-01-17 19:56:21 Memory Usage: 12384 KB
+2025-01-17 19:56:25 Memory Usage: 12384 KB
+2025-01-17 19:56:28 Memory Usage: 12384 KB
+2025-01-17 19:56:31 Memory Usage: 12384 KB
+2025-01-17 19:56:34 Memory Usage: 12384 KB
+2025-01-17 19:56:37 Memory Usage: 12384 KB
+2025-01-17 19:56:40 Memory Usage: 12384 KB
+2025-01-17 19:56:43 Memory Usage: 12384 KB
+2025-01-17 19:56:47 Memory Usage: 12384 KB
+2025-01-17 19:56:50 Memory Usage: 12384 KB
+2025-01-17 19:56:53 Memory Usage: 12384 KB
+2025-01-17 19:56:56 Memory Usage: 12384 KB
+2025-01-17 19:56:59 Memory Usage: 12384 KB
+2025-01-17 19:57:02 Memory Usage: 12384 KB
+2025-01-17 19:57:05 Memory Usage: 12384 KB
+2025-01-17 19:57:09 Memory Usage: 12384 KB
+2025-01-17 19:57:12 Memory Usage: 12384 KB
+2025-01-17 19:57:15 Memory Usage: 12384 KB
+2025-01-17 19:57:18 Memory Usage: 12384 KB
+2025-01-17 19:57:21 Memory Usage: 12384 KB
+2025-01-17 19:57:24 Memory Usage: 12384 KB
+2025-01-17 19:57:27 Memory Usage: 12384 KB
+2025-01-17 19:57:31 Memory Usage: 12384 KB
+2025-01-17 19:57:34 Memory Usage: 12384 KB
+2025-01-17 19:57:37 Memory Usage: 12384 KB
+2025-01-17 19:57:40 Memory Usage: 12384 KB
+2025-01-17 19:57:43 Memory Usage: 12384 KB
+2025-01-17 19:57:46 Memory Usage: 12384 KB
+2025-01-17 19:57:49 Memory Usage: 12384 KB
+2025-01-17 19:57:52 Memory Usage: 12384 KB
+2025-01-17 19:57:56 Memory Usage: 12384 KB
+2025-01-17 19:57:59 Memory Usage: 12384 KB
+2025-01-17 19:58:02 Memory Usage: 12384 KB
+2025-01-17 19:58:05 Memory Usage: 12384 KB
+2025-01-17 19:58:08 Memory Usage: 12384 KB
+2025-01-17 19:58:11 Memory Usage: 12384 KB
+2025-01-17 19:58:14 Memory Usage: 12384 KB
+2025-01-17 19:58:18 Memory Usage: 12384 KB
+2025-01-17 19:58:21 Memory Usage: 12384 KB
+2025-01-17 19:58:24 Memory Usage: 12384 KB
+2025-01-17 19:58:27 Memory Usage: 12384 KB
+2025-01-17 19:58:30 Memory Usage: 12384 KB
+2025-01-17 19:58:33 Memory Usage: 12384 KB
+2025-01-17 19:58:36 Memory Usage: 12384 KB
+2025-01-17 19:58:39 Memory Usage: 12384 KB
+2025-01-17 19:58:43 Memory Usage: 12384 KB
+2025-01-17 19:58:46 Memory Usage: 12384 KB
+2025-01-17 19:58:49 Memory Usage: 12384 KB
+2025-01-17 19:58:52 Memory Usage: 12384 KB
+2025-01-17 19:58:55 Memory Usage: 12384 KB
+2025-01-17 19:58:58 Memory Usage: 12384 KB
+2025-01-17 19:59:01 Memory Usage: 12384 KB
+2025-01-17 19:59:04 Memory Usage: 12384 KB
+2025-01-17 19:59:08 Memory Usage: 12384 KB
+2025-01-17 19:59:11 Memory Usage: 12384 KB
+2025-01-17 19:59:14 Memory Usage: 12384 KB
+2025-01-17 19:59:17 Memory Usage: 12384 KB
+2025-01-17 19:59:20 Memory Usage: 12384 KB
+2025-01-17 19:59:23 Memory Usage: 12384 KB
+2025-01-17 19:59:26 Memory Usage: 12384 KB
+2025-01-17 19:59:30 Memory Usage: 12384 KB
+2025-01-17 19:59:33 Memory Usage: 12384 KB
+2025-01-17 19:59:36 Memory Usage: 12400 KB
+2025-01-17 19:59:39 Memory Usage: 12400 KB
+2025-01-17 19:59:42 Memory Usage: 12400 KB
+2025-01-17 19:59:45 Memory Usage: 12400 KB
+2025-01-17 19:59:48 Memory Usage: 12400 KB
+2025-01-17 19:59:51 Memory Usage: 12400 KB
+2025-01-17 19:59:55 Memory Usage: 12400 KB
+2025-01-17 19:59:58 Memory Usage: 12400 KB
+2025-01-17 20:00:01 Memory Usage: 12400 KB
+2025-01-17 20:00:04 Memory Usage: 12420 KB
+2025-01-17 20:00:07 Memory Usage: 12432 KB
+2025-01-17 20:00:10 Memory Usage: 12432 KB
+2025-01-17 20:00:13 Memory Usage: 12432 KB
+2025-01-17 20:00:16 Memory Usage: 12432 KB
+2025-01-17 20:00:20 Memory Usage: 12432 KB
+2025-01-17 20:00:23 Memory Usage: 12440 KB
+2025-01-17 20:00:26 Memory Usage: 12440 KB
+2025-01-17 20:00:29 Memory Usage: 12440 KB
+2025-01-17 20:00:32 Memory Usage: 12440 KB
+2025-01-17 20:00:35 Memory Usage: 12440 KB
+2025-01-17 20:00:38 Memory Usage: 12516 KB
+2025-01-17 20:00:42 Memory Usage: 12516 KB
+2025-01-17 20:00:45 Memory Usage: 12516 KB
+2025-01-17 20:00:48 Memory Usage: 12516 KB
+2025-01-17 20:00:51 Memory Usage: 12516 KB
+2025-01-17 20:00:54 Memory Usage: 12516 KB
+2025-01-17 20:00:57 Memory Usage: 13044 KB
+2025-01-17 20:01:00 Memory Usage: 13044 KB
+2025-01-17 20:01:03 Memory Usage: 13044 KB
+2025-01-17 20:01:07 Memory Usage: 13044 KB
+2025-01-17 20:01:10 Memory Usage: 13044 KB
+2025-01-17 20:01:13 Memory Usage: 13044 KB
+2025-01-17 20:01:16 Memory Usage: 13044 KB
+2025-01-17 20:01:19 Memory Usage: 13416 KB
+2025-01-17 20:01:22 Memory Usage: 13416 KB
+2025-01-17 20:01:25 Memory Usage: 13416 KB
+2025-01-17 20:01:28 Memory Usage: 13416 KB
+2025-01-17 20:01:32 Memory Usage: 13416 KB
+2025-01-17 20:01:35 Memory Usage: 13416 KB
+2025-01-17 20:01:38 Memory Usage: 13416 KB
+2025-01-17 20:01:41 Memory Usage: 13416 KB
+2025-01-17 20:01:44 Memory Usage: 13416 KB
+2025-01-17 20:01:47 Memory Usage: 13416 KB
+2025-01-17 20:01:50 Memory Usage: 13416 KB
+2025-01-17 20:01:53 Memory Usage: 13416 KB
+2025-01-17 20:01:57 Memory Usage: 13416 KB
+2025-01-17 20:02:00 Memory Usage: 13948 KB
+2025-01-17 20:02:03 Memory Usage: 13948 KB
+2025-01-17 20:02:06 Memory Usage: 13948 KB
+2025-01-17 20:02:09 Memory Usage: 13956 KB
+2025-01-17 20:02:12 Memory Usage: 13956 KB
+2025-01-17 20:02:15 Memory Usage: 13956 KB
+2025-01-17 20:02:19 Memory Usage: 13956 KB
+2025-01-17 20:02:22 Memory Usage: 13956 KB
+2025-01-17 20:02:25 Memory Usage: 13956 KB
+2025-01-17 20:02:28 Memory Usage: 13956 KB
+2025-01-17 20:02:31 Memory Usage: 13956 KB
+2025-01-17 20:02:34 Memory Usage: 13956 KB
+2025-01-17 20:02:37 Memory Usage: 13956 KB
+2025-01-17 20:02:40 Memory Usage: 13956 KB
+2025-01-17 20:02:44 Memory Usage: 13956 KB
+2025-01-17 20:02:47 Memory Usage: 13956 KB
+2025-01-17 20:02:50 Memory Usage: 13956 KB
+2025-01-17 20:02:53 Memory Usage: 13956 KB
+2025-01-17 20:02:56 Memory Usage: 13956 KB
+2025-01-17 20:02:59 Memory Usage: 13956 KB
+2025-01-17 20:03:02 Memory Usage: 13956 KB
+2025-01-17 20:03:06 Memory Usage: 14100 KB
+2025-01-17 20:03:09 Memory Usage: 14100 KB
+2025-01-17 20:03:12 Memory Usage: 14100 KB
+2025-01-17 20:03:15 Memory Usage: 14100 KB
+2025-01-17 20:03:18 Memory Usage: 14100 KB
+2025-01-17 20:03:21 Memory Usage: 14100 KB
+2025-01-17 20:03:24 Memory Usage: 14100 KB
+2025-01-17 20:03:27 Memory Usage: 14100 KB
+2025-01-17 20:03:31 Memory Usage: 14100 KB
+2025-01-17 20:03:34 Memory Usage: 14100 KB
+2025-01-17 20:03:37 Memory Usage: 14100 KB
+2025-01-17 20:03:40 Memory Usage: 14100 KB
+2025-01-17 20:03:43 Memory Usage: 14124 KB
+2025-01-17 20:03:46 Memory Usage: 14124 KB
+2025-01-17 20:03:49 Memory Usage: 14124 KB
+2025-01-17 20:03:52 Memory Usage: 14124 KB
+2025-01-17 20:03:56 Memory Usage: 14124 KB
+2025-01-17 20:03:59 Memory Usage: 14124 KB
+2025-01-17 20:04:02 Memory Usage: 14124 KB
+2025-01-17 20:04:05 Memory Usage: 14124 KB
+2025-01-17 20:04:08 Memory Usage: 14124 KB
+2025-01-17 20:04:11 Memory Usage: 14124 KB
+2025-01-17 20:04:14 Memory Usage: 14124 KB
+2025-01-17 20:04:17 Memory Usage: 14124 KB
+2025-01-17 20:04:21 Memory Usage: 14124 KB
+2025-01-17 20:04:24 Memory Usage: 14124 KB
+2025-01-17 20:04:27 Memory Usage: 14124 KB
+2025-01-17 20:04:30 Memory Usage: 14124 KB
+2025-01-17 20:04:33 Memory Usage: 14124 KB
+2025-01-17 20:04:36 Memory Usage: 14124 KB
+2025-01-17 20:04:39 Memory Usage: 14124 KB
+2025-01-17 20:04:43 Memory Usage: 14124 KB
+2025-01-17 20:04:46 Memory Usage: 14124 KB
+2025-01-17 20:04:49 Memory Usage: 14124 KB
+2025-01-17 20:04:52 Memory Usage: 14124 KB
+2025-01-17 20:04:55 Memory Usage: 14124 KB
+2025-01-17 20:04:58 Memory Usage: 14124 KB
+2025-01-17 20:05:01 Memory Usage: 14124 KB
+2025-01-17 20:05:04 Memory Usage: 14124 KB
+2025-01-17 20:05:08 Memory Usage: 14124 KB
+2025-01-17 20:05:11 Memory Usage: 14124 KB
+2025-01-17 20:05:14 Memory Usage: 14124 KB
+2025-01-17 20:05:17 Memory Usage: 14124 KB
+2025-01-17 20:05:20 Memory Usage: 14124 KB
+2025-01-17 20:05:23 Memory Usage: 14124 KB
+2025-01-17 20:05:26 Memory Usage: 14124 KB
+2025-01-17 20:05:30 Memory Usage: 14124 KB
+2025-01-17 20:05:33 Memory Usage: 14124 KB
+2025-01-17 20:05:36 Memory Usage: 14124 KB
+2025-01-17 20:05:39 Memory Usage: 14124 KB
+2025-01-17 20:05:42 Memory Usage: 14124 KB
+2025-01-17 20:05:45 Memory Usage: 14124 KB
+2025-01-17 20:05:48 Memory Usage: 14124 KB
+2025-01-17 20:05:51 Memory Usage: 14124 KB
+2025-01-17 20:05:55 Memory Usage: 14124 KB
+2025-01-17 20:05:58 Memory Usage: 14124 KB
+2025-01-17 20:06:01 Memory Usage: 14124 KB
+2025-01-17 20:06:04 Memory Usage: 14124 KB
+2025-01-17 20:06:07 Memory Usage: 14124 KB
+2025-01-17 20:06:10 Memory Usage: 14128 KB
+2025-01-17 20:06:13 Memory Usage: 14128 KB
+2025-01-17 20:06:16 Memory Usage: 14128 KB
+2025-01-17 20:06:20 Memory Usage: 14128 KB
+2025-01-17 20:06:23 Memory Usage: 14128 KB
+2025-01-17 20:06:26 Memory Usage: 14128 KB
+2025-01-17 20:06:29 Memory Usage: 14128 KB
+2025-01-17 20:06:32 Memory Usage: 14128 KB
+2025-01-17 20:06:35 Memory Usage: 14128 KB
+2025-01-17 20:06:38 Memory Usage: 14128 KB
+2025-01-17 20:06:42 Memory Usage: 14128 KB
+2025-01-17 20:06:45 Memory Usage: 14128 KB
+2025-01-17 20:06:48 Memory Usage: 14128 KB
+2025-01-17 20:06:51 Memory Usage: 14128 KB
+2025-01-17 20:06:54 Memory Usage: 14128 KB
+2025-01-17 20:06:57 Memory Usage: 14128 KB
+2025-01-17 20:07:00 Memory Usage: 14128 KB
+2025-01-17 20:07:03 Memory Usage: 14128 KB
+2025-01-17 20:07:06 Memory Usage: 14128 KB
+2025-01-17 20:07:10 Memory Usage: 14128 KB
+2025-01-17 20:07:13 Memory Usage: 14128 KB
+2025-01-17 20:07:16 Memory Usage: 14128 KB
+2025-01-17 20:07:19 Memory Usage: 14128 KB
+2025-01-17 20:07:22 Memory Usage: 14128 KB
+2025-01-17 20:07:25 Memory Usage: 14128 KB
+Match multi abstract finished: 6
+Time for Step 2 matching: 4.001900 s
+Step 2: 6 matched patterns
+Step 2 MNI size: 6
+Step 2 matched patterns: [1,0-2,1][1,0-3,1], sup: 563
+Step 2 matched patterns: [1,0-2,0][1,0-3,1], sup: 563
+Step 2 matched patterns: [1,1-2,0][1,1-3,0], sup: 559
+Step 2 matched patterns: [1,0-2,0][1,0-3,0], sup: 572
+Step 2 matched patterns: [1,1-2,1][1,1-3,1], sup: 557
+Step 2 matched patterns: [1,1-2,0][1,1-3,1], sup: 559
+Step 2: 6 frequent patterns
+Time for Step 2: 4.005715 s
+Time for Step 2 disconnect: 0.000141 s
+Step 2: Start Candidate Patterns
+Step 2: Calc infrequent patterns
+Step 2: Calc candidate patterns
+Time for Step 2 candidate: 0.003068 s
+Step 2: 0 candidate patterns
+Automorphism calculation took 4.086230 s
+Step 3: candidate_patterns size: 22
+Step 3: candidate_pattern_labeling_map size: 22
+Pattern matching: [1-2][1-3][2-3]
+Pattern matching multi finished: [1-2][1-3][2-3], result: 4
+Pattern matching: [1-2][1-4][2-3]
+Pattern matching multi finished: [1-2][1-4][2-3], result: 10
+Pattern matching: [1-2][1-3][1-4]
+Pattern matching multi finished: [1-2][1-3][1-4], result: 8
+-------
+ENGINE: match_multi_abstract finished after 1520.74s
+Match multi abstract finished: 22
+Time for Step 3 matching: 1520.771533 s
+Step 3: 22 matched patterns
+Step 3 MNI size: 22
+Step 3 matched patterns: [1,0-2,1][1,0-3,1][2,1-3,1], sup: 554
+Step 3 matched patterns: [1,0-2,0][1,0-3,1][2,0-3,1], sup: 554
+Step 3 matched patterns: [1,0-2,0][1,0-3,0][2,0-3,0], sup: 566
+Step 3 matched patterns: [1,1-2,1][1,1-3,1][2,1-3,1], sup: 552
+Step 3 matched patterns: [1,0-2,0][1,0-4,1][2,0-3,0], sup: 561
+Step 3 matched patterns: [1,0-2,1][1,0-4,1][2,1-3,1], sup: 558
+Step 3 matched patterns: [1,1-2,1][1,1-4,1][2,1-3,0], sup: 557
+Step 3 matched patterns: [1,0-2,1][1,0-4,0][2,1-3,0], sup: 559
+Step 3 matched patterns: [1,0-2,0][1,0-4,1][2,0-3,1], sup: 561
+Step 3 matched patterns: [1,0-2,1][1,0-4,1][2,1-3,0], sup: 559
+Step 3 matched patterns: [1,1-2,1][1,1-4,1][2,1-3,1], sup: 557
+Step 3 matched patterns: [1,1-2,1][1,1-4,0][2,1-3,0], sup: 559
+Step 3 matched patterns: [1,0-2,1][1,0-4,0][2,1-3,1], sup: 559
+Step 3 matched patterns: [1,0-2,0][1,0-4,0][2,0-3,0], sup: 571
+Step 3 matched patterns: [1,0-2,0][1,0-3,0][1,0-4,1], sup: 561
+Step 3 matched patterns: [1,0-2,1][1,0-3,1][1,0-4,1], sup: 561
+Step 3 matched patterns: [1,1-2,0][1,1-3,1][1,1-4,1], sup: 553
+Step 3 matched patterns: [1,1-2,0][1,1-3,0][1,1-4,0], sup: 551
+Step 3 matched patterns: [1,0-2,0][1,0-3,1][1,0-4,1], sup: 561
+Step 3 matched patterns: [1,1-2,1][1,1-3,1][1,1-4,1], sup: 553
+Step 3 matched patterns: [1,1-2,0][1,1-3,0][1,1-4,1], sup: 553
+Step 3 matched patterns: [1,0-2,0][1,0-3,0][1,0-4,0], sup: 562
+Step 3: 22 frequent patterns
+Time for Step 3: 1520.797460 s
+Time for Step 3 disconnect: 0.000123 s
+Reach the maximum size: 3 
+22 frequent patterns: 
+[1,0-2,1][1,0-3,1][2,1-3,1]: 554
+[1,0-2,0][1,0-3,1][2,0-3,1]: 554
+[1,0-2,0][1,0-3,0][2,0-3,0]: 566
+[1,1-2,1][1,1-3,1][2,1-3,1]: 552
+[1,0-2,0][1,0-4,1][2,0-3,0]: 561
+[1,0-2,1][1,0-4,1][2,1-3,1]: 558
+[1,1-2,1][1,1-4,1][2,1-3,0]: 557
+[1,0-2,1][1,0-4,0][2,1-3,0]: 559
+[1,0-2,0][1,0-4,1][2,0-3,1]: 561
+[1,0-2,1][1,0-4,1][2,1-3,0]: 559
+[1,1-2,1][1,1-4,1][2,1-3,1]: 557
+[1,1-2,1][1,1-4,0][2,1-3,0]: 559
+[1,0-2,1][1,0-4,0][2,1-3,1]: 559
+[1,0-2,0][1,0-4,0][2,0-3,0]: 571
+[1,0-2,0][1,0-3,0][1,0-4,1]: 561
+[1,0-2,1][1,0-3,1][1,0-4,1]: 561
+[1,1-2,0][1,1-3,1][1,1-4,1]: 553
+[1,1-2,0][1,1-3,0][1,1-4,0]: 551
+[1,0-2,0][1,0-3,1][1,0-4,1]: 561
+[1,1-2,1][1,1-3,1][1,1-4,1]: 553
+[1,1-2,0][1,1-3,0][1,1-4,1]: 553
+[1,0-2,0][1,0-3,0][1,0-4,0]: 562
+
+Time for abstract matching: 1524.858640 s
+Trying naive extension
+[1,221-2,221][1,221-3,1][2,221-3,1]: 554
+[1,219-2,221][1,219-3,1][2,221-3,1]: 554
+[1,219-2,219][1,219-3,0][2,219-3,0]: 566
+[1,221-2,221][1,221-3,1][2,221-3,1]: 552
+[1,219-2,219][1,219-4,1][2,219-3,221]: 561
+[1,221-2,221][1,221-4,1][2,221-3,221]: 558
+[1,221-2,219][1,221-4,1][2,219-3,221]: 557
+[1,221-2,219][1,221-4,0][2,219-3,219]: 559
+[1,219-2,221][1,219-4,1][2,221-3,221]: 561
+[1,221-2,219][1,221-4,1][2,219-3,221]: 559
+[1,221-2,221][1,221-4,1][2,221-3,221]: 557
+[1,221-2,219][1,221-4,0][2,219-3,219]: 559
+[1,221-2,221][1,221-4,0][2,221-3,219]: 559
+[1,219-2,219][1,219-4,0][2,219-3,219]: 571
+[1,219-2,219][1,219-3,221][1,219-4,1]: 561
+[1,221-2,221][1,221-3,221][1,221-4,1]: 561
+[1,219-2,221][1,219-3,221][1,219-4,1]: 553
+[1,219-2,219][1,219-3,219][1,219-4,0]: 551
+[1,219-2,221][1,219-3,221][1,219-4,1]: 561
+[1,221-2,221][1,221-3,221][1,221-4,1]: 553
+[1,219-2,219][1,219-3,221][1,219-4,1]: 553
+[1,219-2,219][1,219-3,219][1,219-4,0]: 562
+No need to extend the frequent patterns

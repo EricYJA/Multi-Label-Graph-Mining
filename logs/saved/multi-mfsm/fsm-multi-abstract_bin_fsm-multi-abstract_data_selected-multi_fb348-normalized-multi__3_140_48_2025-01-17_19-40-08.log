@@ -1,0 +1,146 @@
+Command: bin/fsm-multi-abstract data/selected-multi/fb348-normalized-multi/ 3 140 48
+3-FSM with threshold 140
+2025-01-17 19:40:08 Memory Usage:  7208 KB
+Data graph has 224 vertices and 3192 edges
+Data graph file size: 26444 B
+Data graph body size: 6608 B
+Connectivity data loaded
+Labels loaded
+IDs loaded
+m_label_sets: 
+Label set 0 - 1 : 60 
+Label set 1 - 1 : 61 
+Label set 2 - 0 : 
+Label set 3 - 0 : 
+Label set 4 - 0 : 
+Label set 5 - 0 : 
+Label set 6 - 0 : 
+Label set 7 - 0 : 
+Label set 8 - 0 : 
+Label set 9 - 0 : 
+Label set 10 - 0 : 
+Label set 11 - 0 : 
+Label set 12 - 0 : 
+Label set 13 - 0 : 
+Label set 14 - 0 : 
+Label set 15 - 0 : 
+Label set 16 - 0 : 
+Label set 17 - 0 : 
+Label set 18 - 0 : 
+Label set 19 - 0 : 
+Label set 20 - 0 : 
+Label set 21 - 0 : 
+Label set 22 - 0 : 
+Label set 23 - 0 : 
+Label set 24 - 0 : 
+Label set 25 - 0 : 
+Label set 26 - 0 : 
+Label set 27 - 0 : 
+Label set 28 - 0 : 
+Label set 29 - 0 : 
+Label set 30 - 0 : 
+Label set 31 - 160 : 128 130 123 132 120 135 136 137 119 139 140 141 118 116 114 146 144 160 84 150 151 86 159 0 155 156 157 125 92 121 108 78 127 53 44 31 158 39 98 25 152 54 117 81 106 134 7 46 23 83 24 8 67 65 6 133 52 111 66 110 26 153 32 91 4 131 3 62 38 28 87 76 17 104 73 102 59 29 88 109 80 69 5 64 34 161 93 70 18 145 77 71 15 142 74 95 154 27 36 9 68 72 129 2 49 82 45 79 97 21 148 14 13 105 42 126 57 122 99 19 40 103 90 100 50 11 138 143 16 58 33 112 30 75 22 149 1 107 115 124 63 48 47 51 43 55 41 37 35 20 147 56 12 10 85 89 96 101 94 113 
+Data graph: data/selected-multi/fb348-normalized-multi/ estimate size: 31797 B
+#v: 224
+#e: 3192
+Label range: 1 - 161
+Automorphism calculation took 0.000019 s
+Step 1: candidate_patterns size: 0
+Step 1: candidate_pattern_labeling_map size: 0
+Pattern matching: [1-2]
+Pattern matching multi finished: [1-2], result: 3
+-------
+ENGINE: match_multi_abstract finished after 0.046608s
+Match multi abstract finished: 3
+Time for Step 1 matching: 0.088059 s
+Step 1: 3 matched patterns
+Step 1 MNI size: 3
+Step 1 matched patterns: [1,1-2,1], sup: 141
+Step 1 matched patterns: [1,0-2,0], sup: 164
+Step 1 matched patterns: [1,0-2,1], sup: 141
+Step 1: 3 frequent patterns
+Time for Step 1: 0.088120 s
+Time for Step 1 disconnect: 0.000239 s
+Step 1: Start Candidate Patterns
+Step 1: Calc infrequent patterns
+Step 1: Calc candidate patterns
+Time for Step 1 candidate: 0.000860 s
+Step 1: 0 candidate patterns
+Automorphism calculation took 0.092832 s
+Step 2: candidate_patterns size: 6
+Step 2: candidate_pattern_labeling_map size: 6
+Pattern matching: [1-2][1-3]
+Pattern matching multi finished: [1-2][1-3], result: 6
+-------
+ENGINE: match_multi_abstract finished after 0.362639s
+2025-01-17 19:40:11 Memory Usage:  8520 KB
+2025-01-17 19:40:14 Memory Usage:  8520 KB
+2025-01-17 19:40:18 Memory Usage:  8520 KB
+2025-01-17 19:40:21 Memory Usage:  8520 KB
+2025-01-17 19:40:24 Memory Usage:  8552 KB
+Match multi abstract finished: 6
+Time for Step 2 matching: 0.401992 s
+Step 2: 6 matched patterns
+Step 2 MNI size: 6
+Step 2 matched patterns: [1,0-2,1][1,0-3,1], sup: 141
+Step 2 matched patterns: [1,0-2,0][1,0-3,1], sup: 141
+Step 2 matched patterns: [1,1-2,0][1,1-3,0], sup: 137
+Step 2 matched patterns: [1,0-2,0][1,0-3,0], sup: 158
+Step 2 matched patterns: [1,1-2,1][1,1-3,1], sup: 137
+Step 2 matched patterns: [1,1-2,0][1,1-3,1], sup: 138
+Step 2: 3 frequent patterns
+Time for Step 2: 0.405677 s
+Time for Step 2 disconnect: 0.000042 s
+Step 2: Start Candidate Patterns
+Step 2: Calc infrequent patterns
+Step 2: Calc candidate patterns
+Time for Step 2 candidate: 0.002773 s
+Step 2: 0 candidate patterns
+Automorphism calculation took 0.508456 s
+Step 3: candidate_patterns size: 8
+Step 3: candidate_pattern_labeling_map size: 8
+Pattern matching: [1-2][1-3][2-3]
+Pattern matching multi finished: [1-2][1-3][2-3], result: 1
+Pattern matching: [1-2][1-4][2-3]
+Pattern matching multi finished: [1-2][1-4][2-3], result: 3
+Pattern matching: [1-2][1-3][1-4]
+Pattern matching multi finished: [1-2][1-3][1-4], result: 4
+-------
+ENGINE: match_multi_abstract finished after 16.4097s
+Match multi abstract finished: 8
+Time for Step 3 matching: 16.449606 s
+Step 3: 8 matched patterns
+Step 3 MNI size: 8
+Step 3 matched patterns: [1,0-2,0][1,0-3,0][2,0-3,0], sup: 157
+Step 3 matched patterns: [1,0-2,0][1,0-4,1][2,0-3,0], sup: 141
+Step 3 matched patterns: [1,0-2,0][1,0-4,1][2,0-3,1], sup: 141
+Step 3 matched patterns: [1,0-2,0][1,0-4,0][2,0-3,0], sup: 158
+Step 3 matched patterns: [1,0-2,0][1,0-3,0][1,0-4,1], sup: 141
+Step 3 matched patterns: [1,0-2,1][1,0-3,1][1,0-4,1], sup: 141
+Step 3 matched patterns: [1,0-2,0][1,0-3,1][1,0-4,1], sup: 141
+Step 3 matched patterns: [1,0-2,0][1,0-3,0][1,0-4,0], sup: 155
+Step 3: 8 frequent patterns
+Time for Step 3: 16.460474 s
+Time for Step 3 disconnect: 0.000047 s
+Reach the maximum size: 3 
+8 frequent patterns: 
+[1,0-2,0][1,0-3,0][2,0-3,0]: 157
+[1,0-2,0][1,0-4,1][2,0-3,0]: 141
+[1,0-2,0][1,0-4,1][2,0-3,1]: 141
+[1,0-2,0][1,0-4,0][2,0-3,0]: 158
+[1,0-2,0][1,0-3,0][1,0-4,1]: 141
+[1,0-2,1][1,0-3,1][1,0-4,1]: 141
+[1,0-2,0][1,0-3,1][1,0-4,1]: 141
+[1,0-2,0][1,0-3,0][1,0-4,0]: 155
+
+Time for abstract matching: 16.958411 s
+Trying naive extension
+[1,60-2,60][1,60-3,0][2,60-3,0]: 157
+[1,60-2,60][1,60-4,1][2,60-3,61]: 141
+[1,60-2,61][1,60-4,1][2,61-3,61]: 141
+[1,60-2,60][1,60-4,0][2,60-3,60]: 158
+[1,60-2,60][1,60-3,61][1,60-4,1]: 141
+[1,61-2,61][1,61-3,61][1,61-4,1]: 141
+[1,60-2,61][1,60-3,61][1,60-4,1]: 141
+[1,60-2,60][1,60-3,60][1,60-4,0]: 155
+No need to extend the frequent patterns

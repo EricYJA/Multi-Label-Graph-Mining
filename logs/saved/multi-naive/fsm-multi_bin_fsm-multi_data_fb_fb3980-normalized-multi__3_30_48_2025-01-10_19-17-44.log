@@ -1,0 +1,827 @@
+Command: bin/fsm-multi data/fb/fb3980-normalized-multi/ 3 30 48
+3-FSM with threshold 30
+2025-01-10 19:17:44 Memory Usage:  6288 KB
+Data graph has 52 vertices and 146 edges
+Data graph file size: 1388 B
+Data graph body size: 344 B
+Connectivity data loaded
+Labels loaded
+IDs loaded
+Data graph: data/fb/fb3980-normalized-multi/ estimate size: 3301 B
+#v: 52
+#e: 146
+Label range: 1 - 42
+TRACK:: aggreg map size: 0
+TRACK:: aggreg map size: 2249
+-------
+ENGINE: match_multi finished after 0.332202s
+Step 1: 579 matched patterns
+TRACK:: psupps size: 579
+Step 1 MNI size: 579
+Step 1 matched patterns: [1,21-2,32]
+Step 1 matched patterns: [1,29-2,38]
+Step 1 matched patterns: [1,15-2,31]
+Step 1 matched patterns: [1,2-2,18]
+Step 1 matched patterns: [1,19-2,34]
+Step 1 matched patterns: [1,6-2,21]
+Step 1 matched patterns: [1,11-2,28]
+Step 1 matched patterns: [1,28-2,41]
+Step 1 matched patterns: [1,20-2,35]
+Step 1 matched patterns: [1,16-2,32]
+Step 1 matched patterns: [1,5-2,20]
+Step 1 matched patterns: [1,8-2,26]
+Step 1 matched patterns: [1,24-2,38]
+Step 1 matched patterns: [1,18-2,30]
+Step 1 matched patterns: [1,34-2,42]
+Step 1 matched patterns: [1,10-2,24]
+Step 1 matched patterns: [1,30-2,39]
+Step 1 matched patterns: [1,15-2,15]
+Step 1 matched patterns: [1,2-2,34]
+Step 1 matched patterns: [1,7-2,9]
+Step 1 matched patterns: [1,6-2,37]
+Step 1 matched patterns: [1,11-2,12]
+Step 1 matched patterns: [1,12-2,13]
+Step 1 matched patterns: [1,5-2,36]
+Step 1 matched patterns: [1,8-2,10]
+Step 1 matched patterns: [1,3-2,38]
+Step 1 matched patterns: [1,4-2,7]
+Step 1 matched patterns: [1,13-2,42]
+Step 1 matched patterns: [1,2-2,2]
+Step 1 matched patterns: [1,7-2,41]
+Step 1 matched patterns: [1,1-2,1]
+Step 1 matched patterns: [1,8-2,42]
+Step 1 matched patterns: [1,10-2,40]
+Step 1 matched patterns: [1,3-2,6]
+Step 1 matched patterns: [1,2-2,42]
+Step 1 matched patterns: [1,17-2,21]
+Step 1 matched patterns: [1,33-2,33]
+Step 1 matched patterns: [1,21-2,24]
+Step 1 matched patterns: [1,13-2,34]
+Step 1 matched patterns: [1,15-2,23]
+Step 1 matched patterns: [1,2-2,10]
+Step 1 matched patterns: [1,7-2,33]
+Step 1 matched patterns: [1,35-2,38]
+Step 1 matched patterns: [1,6-2,13]
+Step 1 matched patterns: [1,11-2,36]
+Step 1 matched patterns: [1,36-2,39]
+Step 1 matched patterns: [1,20-2,27]
+Step 1 matched patterns: [1,16-2,24]
+Step 1 matched patterns: [1,32-2,36]
+Step 1 matched patterns: [1,5-2,12]
+Step 1 matched patterns: [1,8-2,34]
+Step 1 matched patterns: [1,34-2,34]
+Step 1 matched patterns: [1,10-2,32]
+Step 1 matched patterns: [1,22-2,25]
+Step 1 matched patterns: [1,3-2,14]
+Step 1 matched patterns: [1,14-2,35]
+Step 1 matched patterns: [1,7-2,17]
+Step 1 matched patterns: [1,6-2,29]
+Step 1 matched patterns: [1,11-2,20]
+Step 1 matched patterns: [1,12-2,21]
+Step 1 matched patterns: [1,1-2,25]
+Step 1 matched patterns: [1,5-2,28]
+Step 1 matched patterns: [1,8-2,18]
+Step 1 matched patterns: [1,40-2,42]
+Step 1 matched patterns: [1,10-2,16]
+Step 1 matched patterns: [1,3-2,30]
+Step 1 matched patterns: [1,14-2,19]
+Step 1 matched patterns: [1,25-2,27]
+Step 1 matched patterns: [1,21-2,40]
+Step 1 matched patterns: [1,29-2,30]
+Step 1 matched patterns: [1,15-2,39]
+Step 1 matched patterns: [1,19-2,42]
+Step 1 matched patterns: [1,28-2,33]
+Step 1 matched patterns: [1,16-2,40]
+Step 1 matched patterns: [1,18-2,38]
+Step 1 matched patterns: [1,17-2,33]
+Step 1 matched patterns: [1,21-2,28]
+Step 1 matched patterns: [1,15-2,35]
+Step 1 matched patterns: [1,7-2,29]
+Step 1 matched patterns: [1,19-2,30]
+Step 1 matched patterns: [1,6-2,17]
+Step 1 matched patterns: [1,11-2,24]
+Step 1 matched patterns: [1,28-2,37]
+Step 1 matched patterns: [1,1-2,21]
+Step 1 matched patterns: [1,16-2,36]
+Step 1 matched patterns: [1,5-2,16]
+Step 1 matched patterns: [1,8-2,30]
+Step 1 matched patterns: [1,24-2,42]
+Step 1 matched patterns: [1,18-2,34]
+Step 1 matched patterns: [1,10-2,28]
+Step 1 matched patterns: [1,38-2,41]
+Step 1 matched patterns: [1,3-2,18]
+Step 1 matched patterns: [1,30-2,35]
+Step 1 matched patterns: [1,17-2,17]
+Step 1 matched patterns: [1,9-2,11]
+Step 1 matched patterns: [1,15-2,19]
+Step 1 matched patterns: [1,2-2,38]
+Step 1 matched patterns: [1,7-2,13]
+Step 1 matched patterns: [1,6-2,33]
+Step 1 matched patterns: [1,16-2,20]
+Step 1 matched patterns: [1,5-2,32]
+Step 1 matched patterns: [1,8-2,14]
+Step 1 matched patterns: [1,10-2,12]
+Step 1 matched patterns: [1,3-2,34]
+Step 1 matched patterns: [1,13-2,38]
+Step 1 matched patterns: [1,2-2,6]
+Step 1 matched patterns: [1,11-2,40]
+Step 1 matched patterns: [1,12-2,41]
+Step 1 matched patterns: [1,32-2,32]
+Step 1 matched patterns: [1,14-2,39]
+Step 1 matched patterns: [1,6-2,41]
+Step 1 matched patterns: [1,5-2,40]
+Step 1 matched patterns: [1,3-2,42]
+Step 1 matched patterns: [1,2-2,14]
+Step 1 matched patterns: [1,7-2,37]
+Step 1 matched patterns: [1,6-2,9]
+Step 1 matched patterns: [1,11-2,32]
+Step 1 matched patterns: [1,12-2,33]
+Step 1 matched patterns: [1,16-2,28]
+Step 1 matched patterns: [1,5-2,8]
+Step 1 matched patterns: [1,8-2,38]
+Step 1 matched patterns: [1,34-2,38]
+Step 1 matched patterns: [1,10-2,36]
+Step 1 matched patterns: [1,3-2,10]
+Step 1 matched patterns: [1,9-2,19]
+Step 1 matched patterns: [1,2-2,30]
+Step 1 matched patterns: [1,7-2,21]
+Step 1 matched patterns: [1,6-2,25]
+Step 1 matched patterns: [1,11-2,16]
+Step 1 matched patterns: [1,12-2,17]
+Step 1 matched patterns: [1,5-2,24]
+Step 1 matched patterns: [1,8-2,22]
+Step 1 matched patterns: [1,10-2,20]
+Step 1 matched patterns: [1,14-2,15]
+Step 1 matched patterns: [1,17-2,41]
+Step 1 matched patterns: [1,21-2,36]
+Step 1 matched patterns: [1,23-2,33]
+Step 1 matched patterns: [1,19-2,38]
+Step 1 matched patterns: [1,27-2,28]
+Step 1 matched patterns: [1,28-2,29]
+Step 1 matched patterns: [1,20-2,39]
+Step 1 matched patterns: [1,24-2,34]
+Step 1 matched patterns: [1,18-2,42]
+Step 1 matched patterns: [1,4-2,21]
+Step 1 matched patterns: [1,21-2,34]
+Step 1 matched patterns: [1,13-2,28]
+Step 1 matched patterns: [1,15-2,29]
+Step 1 matched patterns: [1,31-2,41]
+Step 1 matched patterns: [1,2-2,20]
+Step 1 matched patterns: [1,7-2,23]
+Step 1 matched patterns: [1,6-2,23]
+Step 1 matched patterns: [1,27-2,38]
+Step 1 matched patterns: [1,28-2,39]
+Step 1 matched patterns: [1,20-2,33]
+Step 1 matched patterns: [1,16-2,30]
+Step 1 matched patterns: [1,8-2,24]
+Step 1 matched patterns: [1,24-2,36]
+Step 1 matched patterns: [1,3-2,20]
+Step 1 matched patterns: [1,14-2,29]
+Step 1 matched patterns: [1,4-2,37]
+Step 1 matched patterns: [1,2-2,36]
+Step 1 matched patterns: [1,7-2,7]
+Step 1 matched patterns: [1,6-2,39]
+Step 1 matched patterns: [1,5-2,38]
+Step 1 matched patterns: [1,8-2,8]
+Step 1 matched patterns: [1,10-2,10]
+Step 1 matched patterns: [1,3-2,36]
+Step 1 matched patterns: [1,4-2,5]
+Step 1 matched patterns: [1,7-2,39]
+Step 1 matched patterns: [1,6-2,7]
+Step 1 matched patterns: [1,11-2,42]
+Step 1 matched patterns: [1,5-2,6]
+Step 1 matched patterns: [1,8-2,40]
+Step 1 matched patterns: [1,10-2,42]
+Step 1 matched patterns: [1,17-2,23]
+Step 1 matched patterns: [1,9-2,33]
+Step 1 matched patterns: [1,21-2,26]
+Step 1 matched patterns: [1,13-2,36]
+Step 1 matched patterns: [1,15-2,21]
+Step 1 matched patterns: [1,2-2,12]
+Step 1 matched patterns: [1,7-2,31]
+Step 1 matched patterns: [1,19-2,24]
+Step 1 matched patterns: [1,35-2,36]
+Step 1 matched patterns: [1,6-2,15]
+Step 1 matched patterns: [1,11-2,34]
+Step 1 matched patterns: [1,20-2,25]
+Step 1 matched patterns: [1,5-2,14]
+Step 1 matched patterns: [1,8-2,32]
+Step 1 matched patterns: [1,34-2,36]
+Step 1 matched patterns: [1,10-2,34]
+Step 1 matched patterns: [1,22-2,27]
+Step 1 matched patterns: [1,38-2,39]
+Step 1 matched patterns: [1,3-2,12]
+Step 1 matched patterns: [1,9-2,17]
+Step 1 matched patterns: [1,41-2,41]
+Step 1 matched patterns: [1,13-2,20]
+Step 1 matched patterns: [1,2-2,28]
+Step 1 matched patterns: [1,7-2,15]
+Step 1 matched patterns: [1,6-2,31]
+Step 1 matched patterns: [1,11-2,18]
+Step 1 matched patterns: [1,12-2,19]
+Step 1 matched patterns: [1,1-2,27]
+Step 1 matched patterns: [1,5-2,30]
+Step 1 matched patterns: [1,8-2,16]
+Step 1 matched patterns: [1,40-2,40]
+Step 1 matched patterns: [1,10-2,18]
+Step 1 matched patterns: [1,3-2,28]
+Step 1 matched patterns: [1,14-2,21]
+Step 1 matched patterns: [1,17-2,39]
+Step 1 matched patterns: [1,21-2,42]
+Step 1 matched patterns: [1,29-2,32]
+Step 1 matched patterns: [1,19-2,40]
+Step 1 matched patterns: [1,28-2,31]
+Step 1 matched patterns: [1,20-2,41]
+Step 1 matched patterns: [1,16-2,38]
+Step 1 matched patterns: [1,24-2,28]
+Step 1 matched patterns: [1,18-2,40]
+Step 1 matched patterns: [1,30-2,33]
+Step 1 matched patterns: [1,21-2,30]
+Step 1 matched patterns: [1,13-2,24]
+Step 1 matched patterns: [1,29-2,36]
+Step 1 matched patterns: [1,15-2,33]
+Step 1 matched patterns: [1,2-2,24]
+Step 1 matched patterns: [1,19-2,28]
+Step 1 matched patterns: [1,6-2,19]
+Step 1 matched patterns: [1,28-2,35]
+Step 1 matched patterns: [1,36-2,41]
+Step 1 matched patterns: [1,20-2,29]
+Step 1 matched patterns: [1,16-2,34]
+Step 1 matched patterns: [1,5-2,18]
+Step 1 matched patterns: [1,8-2,28]
+Step 1 matched patterns: [1,24-2,40]
+Step 1 matched patterns: [1,10-2,30]
+Step 1 matched patterns: [1,3-2,16]
+Step 1 matched patterns: [1,17-2,19]
+Step 1 matched patterns: [1,15-2,17]
+Step 1 matched patterns: [1,2-2,40]
+Step 1 matched patterns: [1,7-2,11]
+Step 1 matched patterns: [1,6-2,35]
+Step 1 matched patterns: [1,16-2,18]
+Step 1 matched patterns: [1,5-2,34]
+Step 1 matched patterns: [1,8-2,12]
+Step 1 matched patterns: [1,18-2,20]
+Step 1 matched patterns: [1,10-2,14]
+Step 1 matched patterns: [1,3-2,32]
+Step 1 matched patterns: [1,25-2,25]
+Step 1 matched patterns: [1,13-2,40]
+Step 1 matched patterns: [1,2-2,8]
+Step 1 matched patterns: [1,11-2,38]
+Step 1 matched patterns: [1,24-2,24]
+Step 1 matched patterns: [1,5-2,42]
+Step 1 matched patterns: [1,3-2,40]
+Step 1 matched patterns: [1,21-2,22]
+Step 1 matched patterns: [1,13-2,32]
+Step 1 matched patterns: [1,2-2,16]
+Step 1 matched patterns: [1,7-2,35]
+Step 1 matched patterns: [1,19-2,20]
+Step 1 matched patterns: [1,6-2,11]
+Step 1 matched patterns: [1,11-2,30]
+Step 1 matched patterns: [1,20-2,21]
+Step 1 matched patterns: [1,32-2,38]
+Step 1 matched patterns: [1,5-2,10]
+Step 1 matched patterns: [1,8-2,36]
+Step 1 matched patterns: [1,18-2,28]
+Step 1 matched patterns: [1,34-2,40]
+Step 1 matched patterns: [1,10-2,38]
+Step 1 matched patterns: [1,3-2,8]
+Step 1 matched patterns: [1,9-2,21]
+Step 1 matched patterns: [1,13-2,16]
+Step 1 matched patterns: [1,2-2,32]
+Step 1 matched patterns: [1,7-2,19]
+Step 1 matched patterns: [1,6-2,27]
+Step 1 matched patterns: [1,11-2,14]
+Step 1 matched patterns: [1,12-2,15]
+Step 1 matched patterns: [1,8-2,20]
+Step 1 matched patterns: [1,3-2,24]
+Step 1 matched patterns: [1,14-2,17]
+Step 1 matched patterns: [1,21-2,38]
+Step 1 matched patterns: [1,15-2,41]
+Step 1 matched patterns: [1,19-2,36]
+Step 1 matched patterns: [1,20-2,37]
+Step 1 matched patterns: [1,16-2,42]
+Step 1 matched patterns: [1,24-2,32]
+Step 1 matched patterns: [1,22-2,39]
+Step 1 matched patterns: [1,17-2,30]
+Step 1 matched patterns: [1,33-2,42]
+Step 1 matched patterns: [1,21-2,33]
+Step 1 matched patterns: [1,29-2,39]
+Step 1 matched patterns: [1,15-2,32]
+Step 1 matched patterns: [1,2-2,17]
+Step 1 matched patterns: [1,23-2,38]
+Step 1 matched patterns: [1,19-2,35]
+Step 1 matched patterns: [1,6-2,20]
+Step 1 matched patterns: [1,11-2,29]
+Step 1 matched patterns: [1,12-2,28]
+Step 1 matched patterns: [1,28-2,40]
+Step 1 matched patterns: [1,20-2,34]
+Step 1 matched patterns: [1,16-2,31]
+Step 1 matched patterns: [1,5-2,21]
+Step 1 matched patterns: [1,8-2,25]
+Step 1 matched patterns: [1,34-2,41]
+Step 1 matched patterns: [1,10-2,23]
+Step 1 matched patterns: [1,3-2,23]
+Step 1 matched patterns: [1,30-2,38]
+Step 1 matched patterns: [1,15-2,16]
+Step 1 matched patterns: [1,2-2,33]
+Step 1 matched patterns: [1,7-2,10]
+Step 1 matched patterns: [1,19-2,19]
+Step 1 matched patterns: [1,6-2,36]
+Step 1 matched patterns: [1,11-2,13]
+Step 1 matched patterns: [1,12-2,12]
+Step 1 matched patterns: [1,5-2,37]
+Step 1 matched patterns: [1,8-2,9]
+Step 1 matched patterns: [1,3-2,39]
+Step 1 matched patterns: [1,4-2,6]
+Step 1 matched patterns: [1,9-2,40]
+Step 1 matched patterns: [1,7-2,42]
+Step 1 matched patterns: [1,5-2,5]
+Step 1 matched patterns: [1,8-2,41]
+Step 1 matched patterns: [1,10-2,39]
+Step 1 matched patterns: [1,3-2,7]
+Step 1 matched patterns: [1,2-2,41]
+Step 1 matched patterns: [1,33-2,34]
+Step 1 matched patterns: [1,21-2,25]
+Step 1 matched patterns: [1,37-2,37]
+Step 1 matched patterns: [1,13-2,35]
+Step 1 matched patterns: [1,15-2,24]
+Step 1 matched patterns: [1,31-2,36]
+Step 1 matched patterns: [1,2-2,9]
+Step 1 matched patterns: [1,7-2,34]
+Step 1 matched patterns: [1,35-2,39]
+Step 1 matched patterns: [1,6-2,12]
+Step 1 matched patterns: [1,12-2,36]
+Step 1 matched patterns: [1,36-2,38]
+Step 1 matched patterns: [1,20-2,26]
+Step 1 matched patterns: [1,32-2,35]
+Step 1 matched patterns: [1,5-2,13]
+Step 1 matched patterns: [1,8-2,33]
+Step 1 matched patterns: [1,18-2,21]
+Step 1 matched patterns: [1,10-2,31]
+Step 1 matched patterns: [1,3-2,15]
+Step 1 matched patterns: [1,7-2,18]
+Step 1 matched patterns: [1,6-2,28]
+Step 1 matched patterns: [1,11-2,21]
+Step 1 matched patterns: [1,12-2,20]
+Step 1 matched patterns: [1,1-2,26]
+Step 1 matched patterns: [1,5-2,29]
+Step 1 matched patterns: [1,8-2,17]
+Step 1 matched patterns: [1,10-2,15]
+Step 1 matched patterns: [1,3-2,31]
+Step 1 matched patterns: [1,17-2,38]
+Step 1 matched patterns: [1,21-2,41]
+Step 1 matched patterns: [1,29-2,31]
+Step 1 matched patterns: [1,15-2,40]
+Step 1 matched patterns: [1,28-2,32]
+Step 1 matched patterns: [1,16-2,39]
+Step 1 matched patterns: [1,24-2,29]
+Step 1 matched patterns: [1,26-2,27]
+Step 1 matched patterns: [1,30-2,30]
+Step 1 matched patterns: [1,17-2,34]
+Step 1 matched patterns: [1,9-2,28]
+Step 1 matched patterns: [1,21-2,29]
+Step 1 matched patterns: [1,29-2,35]
+Step 1 matched patterns: [1,15-2,36]
+Step 1 matched patterns: [1,2-2,21]
+Step 1 matched patterns: [1,7-2,30]
+Step 1 matched patterns: [1,6-2,16]
+Step 1 matched patterns: [1,12-2,24]
+Step 1 matched patterns: [1,28-2,36]
+Step 1 matched patterns: [1,1-2,22]
+Step 1 matched patterns: [1,36-2,42]
+Step 1 matched patterns: [1,20-2,30]
+Step 1 matched patterns: [1,16-2,35]
+Step 1 matched patterns: [1,5-2,17]
+Step 1 matched patterns: [1,8-2,29]
+Step 1 matched patterns: [1,24-2,41]
+Step 1 matched patterns: [1,18-2,33]
+Step 1 matched patterns: [1,22-2,28]
+Step 1 matched patterns: [1,38-2,40]
+Step 1 matched patterns: [1,3-2,19]
+Step 1 matched patterns: [1,30-2,34]
+Step 1 matched patterns: [1,17-2,18]
+Step 1 matched patterns: [1,9-2,12]
+Step 1 matched patterns: [1,15-2,20]
+Step 1 matched patterns: [1,7-2,14]
+Step 1 matched patterns: [1,6-2,32]
+Step 1 matched patterns: [1,16-2,19]
+Step 1 matched patterns: [1,5-2,33]
+Step 1 matched patterns: [1,8-2,13]
+Step 1 matched patterns: [1,10-2,11]
+Step 1 matched patterns: [1,3-2,35]
+Step 1 matched patterns: [1,31-2,32]
+Step 1 matched patterns: [1,2-2,5]
+Step 1 matched patterns: [1,11-2,41]
+Step 1 matched patterns: [1,12-2,40]
+Step 1 matched patterns: [1,1-2,6]
+Step 1 matched patterns: [1,3-2,3]
+Step 1 matched patterns: [1,14-2,38]
+Step 1 matched patterns: [1,6-2,40]
+Step 1 matched patterns: [1,5-2,41]
+Step 1 matched patterns: [1,33-2,38]
+Step 1 matched patterns: [1,21-2,21]
+Step 1 matched patterns: [1,13-2,31]
+Step 1 matched patterns: [1,15-2,28]
+Step 1 matched patterns: [1,2-2,13]
+Step 1 matched patterns: [1,7-2,38]
+Step 1 matched patterns: [1,19-2,23]
+Step 1 matched patterns: [1,6-2,8]
+Step 1 matched patterns: [1,11-2,33]
+Step 1 matched patterns: [1,20-2,22]
+Step 1 matched patterns: [1,5-2,9]
+Step 1 matched patterns: [1,8-2,37]
+Step 1 matched patterns: [1,10-2,35]
+Step 1 matched patterns: [1,3-2,11]
+Step 1 matched patterns: [1,14-2,30]
+Step 1 matched patterns: [1,30-2,42]
+Step 1 matched patterns: [1,13-2,15]
+Step 1 matched patterns: [1,2-2,29]
+Step 1 matched patterns: [1,6-2,24]
+Step 1 matched patterns: [1,11-2,17]
+Step 1 matched patterns: [1,12-2,16]
+Step 1 matched patterns: [1,8-2,21]
+Step 1 matched patterns: [1,10-2,19]
+Step 1 matched patterns: [1,14-2,14]
+Step 1 matched patterns: [1,17-2,42]
+Step 1 matched patterns: [1,21-2,37]
+Step 1 matched patterns: [1,23-2,34]
+Step 1 matched patterns: [1,19-2,39]
+Step 1 matched patterns: [1,28-2,28]
+Step 1 matched patterns: [1,20-2,38]
+Step 1 matched patterns: [1,24-2,33]
+Step 1 matched patterns: [1,17-2,32]
+Step 1 matched patterns: [1,4-2,20]
+Step 1 matched patterns: [1,21-2,35]
+Step 1 matched patterns: [1,13-2,29]
+Step 1 matched patterns: [1,29-2,41]
+Step 1 matched patterns: [1,15-2,30]
+Step 1 matched patterns: [1,2-2,19]
+Step 1 matched patterns: [1,7-2,24]
+Step 1 matched patterns: [1,23-2,36]
+Step 1 matched patterns: [1,19-2,33]
+Step 1 matched patterns: [1,6-2,22]
+Step 1 matched patterns: [1,27-2,39]
+Step 1 matched patterns: [1,28-2,38]
+Step 1 matched patterns: [1,1-2,20]
+Step 1 matched patterns: [1,20-2,32]
+Step 1 matched patterns: [1,16-2,29]
+Step 1 matched patterns: [1,32-2,41]
+Step 1 matched patterns: [1,5-2,23]
+Step 1 matched patterns: [1,8-2,23]
+Step 1 matched patterns: [1,24-2,35]
+Step 1 matched patterns: [1,3-2,21]
+Step 1 matched patterns: [1,14-2,28]
+Step 1 matched patterns: [1,30-2,40]
+Step 1 matched patterns: [1,9-2,10]
+Step 1 matched patterns: [1,13-2,13]
+Step 1 matched patterns: [1,2-2,35]
+Step 1 matched patterns: [1,7-2,8]
+Step 1 matched patterns: [1,6-2,38]
+Step 1 matched patterns: [1,11-2,11]
+Step 1 matched patterns: [1,5-2,39]
+Step 1 matched patterns: [1,9-2,42]
+Step 1 matched patterns: [1,4-2,4]
+Step 1 matched patterns: [1,2-2,3]
+Step 1 matched patterns: [1,7-2,40]
+Step 1 matched patterns: [1,6-2,6]
+Step 1 matched patterns: [1,12-2,42]
+Step 1 matched patterns: [1,5-2,7]
+Step 1 matched patterns: [1,8-2,39]
+Step 1 matched patterns: [1,10-2,41]
+Step 1 matched patterns: [1,3-2,5]
+Step 1 matched patterns: [1,17-2,24]
+Step 1 matched patterns: [1,33-2,36]
+Step 1 matched patterns: [1,9-2,34]
+Step 1 matched patterns: [1,21-2,27]
+Step 1 matched patterns: [1,2-2,11]
+Step 1 matched patterns: [1,7-2,32]
+Step 1 matched patterns: [1,6-2,14]
+Step 1 matched patterns: [1,11-2,35]
+Step 1 matched patterns: [1,12-2,34]
+Step 1 matched patterns: [1,36-2,36]
+Step 1 matched patterns: [1,20-2,24]
+Step 1 matched patterns: [1,16-2,21]
+Step 1 matched patterns: [1,5-2,15]
+Step 1 matched patterns: [1,8-2,31]
+Step 1 matched patterns: [1,10-2,33]
+Step 1 matched patterns: [1,22-2,26]
+Step 1 matched patterns: [1,38-2,38]
+Step 1 matched patterns: [1,3-2,13]
+Step 1 matched patterns: [1,14-2,36]
+Step 1 matched patterns: [1,4-2,28]
+Step 1 matched patterns: [1,9-2,18]
+Step 1 matched patterns: [1,41-2,42]
+Step 1 matched patterns: [1,13-2,21]
+Step 1 matched patterns: [1,7-2,16]
+Step 1 matched patterns: [1,6-2,30]
+Step 1 matched patterns: [1,11-2,19]
+Step 1 matched patterns: [1,12-2,18]
+Step 1 matched patterns: [1,5-2,31]
+Step 1 matched patterns: [1,8-2,15]
+Step 1 matched patterns: [1,10-2,17]
+Step 1 matched patterns: [1,3-2,29]
+Step 1 matched patterns: [1,14-2,20]
+Step 1 matched patterns: [1,17-2,40]
+Step 1 matched patterns: [1,15-2,38]
+Step 1 matched patterns: [1,23-2,28]
+Step 1 matched patterns: [1,28-2,30]
+Step 1 matched patterns: [1,20-2,40]
+Step 1 matched patterns: [1,17-2,36]
+Step 1 matched patterns: [1,9-2,30]
+Step 1 matched patterns: [1,21-2,31]
+Step 1 matched patterns: [1,15-2,34]
+Step 1 matched patterns: [1,2-2,23]
+Step 1 matched patterns: [1,7-2,28]
+Step 1 matched patterns: [1,23-2,40]
+Step 1 matched patterns: [1,19-2,29]
+Step 1 matched patterns: [1,35-2,41]
+Step 1 matched patterns: [1,6-2,18]
+Step 1 matched patterns: [1,11-2,23]
+Step 1 matched patterns: [1,28-2,34]
+Step 1 matched patterns: [1,36-2,40]
+Step 1 matched patterns: [1,20-2,28]
+Step 1 matched patterns: [1,16-2,33]
+Step 1 matched patterns: [1,5-2,19]
+Step 1 matched patterns: [1,8-2,27]
+Step 1 matched patterns: [1,24-2,39]
+Step 1 matched patterns: [1,10-2,29]
+Step 1 matched patterns: [1,38-2,42]
+Step 1 matched patterns: [1,3-2,17]
+Step 1 matched patterns: [1,30-2,36]
+Step 1 matched patterns: [1,17-2,20]
+Step 1 matched patterns: [1,2-2,39]
+Step 1 matched patterns: [1,7-2,12]
+Step 1 matched patterns: [1,6-2,34]
+Step 1 matched patterns: [1,16-2,17]
+Step 1 matched patterns: [1,5-2,35]
+Step 1 matched patterns: [1,8-2,11]
+Step 1 matched patterns: [1,18-2,19]
+Step 1 matched patterns: [1,10-2,13]
+Step 1 matched patterns: [1,3-2,33]
+Step 1 matched patterns: [1,25-2,26]
+Step 1 matched patterns: [1,13-2,41]
+Step 1 matched patterns: [1,2-2,7]
+Step 1 matched patterns: [1,11-2,39]
+Step 1 matched patterns: [1,12-2,38]
+Step 1 matched patterns: [1,1-2,8]
+Step 1 matched patterns: [1,6-2,42]
+Step 1 matched patterns: [1,3-2,41]
+Step 1 matched patterns: [1,17-2,28]
+Step 1 matched patterns: [1,33-2,40]
+Step 1 matched patterns: [1,9-2,38]
+Step 1 matched patterns: [1,4-2,8]
+Step 1 matched patterns: [1,21-2,23]
+Step 1 matched patterns: [1,13-2,33]
+Step 1 matched patterns: [1,31-2,38]
+Step 1 matched patterns: [1,2-2,15]
+Step 1 matched patterns: [1,7-2,36]
+Step 1 matched patterns: [1,19-2,21]
+Step 1 matched patterns:2025-01-10 19:17:47 Memory Usage: 202844 KB
+ [1,6-2,10]
+Step 1 matched patterns: [1,12-2,30]
+Step 1 matched patterns: [1,28-2,42]
+Step 1 matched patterns: [1,20-2,20]
+Step 1 matched patterns: [1,5-2,11]
+Step 1 matched patterns: [1,8-2,35]
+Step 1 matched patterns: [1,3-2,9]
+Step 1 matched patterns: [1,13-2,17]
+Step 1 matched patterns: [1,2-2,31]
+Step 1 matched patterns: [1,7-2,20]
+Step 1 matched patterns: [1,11-2,15]
+Step 1 matched patterns: [1,8-2,19]
+Step 1 matched patterns: [1,10-2,21]
+Step 1 matched patterns: [1,21-2,39]
+Step 1 matched patterns: [1,29-2,29]
+Step 1 matched patterns: [1,15-2,42]
+Step 1 matched patterns: [1,27-2,27]
+Step 1 matched patterns: [1,20-2,36]
+Step 1 matched patterns: [1,16-2,41]
+Step 1 matched patterns: [1,24-2,31]
+Step 1 matched patterns: [1,22-2,38]
+Step 1: 3 frequent patterns
+Time for Step 1: 0.360445 s
+Step 1: 6 candidate patterns
+TRACK:: aggreg map size: 0
+TRACK:: aggreg map size: 192
+-------
+ENGINE: match_multi finished after 5.73473s
+2025-01-10 19:17:50 Memory Usage: 251992 KB
+2025-01-10 19:17:53 Memory Usage: 1113820 KB
+2025-01-10 19:17:56 Memory Usage: 2003952 KB
+2025-01-10 19:17:59 Memory Usage: 2856388 KB
+2025-01-10 19:18:02 Memory Usage: 3692416 KB
+2025-01-10 19:18:05 Memory Usage: 4499680 KB
+2025-01-10 19:18:08 Memory Usage: 5239272 KB
+2025-01-10 19:18:11 Memory Usage: 5962124 KB
+2025-01-10 19:18:14 Memory Usage: 6632472 KB
+2025-01-10 19:18:18 Memory Usage: 7249512 KB
+2025-01-10 19:18:21 Memory Usage: 7855020 KB
+2025-01-10 19:18:24 Memory Usage: 8454864 KB
+2025-01-10 19:18:27 Memory Usage: 9026560 KB
+2025-01-10 19:18:30 Memory Usage: 9601504 KB
+2025-01-10 19:18:33 Memory Usage: 10068220 KB
+2025-01-10 19:18:36 Memory Usage: 10470156 KB
+2025-01-10 19:18:39 Memory Usage: 10860208 KB
+2025-01-10 19:18:42 Memory Usage: 11227460 KB
+2025-01-10 19:18:45 Memory Usage: 11573684 KB
+2025-01-10 19:18:49 Memory Usage: 11912604 KB
+2025-01-10 19:18:52 Memory Usage: 12224360 KB
+2025-01-10 19:18:55 Memory Usage: 12549908 KB
+2025-01-10 19:18:58 Memory Usage: 12868900 KB
+2025-01-10 19:19:01 Memory Usage: 13186012 KB
+2025-01-10 19:19:04 Memory Usage: 13455412 KB
+2025-01-10 19:19:07 Memory Usage: 13707408 KB
+2025-01-10 19:19:10 Memory Usage: 13953100 KB
+2025-01-10 19:19:14 Memory Usage: 14192904 KB
+2025-01-10 19:19:17 Memory Usage: 14422948 KB
+2025-01-10 19:19:20 Memory Usage: 14669092 KB
+2025-01-10 19:19:23 Memory Usage: 14924576 KB
+2025-01-10 19:19:26 Memory Usage: 15135948 KB
+2025-01-10 19:19:29 Memory Usage: 15383220 KB
+2025-01-10 19:19:32 Memory Usage: 15609856 KB
+2025-01-10 19:19:35 Memory Usage: 15782672 KB
+2025-01-10 19:19:39 Memory Usage: 15952308 KB
+2025-01-10 19:19:42 Memory Usage: 16118488 KB
+2025-01-10 19:19:45 Memory Usage: 16256244 KB
+2025-01-10 19:19:48 Memory Usage: 16381588 KB
+2025-01-10 19:19:51 Memory Usage: 16489864 KB
+2025-01-10 19:19:54 Memory Usage: 16586112 KB
+2025-01-10 19:19:57 Memory Usage: 16678448 KB
+2025-01-10 19:20:00 Memory Usage: 16753640 KB
+2025-01-10 19:20:04 Memory Usage: 16827832 KB
+2025-01-10 19:20:07 Memory Usage: 16912576 KB
+2025-01-10 19:20:10 Memory Usage: 16993424 KB
+2025-01-10 19:20:13 Memory Usage: 17040668 KB
+2025-01-10 19:20:16 Memory Usage: 17068108 KB
+2025-01-10 19:20:19 Memory Usage: 17100152 KB
+2025-01-10 19:20:22 Memory Usage: 17130800 KB
+2025-01-10 19:20:25 Memory Usage: 17161776 KB
+2025-01-10 19:20:29 Memory Usage: 17190948 KB
+2025-01-10 19:20:32 Memory Usage: 17221400 KB
+2025-01-10 19:20:35 Memory Usage: 17251084 KB
+2025-01-10 19:20:38 Memory Usage: 17279152 KB
+2025-01-10 19:20:41 Memory Usage: 17307840 KB
+2025-01-10 19:20:44 Memory Usage: 17336052 KB
+2025-01-10 19:20:47 Memory Usage: 17364556 KB
+2025-01-10 19:20:51 Memory Usage: 17770752 KB
+2025-01-10 19:20:54 Memory Usage: 18135348 KB
+2025-01-10 19:20:57 Memory Usage: 18434864 KB
+2025-01-10 19:21:00 Memory Usage: 18645624 KB
+2025-01-10 19:21:03 Memory Usage: 18853256 KB
+2025-01-10 19:21:06 Memory Usage: 19046872 KB
+2025-01-10 19:21:09 Memory Usage: 19233732 KB
+2025-01-10 19:21:12 Memory Usage: 19388192 KB
+2025-01-10 19:21:15 Memory Usage: 19525504 KB
+2025-01-10 19:21:18 Memory Usage: 19652232 KB
+2025-01-10 19:21:22 Memory Usage: 19772644 KB
+2025-01-10 19:21:25 Memory Usage: 19881496 KB
+2025-01-10 19:21:28 Memory Usage: 19978404 KB
+2025-01-10 19:21:31 Memory Usage: 20071856 KB
+2025-01-10 19:21:34 Memory Usage: 20153080 KB
+2025-01-10 19:21:37 Memory Usage: 20234852 KB
+2025-01-10 19:21:40 Memory Usage: 20309576 KB
+2025-01-10 19:21:43 Memory Usage: 20361064 KB
+2025-01-10 19:21:46 Memory Usage: 20420144 KB
+2025-01-10 19:21:50 Memory Usage: 20472336 KB
+2025-01-10 19:21:53 Memory Usage: 20520248 KB
+2025-01-10 19:21:56 Memory Usage: 20558944 KB
+2025-01-10 19:21:59 Memory Usage: 20595700 KB
+2025-01-10 19:22:02 Memory Usage: 20631072 KB
+2025-01-10 19:22:05 Memory Usage: 20671076 KB
+2025-01-10 19:22:08 Memory Usage: 20709804 KB
+2025-01-10 19:22:12 Memory Usage: 20746320 KB
+2025-01-10 19:22:15 Memory Usage: 20782232 KB
+2025-01-10 19:22:18 Memory Usage: 20821972 KB
+2025-01-10 19:22:21 Memory Usage: 20857896 KB
+2025-01-10 19:22:24 Memory Usage: 20890744 KB
+2025-01-10 19:22:27 Memory Usage: 20918452 KB
+2025-01-10 19:22:30 Memory Usage: 20951512 KB
+2025-01-10 19:22:33 Memory Usage: 20986552 KB
+2025-01-10 19:22:36 Memory Usage: 21020084 KB
+2025-01-10 19:22:40 Memory Usage: 21062052 KB
+2025-01-10 19:22:43 Memory Usage: 21099224 KB
+2025-01-10 19:22:46 Memory Usage: 21137304 KB
+2025-01-10 19:22:49 Memory Usage: 21173352 KB
+2025-01-10 19:22:52 Memory Usage: 21208956 KB
+2025-01-10 19:22:55 Memory Usage: 21251432 KB
+2025-01-10 19:22:58 Memory Usage: 21291504 KB
+2025-01-10 19:23:02 Memory Usage: 21319772 KB
+2025-01-10 19:23:05 Memory Usage: 21351428 KB
+2025-01-10 19:23:08 Memory Usage: 21386428 KB
+2025-01-10 19:23:11 Memory Usage: 21422816 KB
+2025-01-10 19:23:14 Memory Usage: 21457332 KB
+2025-01-10 19:23:17 Memory Usage: 21492984 KB
+2025-01-10 19:23:20 Memory Usage: 21525512 KB
+2025-01-10 19:23:23 Memory Usage: 21564076 KB
+2025-01-10 19:23:27 Memory Usage: 21601612 KB
+2025-01-10 19:23:30 Memory Usage: 21639068 KB
+2025-01-10 19:23:33 Memory Usage: 21672876 KB
+2025-01-10 19:23:36 Memory Usage: 21706524 KB
+2025-01-10 19:23:39 Memory Usage: 21740756 KB
+2025-01-10 19:23:42 Memory Usage: 21777356 KB
+2025-01-10 19:23:45 Memory Usage: 21816952 KB
+2025-01-10 19:23:48 Memory Usage: 21855628 KB
+2025-01-10 19:23:52 Memory Usage: 21889260 KB
+2025-01-10 19:23:55 Memory Usage: 21926988 KB
+2025-01-10 19:23:58 Memory Usage: 21961148 KB
+2025-01-10 19:24:01 Memory Usage: 21994384 KB
+2025-01-10 19:24:04 Memory Usage: 22032572 KB
+2025-01-10 19:24:07 Memory Usage: 22069600 KB
+2025-01-10 19:24:11 Memory Usage: 22102252 KB
+2025-01-10 19:24:14 Memory Usage: 22137940 KB
+2025-01-10 19:24:17 Memory Usage: 22173236 KB
+2025-01-10 19:24:20 Memory Usage: 22207908 KB
+2025-01-10 19:24:23 Memory Usage: 22240592 KB
+2025-01-10 19:24:26 Memory Usage: 22278408 KB
+2025-01-10 19:24:29 Memory Usage: 22313740 KB
+2025-01-10 19:24:32 Memory Usage: 22346468 KB
+2025-01-10 19:24:36 Memory Usage: 22380344 KB
+2025-01-10 19:24:39 Memory Usage: 22417396 KB
+2025-01-10 19:24:42 Memory Usage: 22452832 KB
+2025-01-10 19:24:45 Memory Usage: 22488380 KB
+2025-01-10 19:24:48 Memory Usage: 22520412 KB
+2025-01-10 19:24:51 Memory Usage: 22556468 KB
+2025-01-10 19:24:54 Memory Usage: 22599496 KB
+2025-01-10 19:24:57 Memory Usage: 22635620 KB
+2025-01-10 19:25:01 Memory Usage: 22669104 KB
+2025-01-10 19:25:04 Memory Usage: 22701072 KB
+2025-01-10 19:25:07 Memory Usage: 22734988 KB
+2025-01-10 19:25:10 Memory Usage: 22770880 KB
+2025-01-10 19:25:13 Memory Usage: 22806384 KB
+2025-01-10 19:25:16 Memory Usage: 22837112 KB
+2025-01-10 19:25:19 Memory Usage: 22871508 KB
+2025-01-10 19:25:22 Memory Usage: 22903736 KB
+2025-01-10 19:25:25 Memory Usage: 22939304 KB
+2025-01-10 19:25:29 Memory Usage: 22980856 KB
+2025-01-10 19:25:32 Memory Usage: 23014600 KB
+2025-01-10 19:25:35 Memory Usage: 23050564 KB
+2025-01-10 19:25:38 Memory Usage: 23087736 KB
+2025-01-10 19:25:41 Memory Usage: 23123916 KB
+2025-01-10 19:25:44 Memory Usage: 23148796 KB
+2025-01-10 19:25:47 Memory Usage: 23168764 KB
+2025-01-10 19:25:50 Memory Usage: 23188524 KB
+2025-01-10 19:25:54 Memory Usage: 23206948 KB
+2025-01-10 19:25:57 Memory Usage: 23228848 KB
+2025-01-10 19:26:00 Memory Usage: 23247712 KB
+Step 2: 6 matched patterns
+TRACK:: psupps size: 6
+Step 2 MNI size: 6
+Step 2 matched patterns: [1,21-2,21][1,21-3,28]
+Step 2 matched patterns: [1,28-2,28][1,28-3,28]
+Step 2 matched patterns: [1,28-2,21][1,28-3,21]
+Step 2 matched patterns: [1,21-2,21][1,21-3,21]
+Step 2 matched patterns: [1,28-2,21][1,28-3,28]
+Step 2 matched patterns: [1,21-2,28][1,21-3,28]
+Step 2: 6 frequent patterns
+Time for Step 2: 5.779599 s
+Step 2: 28 candidate patterns
+TRACK:: aggreg map size: 0
+TRACK:: aggreg map size: 90
+TRACK:: aggreg map size: 0
+TRACK:: aggreg map size: 334
+TRACK:: aggreg map size: 0
+TRACK:: aggreg map size: 225
+-------
+ENGINE: match_multi finished after 493.079s
+Step 3: 22 matched patterns
+TRACK:: psupps size: 22
+Step 3 MNI size: 22
+Step 3 matched patterns: [1,21-2,21][1,21-3,28][2,21-3,28]
+Step 3 matched patterns: [1,28-2,28][1,28-3,28][2,28-3,28]
+Step 3 matched patterns: [1,21-2,21][1,21-3,21][2,21-3,21]
+Step 3 matched patterns: [1,21-2,28][1,21-3,28][2,28-3,28]
+Step 3 matched patterns: [1,21-2,28][1,21-4,21][2,28-3,21]
+Step 3 matched patterns: [1,21-2,21][1,21-4,28][2,21-3,21]
+Step 3 matched patterns: [1,21-2,21][1,21-4,28][2,21-3,28]
+Step 3 matched patterns: [1,28-2,28][1,28-4,21][2,28-3,21]
+Step 3 matched patterns: [1,21-2,28][1,21-4,28][2,28-3,28]
+Step 3 matched patterns: [1,28-2,28][1,28-4,28][2,28-3,28]
+Step 3 matched patterns: [1,21-2,28][1,21-4,28][2,28-3,21]
+Step 3 matched patterns: [1,28-2,28][1,28-4,28][2,28-3,21]
+Step 3 matched patterns: [1,21-2,21][1,21-4,21][2,21-3,21]
+Step 3 matched patterns: [1,21-2,28][1,21-4,21][2,28-3,28]
+Step 3 matched patterns: [1,28-2,21][1,28-3,21][1,28-4,21]
+Step 3 matched patterns: [1,21-2,21][1,21-3,21][1,21-4,28]
+Step 3 matched patterns: [1,21-2,21][1,21-3,28][1,21-4,28]
+Step 3 matched patterns: [1,28-2,21][1,28-3,28][1,28-4,28]
+Step 3 matched patterns: [1,21-2,28][1,21-3,28][1,21-4,28]
+Step 3 matched patterns: [1,28-2,28][1,28-3,28][1,28-4,28]
+Step 3 matched patterns: [1,28-2,21][1,28-3,21][1,28-4,28]
+Step 3 matched patterns: [1,21-2,21][1,21-3,21][1,21-4,21]
+Step 3: 11 frequent patterns
+Time for Step 3: 493.118556 s
+Reach the maximum size: 3 
+Time for actual matching: 499.284599 s
+11 frequent patterns: 
+[1,28-2,28][1,28-3,28][2,28-3,28]: 31
+[1,21-2,28][1,21-4,21][2,28-3,21]: 31
+[1,21-2,21][1,21-4,28][2,21-3,21]: 31
+[1,21-2,21][1,21-4,28][2,21-3,28]: 31
+[1,28-2,28][1,28-4,21][2,28-3,21]: 33
+[1,21-2,28][1,21-4,28][2,28-3,28]: 31
+[1,28-2,28][1,28-4,28][2,28-3,28]: 33
+[1,21-2,28][1,21-4,28][2,28-3,21]: 31
+[1,28-2,28][1,28-4,28][2,28-3,21]: 33
+[1,21-2,21][1,21-4,21][2,21-3,21]: 31
+[1,21-2,28][1,21-4,21][2,28-3,28]: 31
+2025-01-10 19:26:03 Memory Usage:     0 KB
