@@ -72,20 +72,21 @@ int main(int argc, char *argv[])
   Peregrine::DataGraph dg(data_graph_name, is_multi_valued);
   dg.generate_label_sets(threshold, 32);
   dg.print_current_label_sets();
-  uint64_t max_MNI_count_in_memory = dg.update_label_partition_info(k);
+  // uint64_t max_MNI_count_in_memory = dg.update_label_partition_info(k);
 
   INFO_PRINT("Data graph: %s estimate size: %d B\n", data_graph_name.c_str(), dg.get_estimate_memory_usage());
   INFO_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
   INFO_PRINT("Label range: %u - %u\n", dg.get_label_range().first, dg.get_label_range().second);
 
-  uint32_t num_embeddings = 0;
-  uint32_t num_labeled_embeddings = 0;
+  // uint32_t num_embeddings = 0;
+  // uint32_t num_labeled_embeddings = 0;
 
   /*----- Params for pruning ----- */
   std::unordered_set<uint64_t> frequent_edges_hash;
   std::unordered_set<uint64_t> candidate_patterns_hash;
 
   /* ----- For calculating automorphism ----- */
+  auto t_auto_start = utils::get_timestamp();
   // the key is {first #v element are pattern labels, last #v + 1 element is the unlabeled graph index from input pattern vector
   std::unordered_map<std::vector<uint32_t>, Peregrine::AnalyzedPattern> candidate_pattern_labeling_map; // essentially the extended frequent patterns exclude the extended infrequent patterns
 
@@ -187,13 +188,20 @@ int main(int argc, char *argv[])
       candidate_pattern_labeling_map[labeling_key] = Peregrine::AnalyzedPattern(Peregrine::SmallGraph(template_pattern, result.first));
     }
 
+    auto t_auto_end = utils::get_timestamp();
+    INFO_PRINT("Automorphism calculation took %f s\n", (t_auto_end - t_auto_start) / 1e6);
+
     INFO_PRINT("Step %u: candidate_patterns size: %lu\n", step, candidate_patterns.size());
     INFO_PRINT("Step %u: candidate_pattern_labeling_map size: %lu\n", step, candidate_pattern_labeling_map.size());
+
+    // auto total_mapping_time = 0;
+    // auto total_process_time = 0;
 
     // for filtering the labeling permutation
     const auto multi_label_opt_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
     {
-      ++num_labeled_embeddings;
+      // auto t_mapping_start = utils::get_timestamp();
+      // ++num_labeled_embeddings;
 
       std::vector v_seq = std::move(cm.mapping);
 
@@ -261,6 +269,10 @@ int main(int argc, char *argv[])
 
         if (candidate_perm_map.find(raw_candidate_pattern_key) == candidate_perm_map.end())
         {
+
+          // auto t_mapping_end0 = utils::get_timestamp();
+          // total_mapping_time += (t_mapping_end0 - t_mapping_start);
+
           return false;
         }
 
@@ -277,13 +289,13 @@ int main(int argc, char *argv[])
 
         // INFO_PRINT("candidate_pattern_key: %s\n", utils::vec_to_string(candidate_pattern_key).c_str());
 
-        if (candidate_pattern_labeling_map.find(candidate_pattern_key) == candidate_pattern_labeling_map.end())
-        {
-          // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
-          return false;
-        }
+        // if (candidate_pattern_labeling_map.find(candidate_pattern_key) == candidate_pattern_labeling_map.end())
+        // {
+        //   // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
+        //   return false;
+        // }
 
-        // assert(candidate_pattern_labeling_map.find(candidate_pattern_key) != candidate_pattern_labeling_map.end());
+        assert(candidate_pattern_labeling_map.find(candidate_pattern_key) != candidate_pattern_labeling_map.end());
 
         aut_map_arr = candidate_pattern_labeling_map[candidate_pattern_key].aut_map;
       }
@@ -291,6 +303,9 @@ int main(int argc, char *argv[])
       assert(aut_map_arr.size() == cm.mapping.size());
 
       a.map_with_aut(labels, v_seq, aut_map_arr);
+
+      // auto t_mapping_end1 = utils::get_timestamp();
+      // total_mapping_time += (t_mapping_end1 - t_mapping_start);
 
       return true;
     };
@@ -350,7 +365,8 @@ int main(int argc, char *argv[])
 
     const auto multi_label_process = [&](auto &&a, auto &&cm)
     {
-      ++num_embeddings;
+      // ++num_embeddings;
+      // auto t_process_start = utils::get_timestamp();
 
       // 0. Precompute how many vertices we’re dealing with
       const uint32_t n = static_cast<uint32_t>(cm.mapping.size());
@@ -430,10 +446,16 @@ int main(int argc, char *argv[])
 
         ++num_perm_count;
       }
+
+      // auto t_process_end = utils::get_timestamp();
+      // total_process_time += (t_process_end - t_process_start);
     };
 
     /* ---------- Matching and Filtering Result ---------- */
+    auto t_match_start = utils::get_timestamp();
     auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
+    auto t_match_end = utils::get_timestamp();
+    INFO_PRINT("Time for Step %u matching: %f s\n", step, (t_match_end - t_match_start) / 1e6);
 
     INFO_PRINT("Step %u: %lu matched patterns\n", step, psupps.size());
 
@@ -495,6 +517,8 @@ int main(int argc, char *argv[])
     // }
 
     // dis-connect the vertices that don't have valid label sets
+
+    auto t_disconnect_start = utils::get_timestamp();
     for (uint32_t i = 1; i < dg.get_vertex_count(); ++i)
     {
       std::span<uint32_t> label_sets = dg.all_label_sets_span(i);
@@ -524,6 +548,9 @@ int main(int argc, char *argv[])
       }
     }
 
+    auto t_disconnect_end = utils::get_timestamp();
+    INFO_PRINT("Time for Step %u disconnect: %f s\n", step, (t_disconnect_end - t_disconnect_start) / 1e6);
+
     if (step == k)
     {
       INFO_PRINT("Reach the maximum size: %u \n", step);
@@ -531,6 +558,7 @@ int main(int argc, char *argv[])
     }
 
     /* ---------- Get Candidate Patterns ---------- */
+    auto t_candidate_start = utils::get_timestamp();
     {
       INFO_PRINT("Step %u: Start Candidate Patterns\n", step);
       candidate_patterns_hash.clear();
@@ -579,6 +607,8 @@ int main(int argc, char *argv[])
         candidate_patterns_hash.insert(c.bliss_hash());
       }
     }
+    auto t_candidate_end = utils::get_timestamp();
+    INFO_PRINT("Time for Step %u candidate: %f s\n", step, (t_candidate_end - t_candidate_start) / 1e6);
 
     INFO_PRINT("Step %u: %lu candidate patterns\n", step, candidate_pattern_labeling_map.size());
 
@@ -590,12 +620,15 @@ int main(int argc, char *argv[])
 
     step++;
 
-    std::cout << "total embeddings: " << num_embeddings << std::endl;
-    std::cout << "total labeled embeddings: " << num_labeled_embeddings << std::endl;
+    // std::cout << "mappping time: " << total_mapping_time / 1e6 << std::endl;
+    // std::cout << "process time: " << total_process_time / 1e6 << std::endl;
+
+    // std::cout << "total embeddings: " << num_embeddings << std::endl;
+    // std::cout << "total labeled embeddings: " << num_labeled_embeddings << std::endl;
   }
 
-  std::cout << "total embeddings: " << num_embeddings << std::endl;
-  std::cout << "total labeled embeddings: " << num_labeled_embeddings << std::endl;
+  // std::cout << "total embeddings: " << num_embeddings << std::endl;
+  // std::cout << "total labeled embeddings: " << num_labeled_embeddings << std::endl;
 
   /* ---------- Print Out Result ---------- */
   std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;
@@ -638,208 +671,208 @@ int main(int argc, char *argv[])
   }
   else
   {
-    INFO_PRINT("Incorrect extension. Matching is needed\n");
+    INFO_PRINT("Error: Incorrect extension. Matching is needed\n");
   }
 
   auto t_act_start = utils::get_timestamp();
 
   /* from abstract labels to actual labels */
-  step++;
-  INFO_PRINT("Step %u: Start Actual Matching\n", step);
-  INFO_PRINT("Determinine the unlabeled patterns to expand\n");
-  // check the extending unlabeled patterns
-  for (uint32_t i = 0; i < ul_expanding_patterns.size(); ++i)
-  {
-    std::cout << ul_expanding_patterns[i].to_string() << ": " << ul_expanding_patterns_max_sup[i] << std::endl;
-  }
+  // step++;
+  // INFO_PRINT("Step %u: Start Actual Matching\n", step);
+  // INFO_PRINT("Determinine the unlabeled patterns to expand\n");
+  // // check the extending unlabeled patterns
+  // for (uint32_t i = 0; i < ul_expanding_patterns.size(); ++i)
+  // {
+  //   std::cout << ul_expanding_patterns[i].to_string() << ": " << ul_expanding_patterns_max_sup[i] << std::endl;
+  // }
 
-  // remove the unlabeled patterns that are not frequent
-  for (size_t i = 0; i < ul_expanding_patterns_max_sup.size();)
-  {
-    if (ul_expanding_patterns_max_sup[i] < threshold)
-    {
-      ul_expanding_patterns.erase(ul_expanding_patterns.begin() + i);
-      ul_expanding_patterns_max_sup.erase(ul_expanding_patterns_max_sup.begin() + i);
-    }
-    else
-    {
-      i++;
-    }
-  }
+  // // remove the unlabeled patterns that are not frequent
+  // for (size_t i = 0; i < ul_expanding_patterns_max_sup.size();)
+  // {
+  //   if (ul_expanding_patterns_max_sup[i] < threshold)
+  //   {
+  //     ul_expanding_patterns.erase(ul_expanding_patterns.begin() + i);
+  //     ul_expanding_patterns_max_sup.erase(ul_expanding_patterns_max_sup.begin() + i);
+  //   }
+  //   else
+  //   {
+  //     i++;
+  //   }
+  // }
 
-  INFO_PRINT("Expanding patterns\n");
+  // INFO_PRINT("Expanding patterns\n");
 
-  for (uint32_t i = 0; i < ul_expanding_patterns.size(); ++i)
-  {
-    ul_expanding_patterns[i].set_labelling(Peregrine::Graph::UNLABELLED);
-    ul_expanding_patterns[i].set_unlabeled_pattern_idx(i);
-    std::cout << ul_expanding_patterns[i].to_string() << ": " << ul_expanding_patterns_max_sup[i] << std::endl;
-  }
+  // for (uint32_t i = 0; i < ul_expanding_patterns.size(); ++i)
+  // {
+  //   ul_expanding_patterns[i].set_labelling(Peregrine::Graph::UNLABELLED);
+  //   ul_expanding_patterns[i].set_unlabeled_pattern_idx(i);
+  //   std::cout << ul_expanding_patterns[i].to_string() << ": " << ul_expanding_patterns_max_sup[i] << std::endl;
+  // }
 
-  INFO_PRINT("Expanding the abstract patterns to actual patterns and update the candidate patterns hash\n");
+  // INFO_PRINT("Expanding the abstract patterns to actual patterns and update the candidate patterns hash\n");
 
-  candidate_patterns_hash.clear();
-  candidate_pattern_labeling_map.clear();
+  // candidate_patterns_hash.clear();
+  // candidate_pattern_labeling_map.clear();
 
-  assert(candidate_patterns_hash.size() == 0);
+  // assert(candidate_patterns_hash.size() == 0);
 
-  // update the candidate patterns
-  for (auto &p : freq_patterns)
-  {
-    uint32_t unlabeled_pattern_idx = INVALID32;
-    for (uint32_t i = 0; i < ul_expanding_patterns.size(); ++i)
-    {
+  // // update the candidate patterns
+  // for (auto &p : freq_patterns)
+  // {
+  //   uint32_t unlabeled_pattern_idx = INVALID32;
+  //   for (uint32_t i = 0; i < ul_expanding_patterns.size(); ++i)
+  //   {
 
-      if (p.unlabeled_bliss_hash() == ul_expanding_patterns[i].unlabeled_bliss_hash())
-      {
-        unlabeled_pattern_idx = i;
-        break;
-      }
-    }
+  //     if (p.unlabeled_bliss_hash() == ul_expanding_patterns[i].unlabeled_bliss_hash())
+  //     {
+  //       unlabeled_pattern_idx = i;
+  //       break;
+  //     }
+  //   }
 
-    assert(unlabeled_pattern_idx != INVALID32 && "Candidate pattern not found in the unlabeled patterns");
-    assert(unlabeled_pattern_idx == ul_expanding_patterns[unlabeled_pattern_idx].get_unlabeled_pattern_idx());
+  //   assert(unlabeled_pattern_idx != INVALID32 && "Candidate pattern not found in the unlabeled patterns");
+  //   assert(unlabeled_pattern_idx == ul_expanding_patterns[unlabeled_pattern_idx].get_unlabeled_pattern_idx());
 
-    Peregrine::SmallGraph &template_pattern = ul_expanding_patterns[unlabeled_pattern_idx];
+  //   Peregrine::SmallGraph &template_pattern = ul_expanding_patterns[unlabeled_pattern_idx];
 
-    dg.extend_label_sets_to_candidate_labeling_map(p, template_pattern, candidate_pattern_labeling_map);
-  }
+  //   dg.extend_label_sets_to_candidate_labeling_map(p, template_pattern, candidate_pattern_labeling_map);
+  // }
 
-  // update the ferequent abels
-  dg.update_valid_actual_labels_from_valid_label_sets(step);
+  // // update the ferequent abels
+  // dg.update_valid_actual_labels_from_valid_label_sets(step);
 
-  freq_patterns.clear();
-  supports.clear();
+  // freq_patterns.clear();
+  // supports.clear();
 
-  auto it = candidate_pattern_labeling_map.begin();
-  while (it != candidate_pattern_labeling_map.end())
-  {
-    std::unordered_map<std::vector<uint32_t>, Peregrine::AnalyzedPattern> current_candidate_labeling_map;
+  // auto it = candidate_pattern_labeling_map.begin();
+  // while (it != candidate_pattern_labeling_map.end())
+  // {
+  //   std::unordered_map<std::vector<uint32_t>, Peregrine::AnalyzedPattern> current_candidate_labeling_map;
 
-    for (size_t count = 0; count < max_MNI_count_in_memory && it != candidate_pattern_labeling_map.end(); ++count, ++it)
-    {
-      current_candidate_labeling_map.insert(*it);
-    }
+  //   for (size_t count = 0; count < max_MNI_count_in_memory && it != candidate_pattern_labeling_map.end(); ++count, ++it)
+  //   {
+  //     current_candidate_labeling_map.insert(*it);
+  //   }
 
-    // last round mining on the actual labels
+  //   // last round mining on the actual labels
 
-    // for propogate multiple labels
-    const auto multi_label_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
-    {
-      std::pair<std::vector<uint32_t>, std::vector<uint32_t>> canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
+  //   // for propogate multiple labels
+  //   const auto multi_label_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
+  //   {
+  //     std::pair<std::vector<uint32_t>, std::vector<uint32_t>> canonical_labeling_vseq = Peregrine::Context::current_pattern->get_canonical_labeling_and_vseq(labels, cm.mapping);
 
-      std::vector<uint32_t> candidate_pattern_key = canonical_labeling_vseq.first;
-      candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
+  //     std::vector<uint32_t> candidate_pattern_key = canonical_labeling_vseq.first;
+  //     candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
 
-      if (step != 1 && current_candidate_labeling_map.find(candidate_pattern_key) == current_candidate_labeling_map.end())
-      {
-        // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
-        return false;
-      }
+  //     if (step != 1 && current_candidate_labeling_map.find(candidate_pattern_key) == current_candidate_labeling_map.end())
+  //     {
+  //       // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
+  //       return false;
+  //     }
 
-      // Use the canonical labeling to get the automorphism mapping
-      // the extension and the all does not have the same canonical labeling
-      assert((step == 1 || current_candidate_labeling_map.find(candidate_pattern_key) != current_candidate_labeling_map.end()));
+  //     // Use the canonical labeling to get the automorphism mapping
+  //     // the extension and the all does not have the same canonical labeling
+  //     assert((step == 1 || current_candidate_labeling_map.find(candidate_pattern_key) != current_candidate_labeling_map.end()));
 
-      std::vector<uint32_t> aut_map_arr(1);
+  //     std::vector<uint32_t> aut_map_arr(1);
 
-      if (step == 1)
-      {
-        // handle oen edge case with no candidate checking
-        assert(canonical_labeling_vseq.first[0] <= canonical_labeling_vseq.first[1]);
-        if (canonical_labeling_vseq.first[0] == canonical_labeling_vseq.first[1])
-        {
-          aut_map_arr = {0, 0};
-        }
-        else
-        {
-          aut_map_arr = {0, 1};
-        }
+  //     if (step == 1)
+  //     {
+  //       // handle oen edge case with no candidate checking
+  //       assert(canonical_labeling_vseq.first[0] <= canonical_labeling_vseq.first[1]);
+  //       if (canonical_labeling_vseq.first[0] == canonical_labeling_vseq.first[1])
+  //       {
+  //         aut_map_arr = {0, 0};
+  //       }
+  //       else
+  //       {
+  //         aut_map_arr = {0, 1};
+  //       }
 
-        assert(aut_map_arr.size() == 2);
-      }
-      else
-      {
-        aut_map_arr = candidate_pattern_labeling_map[candidate_pattern_key].aut_map;
-      }
+  //       assert(aut_map_arr.size() == 2);
+  //     }
+  //     else
+  //     {
+  //       aut_map_arr = candidate_pattern_labeling_map[candidate_pattern_key].aut_map;
+  //     }
 
-      assert(aut_map_arr.size() == cm.mapping.size());
+  //     assert(aut_map_arr.size() == cm.mapping.size());
 
-      a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, aut_map_arr);
+  //     a.map_with_aut(canonical_labeling_vseq.first, canonical_labeling_vseq.second, aut_map_arr);
 
-      return true;
-    };
+  //     return true;
+  //   };
 
-    const auto multi_label_process = [&](auto &&a, auto &&cm)
-    {
-      std::vector<std::vector<uint32_t>> labels_arr;
+  //   const auto multi_label_process = [&](auto &&a, auto &&cm)
+  //   {
+  //     std::vector<std::vector<uint32_t>> labels_arr;
 
-      uint32_t num_perm = 1;
-      for (uint32_t i = 0; i < cm.mapping.size(); ++i)
-      {
-        // match label sets id instead of labels
-        num_perm *= dg.all_labels_span(cm.mapping[i]).size();
-      }
+  //     uint32_t num_perm = 1;
+  //     for (uint32_t i = 0; i < cm.mapping.size(); ++i)
+  //     {
+  //       // match label sets id instead of labels
+  //       num_perm *= dg.all_labels_span(cm.mapping[i]).size();
+  //     }
 
-      uint32_t num_perm_count = 0;
-      std::vector<uint32_t> perm_idxs(cm.mapping.size(), 0);
-      while (num_perm_count < num_perm)
-      {
-        bool is_frequent = true;
-        std::vector<uint32_t> current_labels;
-        for (uint32_t i = 0; i < cm.mapping.size(); ++i)
-        {
-          // match label sets id instead of labels
-          uint32_t label = dg.all_labels_span(cm.mapping[i])[perm_idxs[i]];
+  //     uint32_t num_perm_count = 0;
+  //     std::vector<uint32_t> perm_idxs(cm.mapping.size(), 0);
+  //     while (num_perm_count < num_perm)
+  //     {
+  //       bool is_frequent = true;
+  //       std::vector<uint32_t> current_labels;
+  //       for (uint32_t i = 0; i < cm.mapping.size(); ++i)
+  //       {
+  //         // match label sets id instead of labels
+  //         uint32_t label = dg.all_labels_span(cm.mapping[i])[perm_idxs[i]];
 
-          if (step != 1 && dg.all_labels_valid_status_span(cm.mapping[i])[perm_idxs[i]] < step)
-          {
-            is_frequent = false;
-            break;
-          }
+  //         if (step != 1 && dg.all_labels_valid_status_span(cm.mapping[i])[perm_idxs[i]] < step)
+  //         {
+  //           is_frequent = false;
+  //           break;
+  //         }
 
-          current_labels.push_back(label);
-        }
+  //         current_labels.push_back(label);
+  //       }
 
-        if (is_frequent)
-        {
-          multi_label_mapping(a, cm, current_labels);
-        }
+  //       if (is_frequent)
+  //       {
+  //         multi_label_mapping(a, cm, current_labels);
+  //       }
 
-        for (uint32_t i = cm.mapping.size() - 1; i < INVALID32 - 1; --i)
-        {
-          perm_idxs[i] += 1;
-          // match label sets id instead of labels
-          if (perm_idxs[i] >= dg.all_labels_span(cm.mapping[i]).size())
-          {
-            perm_idxs[i] = 0;
-          }
-          else
-          {
-            break;
-          }
+  //       for (uint32_t i = cm.mapping.size() - 1; i < INVALID32 - 1; --i)
+  //       {
+  //         perm_idxs[i] += 1;
+  //         // match label sets id instead of labels
+  //         if (perm_idxs[i] >= dg.all_labels_span(cm.mapping[i]).size())
+  //         {
+  //           perm_idxs[i] = 0;
+  //         }
+  //         else
+  //         {
+  //           break;
+  //         }
 
-          num_perm_count += 1;
-        }
-      }
-    };
+  //         num_perm_count += 1;
+  //       }
+  //     }
+  //   };
 
-    /* ---------- Matching and Filtering Result ---------- */
-    auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, ul_expanding_patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
+  //   /* ---------- Matching and Filtering Result ---------- */
+  //   auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, ul_expanding_patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
 
-    INFO_PRINT("Extended: %lu matched patterns\n", psupps.size());
+  //   INFO_PRINT("Extended: %lu matched patterns\n", psupps.size());
 
-    INFO_PRINT("Extended MNI size: %lu\n", psupps.size());
+  //   INFO_PRINT("Extended MNI size: %lu\n", psupps.size());
 
-    for (const auto &[p, supp] : psupps)
-    {
-      if (supp >= threshold)
-      {
-        freq_patterns.push_back(p);
-        supports.push_back(supp);
-      }
-    }
-  }
+  //   for (const auto &[p, supp] : psupps)
+  //   {
+  //     if (supp >= threshold)
+  //     {
+  //       freq_patterns.push_back(p);
+  //       supports.push_back(supp);
+  //     }
+  //   }
+  // }
 
   auto t_end = utils::get_timestamp();
   INFO_PRINT("Time for actual matching: %f s\n", (t_end - t_act_start) / 1e6);
