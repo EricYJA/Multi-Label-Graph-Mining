@@ -1,0 +1,63 @@
+Command: bin/fsm-multi-baseline data/selected-flat/fb-1684-normalized/ 3 500 48
+3-FSM with threshold 500
+2025-01-18 19:08:45 Memory Usage: 11836 KB
+-------
+all patterns finished after 0.17737s
+Step: 1 match time: 0.307605s
+Step: 1 discovery time: 0.310595s
+Step: 1 extend time: 0.006601s
+-------
+all patterns finished after 0.04161s
+-------
+all patterns finished after 0.503881s
+Step: 1 match time: 0.610116s
+Step: 1 extend time: 0.00058s
+Step: 1 time: 0.61075s
+total embeddings: 0
+total checked embeddings: 0
+2025-01-18 19:08:48 Memory Usage: 79844 KB
+-------
+all patterns finished after 4.87975s
+2025-01-18 19:08:51 Memory Usage: 80080 KB
+2025-01-18 19:08:54 Memory Usage: 80992 KB
+2025-01-18 19:08:58 Memory Usage: 81976 KB
+2025-01-18 19:09:01 Memory Usage: 82724 KB
+2025-01-18 19:09:04 Memory Usage: 83008 KB
+2025-01-18 19:09:07 Memory Usage: 83164 KB
+2025-01-18 19:09:10 Memory Usage: 83228 KB
+2025-01-18 19:09:13 Memory Usage: 83228 KB
+2025-01-18 19:09:16 Memory Usage: 83228 KB
+2025-01-18 19:09:19 Memory Usage: 83636 KB
+2025-01-18 19:09:23 Memory Usage: 83768 KB
+2025-01-18 19:09:26 Memory Usage: 83784 KB
+2025-01-18 19:09:29 Memory Usage: 83784 KB
+2025-01-18 19:09:32 Memory Usage: 83796 KB
+2025-01-18 19:09:35 Memory Usage: 83900 KB
+2025-01-18 19:09:38 Memory Usage: 84736 KB
+-------
+all patterns finished after 48.5446s
+Step: 2 match time: 53.4986s
+Step: 2 extend time: 0.002384s
+Step: 2 time: 53.5011s
+total embeddings: 0
+total checked embeddings: 0
+18 frequent patterns: 
+[1,102-2,229][1,102-3,229][2,229-3,229]: 504
+[1,102-2,229][1,102-3,229][1,102-4,102]: 500
+[1,102-2,229][1,102-3,229][2,229-4,229]: 507
+[1,102-2,229][1,102-3,229][2,229-4,102]: 506
+[1,102-2,229][1,102-3,102][2,229-3,102]: 503
+[1,102-2,229][1,102-3,102][2,229-4,229]: 508
+[1,102-2,229][1,102-3,102][2,229-4,102]: 508
+[1,102-2,229][1,102-3,102][3,102-4,229]: 508
+[1,102-2,229][1,102-3,102][3,102-4,102]: 503
+[1,102-2,229][2,229-3,229][2,229-4,229]: 516
+[1,102-2,229][2,229-3,229][2,229-4,102]: 515
+[1,102-2,229][2,229-3,229][3,229-4,229]: 516
+[1,102-2,229][2,229-3,229][3,229-4,102]: 516
+[1,102-2,229][2,229-3,102][2,229-4,102]: 515
+[1,229-2,229][1,229-3,229][2,229-3,229]: 609
+[1,229-2,229][1,229-3,229][1,229-4,229]: 601
+[1,229-2,229][1,229-3,229][2,229-4,229]: 615
+[1,102-2,102][1,102-3,102][2,102-4,102]: 503
+finished in 54.4319s

@@ -1,0 +1,39 @@
+Command: bin/fsm-multi-baseline data/selected-flat/fb-3980-normalized/ 3 30 48
+3-FSM with threshold 30
+2025-01-18 19:25:49 Memory Usage:  6228 KB
+-------
+all patterns finished after 0.034717s
+Step: 1 match time: 0.063427s
+Step: 1 discovery time: 0.063664s
+Step: 1 extend time: 0.00017s
+-------
+all patterns finished after 0.025394s
+-------
+all patterns finished after 0.032279s
+Step: 1 match time: 0.108436s
+Step: 1 extend time: 0.000508s
+Step: 1 time: 0.108995s
+total embeddings: 0
+total checked embeddings: 0
+-------
+all patterns finished after 0.077142s
+-------
+all patterns finished after 0.097944s
+Step: 2 match time: 0.225461s
+Step: 2 extend time: 0.001572s
+Step: 2 time: 0.227077s
+total embeddings: 0
+total checked embeddings: 0
+11 frequent patterns: 
+[1,21-2,28][1,21-3,28][2,28-4,28]: 31
+[1,21-2,28][1,21-3,28][2,28-4,21]: 31
+[1,21-2,28][1,21-3,21][2,28-4,28]: 31
+[1,21-2,28][1,21-3,21][2,28-4,21]: 31
+[1,21-2,28][1,21-3,21][3,21-4,28]: 31
+[1,21-2,28][1,21-3,21][3,21-4,21]: 31
+[1,21-2,28][2,28-3,28][3,28-4,28]: 33
+[1,21-2,28][2,28-3,28][3,28-4,21]: 33
+[1,21-2,21][1,21-3,21][2,21-4,21]: 31
+[1,28-2,28][1,28-3,28][2,28-3,28]: 31
+[1,28-2,28][1,28-3,28][2,28-4,28]: 33
+finished in 0.400258s

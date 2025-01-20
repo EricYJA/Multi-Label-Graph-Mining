@@ -1,0 +1,46 @@
+Command: bin/fsm-multi-baseline data/selected-flat/fb-686-normalized/ 3 80 48
+3-FSM with threshold 80
+2025-01-18 19:08:39 Memory Usage:  7124 KB
+-------
+all patterns finished after 0.031314s
+Step: 1 match time: 0.074647s
+Step: 1 discovery time: 0.074943s
+Step: 1 extend time: 0.000467s
+-------
+all patterns finished after 0.101136s
+-------
+all patterns finished after 0.086543s
+Step: 1 match time: 0.262927s
+Step: 1 extend time: 0.000552s
+Step: 1 time: 0.263529s
+total embeddings: 0
+total checked embeddings: 0
+-------
+all patterns finished after 0.18093s
+-------
+all patterns finished after 1.96037s
+Step: 2 match time: 2.19036s
+Step: 2 extend time: 0.002478s
+Step: 2 time: 2.1929s
+total embeddings: 0
+total checked embeddings: 0
+18 frequent patterns: 
+[1,42-2,42][1,42-3,55][2,42-3,55]: 84
+[1,42-2,42][1,42-3,55][1,42-4,55]: 84
+[1,42-2,42][1,42-3,55][1,42-4,42]: 85
+[1,42-2,42][1,42-3,55][2,42-4,55]: 88
+[1,42-2,42][1,42-3,55][2,42-4,42]: 87
+[1,42-2,42][1,42-3,55][3,55-4,55]: 85
+[1,42-2,42][1,42-3,55][3,55-4,42]: 87
+[1,42-2,42][1,42-3,42][2,42-3,42]: 84
+[1,42-2,42][1,42-3,42][1,42-4,42]: 83
+[1,42-2,42][1,42-3,42][2,42-4,42]: 87
+[1,55-2,55][1,55-3,55][1,55-4,42]: 83
+[1,55-2,55][1,55-3,55][2,55-4,55]: 83
+[1,55-2,55][1,55-3,55][2,55-4,42]: 83
+[1,55-2,55][1,55-3,42][1,55-4,42]: 84
+[1,55-2,55][1,55-3,42][2,55-4,42]: 87
+[1,55-2,55][1,55-3,42][3,42-4,55]: 82
+[1,42-2,55][1,42-3,55][2,55-4,42]: 83
+[1,42-2,55][2,55-3,42][2,55-4,42]: 83
+finished in 2.53238s

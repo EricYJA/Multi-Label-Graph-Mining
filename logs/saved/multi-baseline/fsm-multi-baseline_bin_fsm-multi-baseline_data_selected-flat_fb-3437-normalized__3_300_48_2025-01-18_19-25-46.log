@@ -1,0 +1,31 @@
+Command: bin/fsm-multi-baseline data/selected-flat/fb-3437-normalized/ 3 300 48
+3-FSM with threshold 300
+2025-01-18 19:25:46 Memory Usage: 19856 KB
+-------
+all patterns finished after 0.089732s
+Step: 1 match time: 0.167129s
+Step: 1 discovery time: 0.16889s
+Step: 1 extend time: 0.002672s
+-------
+all patterns finished after 0.004001s
+-------
+all patterns finished after 0.042928s
+Step: 1 match time: 0.101578s
+Step: 1 extend time: 0.000121s
+Step: 1 time: 0.101716s
+total embeddings: 0
+total checked embeddings: 0
+-------
+all patterns finished after 0.077034s
+-------
+all patterns finished after 1.15566s
+Step: 2 match time: 1.28542s
+Step: 2 extend time: 0.000424s
+Step: 2 time: 1.28588s
+total embeddings: 0
+total checked embeddings: 0
+3 frequent patterns: 
+[1,174-2,174][1,174-3,174][2,174-3,174]: 340
+[1,174-2,174][1,174-3,174][1,174-4,174]: 329
+[1,174-2,174][1,174-3,174][2,174-4,174]: 354
+finished in 1.55947s
