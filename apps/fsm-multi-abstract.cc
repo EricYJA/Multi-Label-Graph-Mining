@@ -78,9 +78,6 @@ int main(int argc, char *argv[])
   INFO_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
   INFO_PRINT("Label range: %u - %u\n", dg.get_label_range().first, dg.get_label_range().second);
 
-  // uint32_t num_embeddings = 0;
-  // uint32_t num_labeled_embeddings = 0;
-
   /*----- Params for pruning ----- */
   std::unordered_set<uint64_t> frequent_edges_hash;
   std::unordered_set<uint64_t> candidate_patterns_hash;
@@ -200,9 +197,6 @@ int main(int argc, char *argv[])
     // for filtering the labeling permutation
     const auto multi_label_opt_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
     {
-      // auto t_mapping_start = utils::get_timestamp();
-      // ++num_labeled_embeddings;
-
       std::vector v_seq = std::move(cm.mapping);
 
       std::vector<uint32_t> aut_map_arr;
@@ -269,10 +263,6 @@ int main(int argc, char *argv[])
 
         if (candidate_perm_map.find(raw_candidate_pattern_key) == candidate_perm_map.end())
         {
-
-          // auto t_mapping_end0 = utils::get_timestamp();
-          // total_mapping_time += (t_mapping_end0 - t_mapping_start);
-
           return false;
         }
 
@@ -303,9 +293,6 @@ int main(int argc, char *argv[])
       assert(aut_map_arr.size() == cm.mapping.size());
 
       a.map_with_aut(labels, v_seq, aut_map_arr);
-
-      // auto t_mapping_end1 = utils::get_timestamp();
-      // total_mapping_time += (t_mapping_end1 - t_mapping_start);
 
       return true;
     };
@@ -365,9 +352,6 @@ int main(int argc, char *argv[])
 
     const auto multi_label_process = [&](auto &&a, auto &&cm)
     {
-      // ++num_embeddings;
-      // auto t_process_start = utils::get_timestamp();
-
       // 0. Precompute how many vertices we’re dealing with
       const uint32_t n = static_cast<uint32_t>(cm.mapping.size());
 
@@ -446,9 +430,6 @@ int main(int argc, char *argv[])
 
         ++num_perm_count;
       }
-
-      // auto t_process_end = utils::get_timestamp();
-      // total_process_time += (t_process_end - t_process_start);
     };
 
     /* ---------- Matching and Filtering Result ---------- */
@@ -517,7 +498,6 @@ int main(int argc, char *argv[])
     // }
 
     // dis-connect the vertices that don't have valid label sets
-
     auto t_disconnect_start = utils::get_timestamp();
     for (uint32_t i = 1; i < dg.get_vertex_count(); ++i)
     {
@@ -571,11 +551,6 @@ int main(int argc, char *argv[])
 
       std::unordered_set<uint64_t> infrequent_patterns_hash;
 
-      // TODO: use bliss hash for pruning for now, should fine a faster isomorphic checking for unlabeled marching
-      // May use VF2++/VF3 for isomorphic checking ref https://www.sciencedirect.com/science/article/pii/S0166218X18300829
-      // VF2++/VF3 can generate vertex mapping for label reordering
-      // May use eigen valus and degree sequence for isomorphic checking https://deepblue.lib.umich.edu/bitstream/handle/2027.42/135469/blms0321.pdf]
-
       INFO_PRINT("Step %u: Calc infrequent patterns\n", step);
 
       for (auto &c : infreq_candidates)
@@ -619,16 +594,7 @@ int main(int argc, char *argv[])
     ul_expanding_patterns_max_sup.clear();
 
     step++;
-
-    // std::cout << "mappping time: " << total_mapping_time / 1e6 << std::endl;
-    // std::cout << "process time: " << total_process_time / 1e6 << std::endl;
-
-    // std::cout << "total embeddings: " << num_embeddings << std::endl;
-    // std::cout << "total labeled embeddings: " << num_labeled_embeddings << std::endl;
   }
-
-  // std::cout << "total embeddings: " << num_embeddings << std::endl;
-  // std::cout << "total labeled embeddings: " << num_labeled_embeddings << std::endl;
 
   /* ---------- Print Out Result ---------- */
   std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;
