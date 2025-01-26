@@ -33,6 +33,7 @@ namespace utils
 extern std::mutex logging_mutex;
 typedef unsigned long long timestamp_t;
 timestamp_t get_timestamp();
+timestamp_t get_thread_cpu_time_ns();
 
 struct Log
 {

@@ -100,6 +100,8 @@ int main(int argc, char *argv[])
 
   while (step <= k)
   {
+    printf("========== Step %u Starts ==========\n", step);
+
     std::unordered_map<uint64_t, std::vector<uint32_t>> labeled_pattern_aut_arr_map;
 
     auto t_steps_start = utils::get_timestamp();
@@ -197,14 +199,14 @@ int main(int argc, char *argv[])
     // for filtering the labeling permutation
     const auto multi_label_opt_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
     {
+      auto t_mapping_start = utils::get_timestamp();
+
       std::vector v_seq = std::move(cm.mapping);
 
       std::vector<uint32_t> aut_map_arr;
 
       std::vector<uint32_t> labels_copy = labels;
       std::vector<uint32_t> v_seq_copy = v_seq;
-
-      // INFO_PRINT("clique? %d, %d\n", Peregrine::Context::current_pattern->is_clique(), Peregrine::Context::current_pattern->m_is_clique_flag);
 
       if (Peregrine::Context::current_pattern->is_clique() || step == 1)
       {
@@ -227,7 +229,8 @@ int main(int argc, char *argv[])
 
         if (step != 1 && candidate_pattern_labeling_map.find(candidate_pattern_key) == candidate_pattern_labeling_map.end())
         {
-          // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
+          auto t_mapping_end = utils::get_timestamp();
+          a.pf_update_match_param(1, 0, (t_mapping_end - t_mapping_start));
           return false;
         }
 
@@ -263,6 +266,8 @@ int main(int argc, char *argv[])
 
         if (candidate_perm_map.find(raw_candidate_pattern_key) == candidate_perm_map.end())
         {
+          auto t_mapping_end = utils::get_timestamp();
+          a.pf_update_match_param(1, 0, (t_mapping_end - t_mapping_start));
           return false;
         }
 
@@ -291,6 +296,9 @@ int main(int argc, char *argv[])
       }
 
       assert(aut_map_arr.size() == cm.mapping.size());
+
+      auto t_mapping_end = utils::get_timestamp();
+      a.pf_update_match_param(1, 1, (t_mapping_end - t_mapping_start));
 
       a.map_with_aut(labels, v_seq, aut_map_arr);
 
@@ -352,6 +360,8 @@ int main(int argc, char *argv[])
 
     const auto multi_label_process = [&](auto &&a, auto &&cm)
     {
+      auto t_process_start = utils::get_timestamp();
+
       // 0. Precompute how many vertices we’re dealing with
       const uint32_t n = static_cast<uint32_t>(cm.mapping.size());
 
@@ -430,6 +440,9 @@ int main(int argc, char *argv[])
 
         ++num_perm_count;
       }
+
+      auto t_process_end = utils::get_timestamp();
+      a.pf_update_unlabeled_match_param(1, (t_process_end - t_process_start));
     };
 
     /* ---------- Matching and Filtering Result ---------- */
@@ -595,6 +608,8 @@ int main(int argc, char *argv[])
 
     step++;
   }
+
+  printf("========== Abstract Matching Done ==========\n");
 
   /* ---------- Print Out Result ---------- */
   std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;

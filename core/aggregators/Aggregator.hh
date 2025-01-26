@@ -64,6 +64,16 @@ namespace Peregrine
     ViewFunc viewer;
     tbb::concurrent_unordered_map<AggKeyT, ViewType, std::hash<AggKeyT>> latest_result;
 
+    uint64_t pf_total_unlabeled_match_count;
+    uint64_t pf_total_match_count;
+    uint64_t pf_valid_match_count;
+    utils::timestamp_t pf_total_unlabeled_match_time;
+    utils::timestamp_t pf_max_unlabeled_match_time;
+    utils::timestamp_t pf_total_match_time;
+    utils::timestamp_t pf_max_match_time;
+    uint64_t pf_total_MNI_count;
+    uint64_t pf_total_MNI_size;
+
     bool stale(uint32_t id) const
     {
       return !values[id].load().fresh;
@@ -84,6 +94,21 @@ namespace Peregrine
       for (auto &handle : handles)
       {
         handle->submit();
+
+        pf_total_unlabeled_match_count += handle->pf_hd_total_unlabeled_match_count;
+        pf_total_match_count += handle->pf_hd_total_match_count;
+        pf_valid_match_count += handle->pf_hd_valid_match_count;
+        pf_total_unlabeled_match_time += handle->pf_hd_total_unlabeled_match_time;
+        pf_max_unlabeled_match_time = std::max(pf_max_unlabeled_match_time, handle->pf_hd_max_unlabeled_match_time);
+        pf_total_match_time += handle->pf_hd_total_match_time;
+        pf_max_match_time = std::max(pf_max_match_time, handle->pf_hd_max_match_time);
+        pf_total_MNI_count += handle->other.size();
+
+        //TODO: check if it's domain
+        for (const auto &[k, v] : handle->other)
+        {
+          pf_total_MNI_size += v.get_mem_size();
+        }
       }
       update_unchecked();
     }
@@ -119,6 +144,16 @@ namespace Peregrine
 
     void reset()
     {
+      pf_total_unlabeled_match_count = 0;
+      pf_total_match_count = 0;
+      pf_valid_match_count = 0;
+      pf_total_unlabeled_match_time = 0;
+      pf_max_unlabeled_match_time = 0;
+      pf_total_match_time = 0;
+      pf_max_match_time = 0;
+      pf_total_MNI_count = 0;
+      pf_total_MNI_size = 0;
+
       global.clear();
       latest_result.clear();
 
@@ -149,6 +184,14 @@ namespace Peregrine
 
     OutputManager<Output> bm;
 
+    uint64_t pf_hd_total_unlabeled_match_count;
+    uint64_t pf_hd_total_match_count;
+    uint64_t pf_hd_valid_match_count;
+    utils::timestamp_t pf_hd_total_unlabeled_match_time;
+    utils::timestamp_t pf_hd_max_unlabeled_match_time;
+    utils::timestamp_t pf_hd_total_match_time;
+    utils::timestamp_t pf_hd_max_match_time;
+
     MapAggHandle(uint32_t tid, Aggregator *a, Barrier &b)
       : id(tid),
         agg(a),
@@ -170,8 +213,31 @@ namespace Peregrine
       curr[k].add(v, aut);
     }
 
+    void pf_update_match_param(uint32_t match_count, uint32_t valid_match_count, utils::timestamp_t match_time)
+    {
+      pf_hd_total_match_count += match_count;
+      pf_hd_valid_match_count += valid_match_count;
+      pf_hd_total_match_time += match_time;
+      pf_hd_max_match_time = std::max(pf_hd_max_match_time, match_time);
+    }
+
+    void pf_update_unlabeled_match_param(uint32_t unlabeled_match_count, utils::timestamp_t match_time)
+    {
+      pf_hd_total_unlabeled_match_count += unlabeled_match_count;
+      pf_hd_total_unlabeled_match_time += match_time;
+      pf_hd_max_unlabeled_match_time = std::max(pf_hd_max_unlabeled_match_time, match_time);
+    }
+
     void reset()
     {
+      pf_hd_total_unlabeled_match_count = 0;
+      pf_hd_total_match_count = 0;
+      pf_hd_valid_match_count = 0;
+      pf_hd_total_unlabeled_match_time = 0;
+      pf_hd_max_unlabeled_match_time = 0;
+      pf_hd_total_match_time = 0;
+      pf_hd_max_match_time = 0;
+
       curr.clear();
       other.clear();
       if constexpr (Output != NONE)

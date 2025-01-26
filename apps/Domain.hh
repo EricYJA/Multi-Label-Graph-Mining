@@ -9,7 +9,8 @@ struct Domain
    * Default constructor is needed by Peregrine.
    */
   Domain() : sets(Peregrine::Context::current_pattern->num_aut_sets())
-  {}
+  {
+  }
 
   /**
    * 'Copy' constructor is needed by Peregrine.
@@ -91,23 +92,35 @@ struct Domain
     return sets;
   }
 
+  uint64_t get_mem_size() const
+  {
+    uint64_t s = 0;
+    for (const auto &set : sets)
+    {
+      s += set.getSizeInBytes();
+    }
+
+    return s;
+  }
+
   std::vector<Roaring> sets;
 };
-
 
 // label discovery with one or two edges: num_edges should be either 1 or 2
 template <unsigned int num_edges>
 struct DiscoveryDomain
 {
   DiscoveryDomain() : sets(num_edges)
-  {}
+  {
+  }
 
   DiscoveryDomain(const std::pair<std::vector<uint32_t>, uint32_t> &p) : sets(num_edges + p.second)
   {
     auto &m = p.first;
 
     sets[0].add(m[0]);
-    if constexpr (num_edges == 2) sets[1].add(m[1]);
+    if constexpr (num_edges == 2)
+      sets[1].add(m[1]);
     sets[p.second].add(m[num_edges]); // if merge
   }
 
@@ -126,10 +139,11 @@ struct DiscoveryDomain
 
   DiscoveryDomain &operator+=(const std::pair<std::vector<uint32_t>, uint32_t> &p)
   {
-    sets.resize(1+p.second);
+    sets.resize(1 + p.second);
     auto &m = p.first;
     sets[0].add(m[0]);
-    if constexpr (num_edges == 2) sets[1].add(m[1]);
+    if constexpr (num_edges == 2)
+      sets[1].add(m[1]);
     sets[p.second].add(m[num_edges]); // if merge
 
     return *this;
@@ -157,6 +171,17 @@ struct DiscoveryDomain
     return sets;
   }
 
+  uint64_t get_mem_size() const
+  {
+    uint64_t s = 0;
+    for (const auto &set : sets)
+    {
+      s += set.getSizeInBytes();
+    }
+
+    return s;
+  }
+
   std::vector<Roaring> sets;
 };
 
@@ -165,8 +190,9 @@ struct TestDomain
   /**
    * Default constructor is needed by Peregrine.
    */
-  TestDomain() : sets(Peregrine::Context::current_pattern->query_graph.num_vertices() > 5 ? Peregrine::Context::current_pattern->num_aut_sets() : 5)  
-  {}
+  TestDomain() : sets(Peregrine::Context::current_pattern->query_graph.num_vertices() > 5 ? Peregrine::Context::current_pattern->num_aut_sets() : 5)
+  {
+  }
 
   /**
    * 'Copy' constructor is needed by Peregrine.
@@ -181,7 +207,7 @@ struct TestDomain
     for (uint32_t i = 0; i < m.size(); ++i)
     {
       uint32_t u = m[i];
-      uint32_t set = i; //Peregrine::Context::current_pattern->aut_map[i];
+      uint32_t set = i; // Peregrine::Context::current_pattern->aut_map[i];
       sets[set].add(u);
     }
   }
@@ -211,7 +237,7 @@ struct TestDomain
     for (uint32_t i = 0; i < m.size(); ++i)
     {
       uint32_t u = m[i];
-      uint32_t set = i; //Peregrine::Context::current_pattern->aut_map[i];
+      uint32_t set = i; // Peregrine::Context::current_pattern->aut_map[i];
       // DEBUG_PRINT("Simple Check setsize: %ld, curset %ld\n", sets.size(), set);
       sets[set].add(u);
     }
@@ -249,6 +275,17 @@ struct TestDomain
     return sets;
   }
 
+  uint64_t get_mem_size() const
+  {
+    uint64_t s = 0;
+    for (const auto &set : sets)
+    {
+      s += set.getSizeInBytes();
+    }
+
+    return s;
+  }
+
   std::vector<Roaring> sets;
 };
 
@@ -258,7 +295,8 @@ struct IndyDomain
    * Default constructor is needed by Peregrine.
    */
   IndyDomain() : sets(5) // hard coded for now
-  {}
+  {
+  }
 
   /**
    * A sum operator is needed by Peregrine.
@@ -285,7 +323,7 @@ struct IndyDomain
     for (uint32_t i = 0; i < m.size(); ++i)
     {
       uint32_t u = m[i];
-      uint32_t set = i; //Peregrine::Context::current_pattern->aut_map[i];
+      uint32_t set = i; // Peregrine::Context::current_pattern->aut_map[i];
       // DEBUG_PRINT("Simple Check setsize: %ld, curset %ld\n", sets.size(), set);
       sets[set].add(u);
     }
@@ -293,7 +331,7 @@ struct IndyDomain
     return *this;
   }
 
-    void add(const std::vector<uint32_t> &m, const std::vector<uint32_t> &aut_map)
+  void add(const std::vector<uint32_t> &m, const std::vector<uint32_t> &aut_map)
   {
     for (uint32_t i = 0; i < m.size(); ++i)
     {
@@ -325,7 +363,8 @@ struct IndyDomain
     uint64_t m = sets.front().cardinality();
     for (uint32_t i = 1; i < sets.size(); ++i)
     {
-      if (sets[i].cardinality() == 0) continue; // skip empty sets
+      if (sets[i].cardinality() == 0)
+        continue; // skip empty sets
       s = std::min(s, sets[i].cardinality());
       m = std::max(m, sets[i].cardinality());
     }
@@ -340,9 +379,19 @@ struct IndyDomain
     return sets;
   }
 
+  uint64_t get_mem_size() const
+  {
+    uint64_t s = 0;
+    for (const auto &set : sets)
+    {
+      s += set.getSizeInBytes();
+    }
+
+    return s;
+  }
+
   std::vector<Roaring> sets;
   uint32_t aut_map_size;
 };
-
 
 #endif

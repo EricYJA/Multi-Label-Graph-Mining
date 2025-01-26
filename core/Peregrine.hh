@@ -65,6 +65,16 @@ namespace Peregrine
     std::atomic<uint64_t> task_ctr(0);
     std::atomic<uint64_t> gcount(0);
     std::vector<uint32_t> c_labels_set_permutation;
+
+    uint64_t pf_total_unlabeled_match_count;
+    uint64_t pf_total_match_count;
+    uint64_t pf_valid_match_count;
+    utils::timestamp_t pf_total_unlabeled_match_time;
+    utils::timestamp_t pf_max_unlabeled_match_time;
+    utils::timestamp_t pf_total_match_time;
+    utils::timestamp_t pf_max_match_time;
+    uint64_t pf_total_MNI_count;
+    uint64_t pf_total_MNI_size;
   }
 
   struct flag_t
@@ -689,6 +699,16 @@ namespace Peregrine
       return {};
     }
 
+    Context::pf_total_unlabeled_match_count = 0;
+    Context::pf_total_match_count = 0;
+    Context::pf_valid_match_count = 0;
+    Context::pf_total_unlabeled_match_time = 0;
+    Context::pf_max_unlabeled_match_time = 0;
+    Context::pf_total_match_time = 0;
+    Context::pf_max_match_time = 0;
+    Context::pf_total_MNI_count = 0;
+    Context::pf_total_MNI_size = 0;
+
     // automatically wrap trivial types so they have .reset() etc
     constexpr bool should_be_wrapped = std::is_trivial<GivenAggValueT>::value;
     using AggValueT = typename std::conditional<should_be_wrapped,
@@ -773,7 +793,7 @@ namespace Peregrine
       result.insert(result.end(), vector_result.begin(), vector_result.end());
       result.insert(result.end(), multi_result.begin(), multi_result.end());
 
-      return result;
+      // return result;
     }
     else
     {
@@ -784,6 +804,16 @@ namespace Peregrine
     {
       delete Context::data_graph;
     }
+
+    std::cout << "total_unlabeled_match_count: " << Context::pf_total_unlabeled_match_count << "\n";
+    std::cout << "total_match_count: " << Context::pf_total_match_count << "\n";
+    std::cout << "valid_match_count: " << Context::pf_valid_match_count << "\n";
+    std::cout << "total_unlabeled_match_time: " << Context::pf_total_unlabeled_match_time / 1e6 << "s " << "\n";
+    std::cout << "max_unlabeled_match_time: " << Context::pf_max_unlabeled_match_time / 1e6 << "s " << "\n";
+    std::cout << "total_match_time: " << Context::pf_total_match_time / 1e6 << "s " << "\n";
+    std::cout << "max_match_time: " << Context::pf_max_match_time / 1e6 << "s " << "\n";
+    std::cout << "total_MNI_count: " << Context::pf_total_MNI_count << "\n";
+    std::cout << "total_MNI_size: " << Context::pf_total_MNI_size / 1e3 << " KB " << "\n";
 
     return result;
   }
@@ -930,6 +960,16 @@ namespace Peregrine
           results.emplace_back(k, v);
         }
       }
+
+      Context::pf_total_unlabeled_match_count += aggregator.pf_total_unlabeled_match_count;
+      Context::pf_total_match_count += aggregator.pf_total_match_count;
+      Context::pf_valid_match_count += aggregator.pf_valid_match_count;
+      Context::pf_total_unlabeled_match_time += aggregator.pf_total_unlabeled_match_time;
+      Context::pf_max_unlabeled_match_time = std::max(Context::pf_max_unlabeled_match_time, aggregator.pf_max_unlabeled_match_time);
+      Context::pf_total_match_time += aggregator.pf_total_match_time;
+      Context::pf_max_match_time = std::max(Context::pf_max_match_time, aggregator.pf_max_match_time);
+      Context::pf_total_MNI_count += aggregator.pf_total_MNI_count;
+      Context::pf_total_MNI_size += aggregator.pf_total_MNI_size;
     }
     auto t2 = utils::get_timestamp();
 
@@ -1267,6 +1307,16 @@ namespace Peregrine
         expanding_patterns.push_back(p);
         expanding_patterns_max_sup.push_back(max_sup);
       }
+
+      Context::pf_total_unlabeled_match_count += aggregator.pf_total_unlabeled_match_count;
+      Context::pf_total_match_count += aggregator.pf_total_match_count;
+      Context::pf_valid_match_count += aggregator.pf_valid_match_count;
+      Context::pf_total_unlabeled_match_time += aggregator.pf_total_unlabeled_match_time;
+      Context::pf_max_unlabeled_match_time = std::max(Context::pf_max_unlabeled_match_time, aggregator.pf_max_unlabeled_match_time);
+      Context::pf_total_match_time += aggregator.pf_total_match_time;
+      Context::pf_max_match_time = std::max(Context::pf_max_match_time, aggregator.pf_max_match_time);
+      Context::pf_total_MNI_count += aggregator.pf_total_MNI_count;
+      Context::pf_total_MNI_size += aggregator.pf_total_MNI_size;
     }
     auto t2 = utils::get_timestamp();
 
