@@ -568,6 +568,41 @@ namespace Peregrine
       memory_usage += sizeof(uint32_t) * 2 * edge_count; // Dynamic memory for graph_in_memory
     }
 
+    // std::unique_ptr<uint32_t[]> m_label_set_ids;
+    // std::unique_ptr<uint32_t[]> m_label_set_ids_size;
+    // std::vector<std::unordered_set<uint32_t>> m_label_sets;
+    // std::vector<uint32_t> m_labels_mapping;
+
+    // std::unique_ptr<uint32_t[]> m_labels_valid;
+    // std::unique_ptr<uint32_t[]> m_label_set_ids_valid;
+
+    if (m_label_set_ids)
+    {
+      memory_usage += sizeof(uint32_t) * (vertex_count + 1) * (MAX_LABELS + 1); // Dynamic memory for m_label_set_ids
+    }
+
+    if (m_label_set_ids_size)
+    {
+      memory_usage += sizeof(uint32_t) * (vertex_count + 1); // Dynamic memory for m_label_set_ids_size
+    }
+
+    for (const auto &label_set : m_label_sets)
+    {
+      memory_usage += sizeof(std::unordered_set<uint32_t>) + label_set.size() * sizeof(uint32_t); // Estimate for unordered_set
+    }
+
+    memory_usage += sizeof(uint32_t) * m_labels_mapping.size(); // m_labels_mapping
+
+    if (m_labels_valid)
+    {
+      memory_usage += sizeof(uint32_t) * (vertex_count + 1) * (MAX_LABELS + 1); // Dynamic memory for m_labels_valid
+    }
+
+    if (m_label_set_ids_valid)
+    {
+      memory_usage += sizeof(uint32_t) * (vertex_count + 1) * (MAX_LABELS + 1); // Dynamic memory for m_label_set_ids_valid
+    }
+
     // Size of known_labels unordered_set
     memory_usage += sizeof(uint32_t) * known_labels.size();
 

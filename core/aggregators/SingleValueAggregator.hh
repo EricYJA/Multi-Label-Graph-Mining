@@ -142,11 +142,13 @@ namespace Peregrine
 
     void pf_update_match_param(uint32_t match_count, uint32_t valid_match_count, utils::timestamp_t match_time)
     {
+      assert(match_count || valid_match_count || match_time || 1);
       printf("pf_update_match_param is not supported in SingleValueAggregator\n");
     }
 
     void pf_update_unlabeled_match_param(uint32_t unlabeled_match_count, utils::timestamp_t match_time)
     {
+      assert(unlabeled_match_count || match_time || 1);
       printf("pf_update_unlabeled_match_param is not supported in SingleValueAggregator\n");
     }
   

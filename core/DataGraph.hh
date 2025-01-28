@@ -62,15 +62,19 @@ namespace Peregrine
     const std::pair<uint32_t, uint32_t> &get_label_range() const;
     uint32_t get_estimate_memory_usage() const;
 
-    uint64_t update_label_partition_info(uint32_t fsm_k)
+    void update_label_partition_info()
     {
+      uint32_t fsm_k = 3;
+
       uint64_t memory = getAvailableMemoryLinux(); // in Bytes
 
+      INFO_PRINT("Available memory: %lu GB\n", memory / (1024 * 1024 * 1024));
+
       // Eric: TEST: test with 10GB available memory
-      memory = uint64_t(10) * uint64_t(1024) * uint64_t(1024) * uint64_t(1024);
+      memory = uint64_t(128) * uint64_t(1024) * uint64_t(1024) * uint64_t(1024);
 
       // show the available memory in GB
-      INFO_PRINT("Available memory: %lu GB\n", memory / (1024 * 1024 * 1024));
+      INFO_PRINT("Constrained memory: %lu GB\n", memory / (1024 * 1024 * 1024));
 
       uint32_t bitmap_size = getBitmapSize();
 
@@ -78,7 +82,44 @@ namespace Peregrine
 
       INFO_PRINT("Max MNI count in memory: %lu\n", max_MNI_count_in_memory);
 
-      return max_MNI_count_in_memory;
+      // let n be max_labels
+      // (n C 3 + n) * 3 == max_MNI_count_in_memory
+      // C here means combination
+      // specifically for fsm_k = 3
+      // n C 3 = n * (n - 1) * (n - 2) / 6
+
+      auto approximateN = [&](double x)
+      {
+        // Internal function f(n) = 3( (n(n-1)(n-2))/6 + n ) - x
+        // which simplifies to f(n) = 0.5*n^3 - 1.5*n^2 + 4*n - x
+        auto f = [&](double n)
+        {
+          return 0.5 * n * n * n - 1.5 * n * n + 4.0 * n - x;
+        };
+
+        // Simple binary search on [0, 1e9] to find n where f(n) ~ 0
+        double left = 0.0;
+        double right = 1e9;
+        for (int i = 0; i < 200; i++)
+        {
+          double mid = (left + right) / 2.0;
+          if (f(mid) < 0.0)
+          {
+            left = mid;
+          }
+          else
+          {
+            right = mid;
+          }
+        }
+
+        // Return the midpoint as the approximate solution
+        return (left + right) / 2.0;
+      };
+
+      uint64_t n = uint64_t(approximateN(double(max_MNI_count_in_memory)));
+
+      INFO_PRINT("Approximate max labels per vertex: %lu\n", n);
     }
 
     /*
@@ -162,7 +203,7 @@ namespace Peregrine
       return r.getSizeInBytes();
     }
 
-    adjlist& get_adj_mod(uint32_t v)
+    adjlist &get_adj_mod(uint32_t v)
     {
       return data_graph[v - 1];
     }

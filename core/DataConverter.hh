@@ -3,7 +3,7 @@
 
 #include <string>
 
-const int MAX_LABELS = 10; // Assuming a maximum of 10 labels per vertex
+const int MAX_LABELS = 2000; // Assuming the maximum number of labels per vertex
 
 namespace Peregrine
 {

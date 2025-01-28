@@ -71,8 +71,8 @@ int main(int argc, char *argv[])
 
   Peregrine::DataGraph dg(data_graph_name, is_multi_valued);
   dg.generate_label_sets(threshold, 32);
+  dg.update_label_partition_info();
   dg.print_current_label_sets();
-  // uint64_t max_MNI_count_in_memory = dg.update_label_partition_info(k);
 
   INFO_PRINT("Data graph: %s estimate size: %d B\n", data_graph_name.c_str(), dg.get_estimate_memory_usage());
   INFO_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
@@ -92,6 +92,50 @@ int main(int argc, char *argv[])
 
   /* ----- For filtering labels*/
   std::unordered_set<uint32_t> freq_label_set_ids;
+
+  auto print_params_mem_usage = [&]()
+  {
+    // We'll collect memory usage in bytes
+    uint64_t mem_usage = 0;
+
+    // These lines assume you're just multiplying the number of elements by the
+    // 'sizeof' the element type. This can be okay for a rough estimate, but
+    // keep in mind it usually doesn't account for any internal allocations.
+    mem_usage += sizeof(uint64_t) * supports.size();
+    mem_usage += sizeof(Peregrine::SmallGraph) * freq_patterns.size();
+    mem_usage += sizeof(Peregrine::SmallGraph) * infrequent_patterns.size();
+    mem_usage += sizeof(Peregrine::SmallGraph) * ul_expanding_patterns.size();
+    mem_usage += sizeof(Peregrine::SmallGraph) * candidate_patterns.size();
+    mem_usage += sizeof(uint32_t) * ul_expanding_patterns_max_sup.size();
+
+    // Here, you used bucket_count() * 0.7. This is presumably to approximate
+    // the overhead of the hash set. Keep in mind that actual memory usage also
+    // depends on the load factor, node allocations, etc.
+    mem_usage += sizeof(uint64_t) * static_cast<uint64_t>(frequent_edges_hash.bucket_count() * 0.7);
+    mem_usage += sizeof(uint64_t) * static_cast<uint64_t>(candidate_patterns_hash.bucket_count() * 0.7);
+
+    // Corrected loop: candidate_pattern_labeling_map is an unordered_map of:
+    //   std::vector<uint32_t> -> Peregrine::AnalyzedPattern
+    for (const auto &it : candidate_pattern_labeling_map)
+    {
+      // Add space for the key (a std::vector<uint32_t>)
+      mem_usage += sizeof(uint32_t) * it.first.size();
+      // Add space for the value (a Peregrine::AnalyzedPattern)
+      mem_usage += sizeof(Peregrine::AnalyzedPattern);
+    }
+
+    // Corrected loop: candidate_perm_map is an unordered_map of:
+    //   std::vector<uint32_t> -> std::vector<uint32_t>
+    for (const auto &it : candidate_perm_map)
+    {
+      // Key
+      mem_usage += sizeof(uint32_t) * it.first.size();
+      // Value
+      mem_usage += sizeof(uint32_t) * it.second.size();
+    }
+
+    INFO_PRINT("Approximate Params memory usage: %llu B\n", static_cast<unsigned long long>(mem_usage));
+  };
 
   // step should be 1 at this point
   assert(step == 1);
@@ -445,6 +489,8 @@ int main(int argc, char *argv[])
       a.pf_update_unlabeled_match_param(1, (t_process_end - t_process_start));
     };
 
+    print_params_mem_usage();
+
     /* ---------- Matching and Filtering Result ---------- */
     auto t_match_start = utils::get_timestamp();
     auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
@@ -485,7 +531,7 @@ int main(int argc, char *argv[])
       }
 
       // print p
-      INFO_PRINT("Step %u matched patterns: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
+      // INFO_PRINT("Step %u matched patterns: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
     }
 
     INFO_PRINT("Step %u: %lu frequent patterns\n", step, freq_patterns.size());

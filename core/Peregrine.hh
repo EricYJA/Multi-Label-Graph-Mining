@@ -75,6 +75,8 @@ namespace Peregrine
     utils::timestamp_t pf_max_match_time;
     uint64_t pf_total_MNI_count;
     uint64_t pf_total_MNI_size;
+    uint64_t pf_max_MNI_count;
+    uint64_t pf_max_MNI_size;
   }
 
   struct flag_t
@@ -708,6 +710,8 @@ namespace Peregrine
     Context::pf_max_match_time = 0;
     Context::pf_total_MNI_count = 0;
     Context::pf_total_MNI_size = 0;
+    Context::pf_max_MNI_count = 0;
+    Context::pf_max_MNI_size = 0;
 
     // automatically wrap trivial types so they have .reset() etc
     constexpr bool should_be_wrapped = std::is_trivial<GivenAggValueT>::value;
@@ -814,6 +818,8 @@ namespace Peregrine
     std::cout << "max_match_time: " << Context::pf_max_match_time / 1e6 << "s " << "\n";
     std::cout << "total_MNI_count: " << Context::pf_total_MNI_count << "\n";
     std::cout << "total_MNI_size: " << Context::pf_total_MNI_size / 1e3 << " KB " << "\n";
+    std::cout << "max_MNI_count: " << Context::pf_max_MNI_count << "\n";
+    std::cout << "max_MNI_size: " << Context::pf_max_MNI_size / 1e3 << " KB " << "\n";
 
     return result;
   }
@@ -970,6 +976,8 @@ namespace Peregrine
       Context::pf_max_match_time = std::max(Context::pf_max_match_time, aggregator.pf_max_match_time);
       Context::pf_total_MNI_count += aggregator.pf_total_MNI_count;
       Context::pf_total_MNI_size += aggregator.pf_total_MNI_size;
+      Context::pf_max_MNI_count = std::max(Context::pf_max_MNI_count, aggregator.pf_total_MNI_count);
+      Context::pf_max_MNI_size = std::max(Context::pf_max_MNI_size, aggregator.pf_total_MNI_size);
     }
     auto t2 = utils::get_timestamp();
 
@@ -1317,6 +1325,8 @@ namespace Peregrine
       Context::pf_max_match_time = std::max(Context::pf_max_match_time, aggregator.pf_max_match_time);
       Context::pf_total_MNI_count += aggregator.pf_total_MNI_count;
       Context::pf_total_MNI_size += aggregator.pf_total_MNI_size;
+      Context::pf_max_MNI_count = std::max(Context::pf_max_MNI_count, aggregator.pf_total_MNI_count);
+      Context::pf_max_MNI_size = std::max(Context::pf_max_MNI_size, aggregator.pf_total_MNI_size);
     }
     auto t2 = utils::get_timestamp();
 
