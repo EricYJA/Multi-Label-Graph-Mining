@@ -30,7 +30,7 @@ PID=$!
 # Monitor memory usage every 3 seconds and append it to the log file
 while kill -0 $PID 2>/dev/null; do
     echo "$(date +'%Y-%m-%d %H:%M:%S') Memory Usage: $(ps -o rss= -p $PID) KB" | tee -a $LOG_FILE
-    sleep 3
+    sleep 0.2
 done
 
 # Wait for the program to finish

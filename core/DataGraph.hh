@@ -83,10 +83,10 @@ namespace Peregrine
       INFO_PRINT("Max MNI count in memory: %lu\n", max_MNI_count_in_memory);
 
       // let n be max_labels
-      // (n C 3 + n) * 3 == max_MNI_count_in_memory
+      // (n P 3 + n) * 3 == max_MNI_count_in_memory
       // C here means combination
       // specifically for fsm_k = 3
-      // n C 3 = n * (n - 1) * (n - 2) / 6
+      // n P 3 = n * (n - 1) * (n - 2) / 6
 
       auto approximateN = [&](double x)
       {

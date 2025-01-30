@@ -95,43 +95,95 @@ int main(int argc, char *argv[])
 
   auto print_params_mem_usage = [&]()
   {
-    // We'll collect memory usage in bytes
     uint64_t mem_usage = 0;
 
-    // These lines assume you're just multiplying the number of elements by the
-    // 'sizeof' the element type. This can be okay for a rough estimate, but
-    // keep in mind it usually doesn't account for any internal allocations.
-    mem_usage += sizeof(uint64_t) * supports.size();
-    mem_usage += sizeof(Peregrine::SmallGraph) * freq_patterns.size();
-    mem_usage += sizeof(Peregrine::SmallGraph) * infrequent_patterns.size();
-    mem_usage += sizeof(Peregrine::SmallGraph) * ul_expanding_patterns.size();
-    mem_usage += sizeof(Peregrine::SmallGraph) * candidate_patterns.size();
-    mem_usage += sizeof(uint32_t) * ul_expanding_patterns_max_sup.size();
+    // supports
+    mem_usage += sizeof(supports);
+    mem_usage += supports.capacity() * sizeof(uint64_t);
 
-    // Here, you used bucket_count() * 0.7. This is presumably to approximate
-    // the overhead of the hash set. Keep in mind that actual memory usage also
-    // depends on the load factor, node allocations, etc.
-    mem_usage += sizeof(uint64_t) * static_cast<uint64_t>(frequent_edges_hash.bucket_count() * 0.7);
-    mem_usage += sizeof(uint64_t) * static_cast<uint64_t>(candidate_patterns_hash.bucket_count() * 0.7);
-
-    // Corrected loop: candidate_pattern_labeling_map is an unordered_map of:
-    //   std::vector<uint32_t> -> Peregrine::AnalyzedPattern
-    for (const auto &it : candidate_pattern_labeling_map)
+    // freq_patterns
+    mem_usage += sizeof(freq_patterns);
+    mem_usage += freq_patterns.capacity() * sizeof(Peregrine::SmallGraph);
+    for (auto &g : freq_patterns)
     {
-      // Add space for the key (a std::vector<uint32_t>)
-      mem_usage += sizeof(uint32_t) * it.first.size();
-      // Add space for the value (a Peregrine::AnalyzedPattern)
-      mem_usage += sizeof(Peregrine::AnalyzedPattern);
+      mem_usage += g.get_mem_usage();
     }
 
-    // Corrected loop: candidate_perm_map is an unordered_map of:
-    //   std::vector<uint32_t> -> std::vector<uint32_t>
-    for (const auto &it : candidate_perm_map)
+    // infrequent_patterns
+    mem_usage += sizeof(infrequent_patterns);
+    mem_usage += infrequent_patterns.capacity() * sizeof(Peregrine::SmallGraph);
+    for (auto &g : infrequent_patterns)
     {
-      // Key
-      mem_usage += sizeof(uint32_t) * it.first.size();
-      // Value
-      mem_usage += sizeof(uint32_t) * it.second.size();
+      mem_usage += g.get_mem_usage();
+    }
+
+    // ul_expanding_patterns
+    mem_usage += sizeof(ul_expanding_patterns);
+    mem_usage += ul_expanding_patterns.capacity() * sizeof(Peregrine::SmallGraph);
+    for (auto &g : ul_expanding_patterns)
+    {
+      mem_usage += g.get_mem_usage();
+    }
+
+    // candidate_patterns
+    mem_usage += sizeof(candidate_patterns);
+    mem_usage += candidate_patterns.capacity() * sizeof(Peregrine::SmallGraph);
+    for (auto &g : candidate_patterns)
+    {
+      mem_usage += g.get_mem_usage();
+    }
+
+    // ul_expanding_patterns_max_sup
+    mem_usage += sizeof(ul_expanding_patterns_max_sup);
+    mem_usage += ul_expanding_patterns_max_sup.capacity() * sizeof(uint32_t);
+
+    // frequent_edges_hash
+    {
+      mem_usage += sizeof(frequent_edges_hash);
+      mem_usage += frequent_edges_hash.bucket_count() * (sizeof(uint64_t) + sizeof(void *));
+      mem_usage += frequent_edges_hash.size() * sizeof(uint64_t);
+    }
+
+    // candidate_patterns_hash
+    {
+      mem_usage += sizeof(candidate_patterns_hash);
+      mem_usage += candidate_patterns_hash.bucket_count() * (sizeof(uint64_t) + sizeof(void *));
+      mem_usage += candidate_patterns_hash.size() * sizeof(uint64_t);
+    }
+
+    // candidate_pattern_labeling_map
+    {
+      mem_usage += sizeof(candidate_pattern_labeling_map);
+      mem_usage += candidate_pattern_labeling_map.bucket_count() * (sizeof(std::vector<uint32_t>) + sizeof(void *));
+      for (auto &kv : candidate_pattern_labeling_map)
+      {
+        // key (std::vector<uint32_t>)
+        mem_usage += sizeof(kv.first);
+        mem_usage += kv.first.capacity() * sizeof(uint32_t);
+        // value (Peregrine::AnalyzedPattern)
+        mem_usage += kv.second.get_mem_usage();
+      }
+    }
+
+    // candidate_perm_map
+    {
+      mem_usage += sizeof(candidate_perm_map);
+      mem_usage += candidate_perm_map.bucket_count() * (sizeof(std::vector<uint32_t>) + sizeof(void *));
+      for (auto &kv : candidate_perm_map)
+      {
+        // key (std::vector<uint32_t>)
+        mem_usage += sizeof(kv.first);
+        mem_usage += kv.first.capacity() * sizeof(uint32_t);
+        // value (std::vector<uint32_t>)
+        mem_usage += sizeof(kv.second);
+        mem_usage += kv.second.capacity() * sizeof(uint32_t);
+      }
+    }
+
+    // freq_label_set_ids
+    {
+      mem_usage += freq_label_set_ids.bucket_count() * (sizeof(uint32_t) + sizeof(void *));
+      mem_usage += freq_label_set_ids.size() * sizeof(uint32_t);
     }
 
     INFO_PRINT("Approximate Params memory usage: %llu B\n", static_cast<unsigned long long>(mem_usage));

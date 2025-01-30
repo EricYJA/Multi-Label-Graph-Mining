@@ -87,6 +87,96 @@ int main(int argc, char *argv[])
   // perm map for storing the automorphism permutation
   std::unordered_map<std::vector<uint32_t>, std::vector<uint32_t>> candidate_perm_map;
 
+  auto print_params_mem_usage = [&]()
+  {
+    uint64_t mem_usage = 0;
+
+    // supports
+    mem_usage += sizeof(supports);
+    mem_usage += supports.capacity() * sizeof(uint64_t);
+
+    // freq_patterns
+    mem_usage += sizeof(freq_patterns);
+    mem_usage += freq_patterns.capacity() * sizeof(Peregrine::SmallGraph);
+    for (auto &g : freq_patterns)
+    {
+      mem_usage += g.get_mem_usage();
+    }
+
+    // infrequent_patterns
+    mem_usage += sizeof(infrequent_patterns);
+    mem_usage += infrequent_patterns.capacity() * sizeof(Peregrine::SmallGraph);
+    for (auto &g : infrequent_patterns)
+    {
+      mem_usage += g.get_mem_usage();
+    }
+
+    // ul_expanding_patterns
+    mem_usage += sizeof(ul_expanding_patterns);
+    mem_usage += ul_expanding_patterns.capacity() * sizeof(Peregrine::SmallGraph);
+    for (auto &g : ul_expanding_patterns)
+    {
+      mem_usage += g.get_mem_usage();
+    }
+
+    // candidate_patterns
+    mem_usage += sizeof(candidate_patterns);
+    mem_usage += candidate_patterns.capacity() * sizeof(Peregrine::SmallGraph);
+    for (auto &g : candidate_patterns)
+    {
+      mem_usage += g.get_mem_usage();
+    }
+
+    // ul_expanding_patterns_max_sup
+    mem_usage += sizeof(ul_expanding_patterns_max_sup);
+    mem_usage += ul_expanding_patterns_max_sup.capacity() * sizeof(uint32_t);
+
+    // frequent_edges_hash
+    {
+      mem_usage += sizeof(frequent_edges_hash);
+      mem_usage += frequent_edges_hash.bucket_count() * (sizeof(uint64_t) + sizeof(void *));
+      mem_usage += frequent_edges_hash.size() * sizeof(uint64_t);
+    }
+
+    // candidate_patterns_hash
+    {
+      mem_usage += sizeof(candidate_patterns_hash);
+      mem_usage += candidate_patterns_hash.bucket_count() * (sizeof(uint64_t) + sizeof(void *));
+      mem_usage += candidate_patterns_hash.size() * sizeof(uint64_t);
+    }
+
+    // candidate_pattern_labeling_map
+    {
+      mem_usage += sizeof(candidate_pattern_labeling_map);
+      mem_usage += candidate_pattern_labeling_map.bucket_count() * (sizeof(std::vector<uint32_t>) + sizeof(void *));
+      for (auto &kv : candidate_pattern_labeling_map)
+      {
+        // key (std::vector<uint32_t>)
+        mem_usage += sizeof(kv.first);
+        mem_usage += kv.first.capacity() * sizeof(uint32_t);
+        // value (Peregrine::AnalyzedPattern)
+        mem_usage += kv.second.get_mem_usage();
+      }
+    }
+
+    // candidate_perm_map
+    {
+      mem_usage += sizeof(candidate_perm_map);
+      mem_usage += candidate_perm_map.bucket_count() * (sizeof(std::vector<uint32_t>) + sizeof(void *));
+      for (auto &kv : candidate_perm_map)
+      {
+        // key (std::vector<uint32_t>)
+        mem_usage += sizeof(kv.first);
+        mem_usage += kv.first.capacity() * sizeof(uint32_t);
+        // value (std::vector<uint32_t>)
+        mem_usage += sizeof(kv.second);
+        mem_usage += kv.second.capacity() * sizeof(uint32_t);
+      }
+    }
+
+    INFO_PRINT("Approximate Params memory usage: %llu KB\n", mem_usage / 1024);
+  };
+
   // step should be 1 at this point
   assert(step == 1);
 
@@ -277,11 +367,11 @@ int main(int argc, char *argv[])
 
         // INFO_PRINT("candidate_pattern_key: %s\n", utils::vec_to_string(candidate_pattern_key).c_str());
 
-        // if (candidate_pattern_labeling_map.find(candidate_pattern_key) == candidate_pattern_labeling_map.end())
-        // {
-        //   // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
-        //   return false;
-        // }
+        if (candidate_pattern_labeling_map.find(candidate_pattern_key) == candidate_pattern_labeling_map.end())
+        {
+          // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
+          return false;
+        }
 
         assert(candidate_pattern_labeling_map.find(candidate_pattern_key) != candidate_pattern_labeling_map.end());
 
@@ -379,7 +469,7 @@ int main(int argc, char *argv[])
           current_labels[i] = dg.all_labels_span(cm.mapping[i])[perm_idxs[i]];
         }
 
-        multi_label_mapping(a, cm, current_labels);
+        multi_label_opt_mapping(a, cm, current_labels);
 
         for (int32_t i = static_cast<int32_t>(n) - 1; i >= 0; --i)
         {
@@ -402,6 +492,8 @@ int main(int argc, char *argv[])
       a.pf_update_unlabeled_match_param(1, (t_process_end - t_process_start));
     };
 
+    print_params_mem_usage();
+
     /* ---------- Matching and Filtering Result ---------- */
     auto t_match_start = utils::get_timestamp();
     auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
@@ -416,6 +508,8 @@ int main(int argc, char *argv[])
     {
       if (supp >= threshold)
       {
+        INFO_PRINT("Step %u frequent pattern: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
+
         freq_patterns.push_back(p);
         supports.push_back(supp);
 
@@ -435,7 +529,7 @@ int main(int argc, char *argv[])
       }
 
       // print p
-      // INFO_PRINT("Step %u matched patterns: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
+      INFO_PRINT("Step %u matched patterns: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
     }
 
     INFO_PRINT("Step %u: %lu frequent patterns\n", step, freq_patterns.size());
@@ -506,6 +600,8 @@ int main(int argc, char *argv[])
     INFO_PRINT("Time for Step %u candidate: %f s\n", step, (t_candidate_end - t_candidate_start) / 1e6);
 
     INFO_PRINT("Step %u: %lu candidate patterns\n", step, candidate_pattern_labeling_map.size());
+
+    print_params_mem_usage();
 
     freq_patterns.clear();
     infrequent_patterns.clear();

@@ -48,6 +48,35 @@ namespace Peregrine
       uint32_t unlabeled_pattern_idx;
 
     public:
+      uint64_t get_mem_usage() const {
+        uint64_t mem_usage = 0;
+
+        auto map_mem_usage = [](const std::unordered_map<uint32_t, std::vector<uint32_t>>& m) {
+            // Start with the size of the container object itself
+            size_t totalSize = sizeof(m);
+
+            // Add the bucket array overhead (implementation dependent)
+            totalSize += m.bucket_count() * sizeof(void*);
+
+            // Add the overhead for each element in the map
+            for (const auto& kv : m) {
+                // The pair (key + vector)
+                totalSize += sizeof(kv);
+                // The memory for the vector's internal array
+                totalSize += kv.second.capacity() * sizeof(uint32_t);
+            }
+
+            return totalSize;
+        };
+
+        mem_usage += map_mem_usage(true_adj_list);
+        mem_usage += map_mem_usage(anti_adj_list);
+        mem_usage += sizeof(uint32_t) * labels.capacity();
+        mem_usage += sizeof(uint32_t);
+
+        return mem_usage;
+      }
+
       // Eric: ugly helper method, tmp fix here to expose it to public
       std::vector<uint32_t> get_inverse_permutation(std::vector<uint32_t>& perm) {
         std::vector<uint32_t> inverse_perm(perm.size());
@@ -696,6 +725,75 @@ namespace Peregrine
       bool is_star = false;
 
       bool m_is_clique_flag;
+
+      uint64_t get_mem_usage() {
+        uint64_t mem_usage = 0;
+        
+        auto approximate2DSize = [](const std::vector<std::vector<uint32_t>>& data) {
+            size_t totalSize = sizeof(data);
+            totalSize += data.capacity() * sizeof(std::vector<uint32_t>);
+            for (const auto& row : data) {
+                totalSize += sizeof(row);
+                totalSize += row.capacity() * sizeof(uint32_t);
+            }
+            return totalSize;
+        };
+
+        // Lambda for 3D vector
+        auto approximate3DSize = [](const std::vector<std::vector<std::vector<uint32_t>>>& data) {
+            size_t totalSize = sizeof(data);
+            totalSize += data.capacity() * sizeof(std::vector<std::vector<uint32_t>>);
+            for (const auto& plane : data) {
+                totalSize += sizeof(plane);
+                totalSize += plane.capacity() * sizeof(std::vector<uint32_t>);
+                for (const auto& row : plane) {
+                    totalSize += sizeof(row);
+                    totalSize += row.capacity() * sizeof(uint32_t);
+                }
+            }
+            return totalSize;
+        };
+
+        mem_usage += query_graph.get_mem_usage();
+
+        mem_usage += vgs.capacity() * sizeof(SmallGraph);
+        for (const auto& vg : vgs) {
+            mem_usage += vg.get_mem_usage();
+        }
+
+        mem_usage += approximate3DSize(qs);
+        mem_usage += approximate2DSize(cond_adj);
+
+        mem_usage += conditions.capacity() * sizeof(std::pair<uint32_t, uint32_t>);
+        for (const auto& cond : conditions) {
+            mem_usage += sizeof(cond) + sizeof(uint32_t) * 2;
+        }
+
+        mem_usage += aut_map.capacity() * sizeof(uint32_t);
+        mem_usage += sizeof(uint32_t);
+
+        mem_usage += approximate2DSize(aut_unlabeled_mappings);
+        mem_usage += aut_sorted_v.capacity() * sizeof(uint32_t);
+
+        mem_usage += ncore_vertices.capacity() * sizeof(uint32_t);
+        mem_usage += anti_vertices.capacity() * sizeof(uint32_t);
+
+        mem_usage += approximate3DSize(vmap);
+        mem_usage += global_order.capacity() * sizeof(uint32_t);
+        mem_usage += approximate2DSize(qo_book);
+
+        mem_usage += approximate2DSize(lower_bounds);
+        mem_usage += approximate2DSize(upper_bounds);
+
+        mem_usage += sibling_groups.capacity() * sizeof(uint32_t);
+        mem_usage += check_sibg_bound.capacity() * sizeof(bool);
+
+        mem_usage += approximate2DSize(order_groups);
+        mem_usage += candidate_idxs.capacity() * sizeof(uint32_t);
+        mem_usage += approximate2DSize(indsets);
+
+        return mem_usage;
+      }
 
       AnalyzedPattern() {}
 

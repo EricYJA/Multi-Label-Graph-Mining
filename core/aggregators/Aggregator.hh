@@ -73,6 +73,39 @@ namespace Peregrine
     utils::timestamp_t pf_max_match_time;
     uint64_t pf_total_MNI_count;
     uint64_t pf_total_MNI_size;
+    uint64_t pf_agg_mem_size; 
+    uint64_t agg_handle_size_sum; 
+
+    uint64_t get_mem_usage() {
+      uint64_t mem_size = 0;
+      mem_size += global.bucket_count() * sizeof(void*);
+      for (const auto& kv : global) {
+        // The pair (key + vector)
+        mem_size += sizeof(kv);
+        // The memory for the vector's internal array
+        mem_size += kv.first.capacity() * sizeof(uint32_t);
+        mem_size += kv.second.get_mem_size();
+      }
+
+      mem_size += values.size() * sizeof(void*);
+      for (const auto& val : values) {
+        mem_size += sizeof(val);
+        mem_size += val.load().v->bucket_count() * sizeof(void*);
+        for (const auto& kv : *val.load().v) {
+          // The pair (key + vector)
+          mem_size += sizeof(kv);
+          // The memory for the vector's internal array
+          mem_size += kv.first.capacity() * sizeof(uint32_t);
+          mem_size += kv.second.get_mem_size();
+        }
+      }
+
+      for (const auto& handle : handles) {
+        mem_size += handle->pf_hd_agg_handle_size;
+      }
+
+      return mem_size;
+    }
 
     bool stale(uint32_t id) const
     {
@@ -111,6 +144,8 @@ namespace Peregrine
         }
       }
       update_unchecked();
+
+      pf_agg_mem_size = get_mem_usage();
     }
 
     void update()
@@ -191,6 +226,36 @@ namespace Peregrine
     utils::timestamp_t pf_hd_max_unlabeled_match_time;
     utils::timestamp_t pf_hd_total_match_time;
     utils::timestamp_t pf_hd_max_match_time;
+    uint64_t pf_hd_agg_handle_size;
+
+    uint64_t get_mem_size()
+    {
+      uint64_t mem_size = 0;
+
+      mem_size += sizeof(Aggregator*);
+      mem_size += sizeof(Barrier);
+      mem_size += sizeof(uint32_t);
+
+      mem_size += curr.bucket_count() * sizeof(void*);
+      for (const auto& kv : curr) {
+        // The pair (key + vector)
+        mem_size += sizeof(kv);
+        // The memory for the vector's internal array
+        mem_size += kv.first.capacity() * sizeof(uint32_t);
+        mem_size += kv.second.get_mem_size();
+      }
+
+      mem_size += other.bucket_count() * sizeof(void*);
+      for (const auto& kv : other) {
+        // The pair (key + vector)
+        mem_size += sizeof(kv);
+        // The memory for the vector's internal array
+        mem_size += kv.first.capacity() * sizeof(uint32_t);
+        mem_size += kv.second.get_mem_size();
+      }
+
+      return mem_size;
+    }
 
     MapAggHandle(uint32_t tid, Aggregator *a, Barrier &b)
       : id(tid),
@@ -268,6 +333,7 @@ namespace Peregrine
 
     void submit()
     {
+      pf_hd_agg_handle_size = get_mem_size();
       // if other has been read
       if (agg && agg->stale(id))
       {

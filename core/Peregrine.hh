@@ -77,6 +77,7 @@ namespace Peregrine
     uint64_t pf_total_MNI_size;
     uint64_t pf_max_MNI_count;
     uint64_t pf_max_MNI_size;
+    uint64_t pf_agg_mem_size;
   }
 
   struct flag_t
@@ -250,6 +251,8 @@ namespace Peregrine
         cand.clear();
         cand.reserve(10000);
       }
+
+      Context::pf_agg_mem_size += 10000 * dg->rbi.query_graph.num_vertices() + 2 * sizeof(std::vector<uint32_t>) * sizeof(uint32_t);
 
       try
       {
@@ -712,6 +715,7 @@ namespace Peregrine
     Context::pf_total_MNI_size = 0;
     Context::pf_max_MNI_count = 0;
     Context::pf_max_MNI_size = 0;
+    Context::pf_agg_mem_size = 0;
 
     // automatically wrap trivial types so they have .reset() etc
     constexpr bool should_be_wrapped = std::is_trivial<GivenAggValueT>::value;
@@ -820,6 +824,7 @@ namespace Peregrine
     std::cout << "total_MNI_size: " << Context::pf_total_MNI_size / 1e3 << " KB " << "\n";
     std::cout << "max_MNI_count: " << Context::pf_max_MNI_count << "\n";
     std::cout << "max_MNI_size: " << Context::pf_max_MNI_size / 1e3 << " KB " << "\n";
+    std::cout << "agg_mem_size: " << Context::pf_agg_mem_size / 1e3 << " KB " << "\n";
 
     return result;
   }
@@ -978,6 +983,7 @@ namespace Peregrine
       Context::pf_total_MNI_size += aggregator.pf_total_MNI_size;
       Context::pf_max_MNI_count = std::max(Context::pf_max_MNI_count, aggregator.pf_total_MNI_count);
       Context::pf_max_MNI_size = std::max(Context::pf_max_MNI_size, aggregator.pf_total_MNI_size);
+      Context::pf_agg_mem_size += aggregator.pf_agg_mem_size;
     }
     auto t2 = utils::get_timestamp();
 
@@ -1327,6 +1333,7 @@ namespace Peregrine
       Context::pf_total_MNI_size += aggregator.pf_total_MNI_size;
       Context::pf_max_MNI_count = std::max(Context::pf_max_MNI_count, aggregator.pf_total_MNI_count);
       Context::pf_max_MNI_size = std::max(Context::pf_max_MNI_size, aggregator.pf_total_MNI_size);
+      Context::pf_agg_mem_size += aggregator.pf_agg_mem_size;
     }
     auto t2 = utils::get_timestamp();
 
