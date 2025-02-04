@@ -95,6 +95,21 @@ namespace Peregrine
 #include "aggregators/Aggregator.hh"
 #include "Barrier.hh"
 
+void print_proc_mem(pid_t pid)
+{
+    std::string status_file = "/proc/" + std::to_string(pid) + "/status";
+    std::ifstream file(status_file);
+    std::string line;
+
+    while (std::getline(file, line))
+    {
+        if (line.find("VmSize:") != std::string::npos || line.find("VmRSS:") != std::string::npos)
+        {
+            std::cout << "MEM_LOG - " << line << std::endl;
+        }
+    }
+}
+
 namespace Peregrine
 {
   template <Graph::Labelling L,
@@ -1175,6 +1190,8 @@ namespace Peregrine
   {
     ResultType<Output, VF, AggKeyT, AggValueT> results;
 
+    pid_t pid = getpid();
+
     if (patterns.empty())
       return results;
 
@@ -1289,6 +1306,8 @@ namespace Peregrine
       {
         aggregator.get_result();
       }
+
+      print_proc_mem(pid);
 
       INFO_PRINT("Pattern matching multi finished: %s, result: %ld\n", p.to_string().c_str(), aggregator.latest_result.size());
 

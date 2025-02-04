@@ -1,0 +1,123 @@
+Command: bin/fsm-multi data/fb-3980_v_100_10_uni/ 3 6 16
+3-FSM with threshold 6
+Data graph has 52 vertices and 146 edges
+Data graph file size: 1388 B
+Data graph body size: 344 B
+Connectivity data loaded
+Labels loaded
+IDs loaded
+Data graph: data/fb-3980_v_100_10_uni/ estimate size: 24713 B
+#v: 52
+#e: 146
+Label range: 1 - 100
+========== Step 1 Starts ==========
+Automorphism calculation took 0.000008 s
+Step 1: candidate_patterns size: 0
+Step 1: candidate_pattern_labeling_map size: 0
+Approximate Params memory usage: 0 KB
+Pattern matching: [1-2]
+MEM_LOG - VmSize:	 1203040 kB
+MEM_LOG - VmRSS:	   13056 kB
+Pattern matching multi finished: [1-2], result: 4194
+-------
+ENGINE: match_multi_abstract finished after 0.030032s
+Match multi abstract finished: 4194
+total_unlabeled_match_count: 146
+total_match_count: 14600
+valid_match_count: 14600
+total_unlabeled_match_time: 0.040776s 
+max_unlabeled_match_time: 0.000378s 
+total_match_time: 0.026404s 
+max_match_time: 7e-06s 
+total_MNI_count: 9949
+total_MNI_size: 606.48 KB 
+max_MNI_count: 9949
+max_MNI_size: 606.48 KB 
+agg_mem_size: 3644.65 KB 
+Time for Step 1 matching: 0.038245 s
+Step 1: 4194 matched patterns
+Step 1 MNI size: 4194
+Step 1: 31 frequent patterns
+Time for Step 1: 0.041790 s
+Step 1: Start Candidate Patterns
+Step 1: Calc infrequent patterns
+Step 1: Calc candidate patterns
+Time for Step 1 candidate: 0.392287 s
+Step 1: 0 candidate patterns
+Approximate Params memory usage: 3189 KB
+========== Step 2 Starts ==========
+Automorphism calculation took 0.468878 s
+Step 2: candidate_patterns size: 137
+Step 2: candidate_pattern_labeling_map size: 137
+Approximate Params memory usage: 1648 KB
+Pattern matching: [1-2][1-3]
+MEM_LOG - VmSize:	 1213852 kB
+MEM_LOG - VmRSS:	   23120 kB
+Pattern matching multi finished: [1-2][1-3], result: 137
+-------
+ENGINE: match_multi_abstract finished after 0.216169s
+Match multi abstract finished: 137
+total_unlabeled_match_count: 1120
+total_match_count: 1120000
+valid_match_count: 1867
+total_unlabeled_match_time: 2.0954s 
+max_unlabeled_match_time: 0.002865s 
+total_match_time: 1.77473s 
+max_match_time: 0.000136s 
+total_MNI_count: 525
+total_MNI_size: 37.222 KB 
+max_MNI_count: 525
+max_MNI_size: 37.222 KB 
+agg_mem_size: 606.5 KB 
+Time for Step 2 matching: 0.217153 s
+Step 2: 137 matched patterns
+Step 2 MNI size: 137
+Step 2: 12 frequent patterns
+Time for Step 2: 0.249369 s
+Step 2: Start Candidate Patterns
+Step 2: Calc infrequent patterns
+Step 2: Calc candidate patterns
+Time for Step 2 candidate: 0.033641 s
+Step 2: 0 candidate patterns
+Approximate Params memory usage: 1307 KB
+========== Step 3 Starts ==========
+Automorphism calculation took 0.722124 s
+Step 3: candidate_patterns size: 5
+Step 3: candidate_pattern_labeling_map size: 5
+Approximate Params memory usage: 1250 KB
+Pattern matching: [1-2][1-3][2-3]
+MEM_LOG - VmSize:	 1213852 kB
+MEM_LOG - VmRSS:	   23120 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+MEM_LOG - VmSize:	 1213852 kB
+MEM_LOG - VmRSS:	   23120 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 5
+Pattern matching: [1-2][1-3][1-4]
+MEM_LOG - VmSize:	 1213852 kB
+MEM_LOG - VmRSS:	   23120 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+-------
+ENGINE: match_multi_abstract finished after 36.8612s
+Match multi abstract finished: 5
+total_unlabeled_match_count: 12175
+total_match_count: 120238000
+valid_match_count: 128
+total_unlabeled_match_time: 275.121s 
+max_unlabeled_match_time: 0.105183s 
+total_match_time: 231.959s 
+max_match_time: 0.005709s 
+total_MNI_count: 20
+total_MNI_size: 1.506 KB 
+max_MNI_count: 20
+max_MNI_size: 1.506 KB 
+agg_mem_size: 1668.21 KB 
+Time for Step 3 matching: 36.861747 s
+Step 3: 5 matched patterns
+Step 3 MNI size: 5
+Step 3: 2 frequent patterns
+Time for Step 3: 36.863912 s
+Reach the maximum size: 3 
+========== Matching Done ==========
+Total time: 37.583893 s
+2 frequent patterns: 

@@ -508,7 +508,7 @@ int main(int argc, char *argv[])
     {
       if (supp >= threshold)
       {
-        INFO_PRINT("Step %u frequent pattern: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
+        // INFO_PRINT("Step %u frequent pattern: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
 
         freq_patterns.push_back(p);
         supports.push_back(supp);
@@ -529,7 +529,7 @@ int main(int argc, char *argv[])
       }
 
       // print p
-      INFO_PRINT("Step %u matched patterns: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
+      // INFO_PRINT("Step %u matched patterns: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
     }
 
     INFO_PRINT("Step %u: %lu frequent patterns\n", step, freq_patterns.size());
@@ -619,11 +619,11 @@ int main(int argc, char *argv[])
 
   /* ---------- Print Out Result ---------- */
   std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;
-  for (uint32_t i = 0; i < freq_patterns.size(); ++i)
-  {
-    std::cout << freq_patterns[i].to_string() << ": " << supports[i] << std::endl;
-  }
-  printf("\n");
+  // for (uint32_t i = 0; i < freq_patterns.size(); ++i)
+  // {
+  //   std::cout << freq_patterns[i].to_string() << ": " << supports[i] << std::endl;
+  // }
+  // printf("\n");
 
   return 0;
 }

@@ -1,0 +1,23 @@
+Command: bin/fsm-multi data/fb-3980_v_100_50_uni/ 3 15 16
+3-FSM with threshold 15
+Data graph has 52 vertices and 146 edges
+Data graph file size: 1388 B
+Data graph body size: 344 B
+Connectivity data loaded
+Labels loaded
+IDs loaded
+Data graph: data/fb-3980_v_100_50_uni/ estimate size: 24713 B
+#v: 52
+#e: 146
+Label range: 1 - 100
+========== Step 1 Starts ==========
+Automorphism calculation took 0.000302 s
+Step 1: candidate_patterns size: 0
+Step 1: candidate_pattern_labeling_map size: 0
+Approximate Params memory usage: 0 KB
+Pattern matching: [1-2]
+MEM_LOG - VmSize:	 1204492 kB
+MEM_LOG - VmRSS:	   44736 kB
+Pattern matching multi finished: [1-2], result: 5050
+-------
+ENGINE: match_multi_abstract finished after 0.203326s

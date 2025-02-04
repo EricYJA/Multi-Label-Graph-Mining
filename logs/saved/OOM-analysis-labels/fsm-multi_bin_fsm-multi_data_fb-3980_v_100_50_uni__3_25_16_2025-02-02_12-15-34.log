@@ -1,0 +1,123 @@
+Command: bin/fsm-multi data/fb-3980_v_100_50_uni/ 3 25 16
+3-FSM with threshold 25
+Data graph has 52 vertices and 146 edges
+Data graph file size: 1388 B
+Data graph body size: 344 B
+Connectivity data loaded
+Labels loaded
+IDs loaded
+Data graph: data/fb-3980_v_100_50_uni/ estimate size: 24713 B
+#v: 52
+#e: 146
+Label range: 1 - 100
+========== Step 1 Starts ==========
+Automorphism calculation took 0.000011 s
+Step 1: candidate_patterns size: 0
+Step 1: candidate_pattern_labeling_map size: 0
+Approximate Params memory usage: 0 KB
+Pattern matching: [1-2]
+MEM_LOG - VmSize:	 1204496 kB
+MEM_LOG - VmRSS:	   45312 kB
+Pattern matching multi finished: [1-2], result: 5050
+-------
+ENGINE: match_multi_abstract finished after 0.196602s
+Match multi abstract finished: 5050
+total_unlabeled_match_count: 146
+total_match_count: 365000
+valid_match_count: 365000
+total_unlabeled_match_time: 0.773014s 
+max_unlabeled_match_time: 0.008913s 
+total_match_time: 0.560539s 
+max_match_time: 6.5e-05s 
+total_MNI_count: 69234
+total_MNI_size: 4863.18 KB 
+max_MNI_count: 69234
+max_MNI_size: 4863.18 KB 
+agg_mem_size: 21309.3 KB 
+Time for Step 1 matching: 0.221523 s
+Step 1: 5050 matched patterns
+Step 1 MNI size: 5050
+Step 1: 560 frequent patterns
+Time for Step 1: 0.225729 s
+Step 1: Start Candidate Patterns
+Step 1: Calc infrequent patterns
+Step 1: Calc candidate patterns
+Time for Step 1 candidate: 1.495566 s
+Step 1: 0 candidate patterns
+Approximate Params memory usage: 14961 KB
+========== Step 2 Starts ==========
+Automorphism calculation took 5.296083 s
+Step 2: candidate_patterns size: 16137
+Step 2: candidate_pattern_labeling_map size: 16137
+Approximate Params memory usage: 57361 KB
+Pattern matching: [1-2][1-3]
+MEM_LOG - VmSize:	 1320008 kB
+MEM_LOG - VmRSS:	  252316 kB
+Pattern matching multi finished: [1-2][1-3], result: 16137
+-------
+ENGINE: match_multi_abstract finished after 31.8502s
+Match multi abstract finished: 16137
+total_unlabeled_match_count: 1120
+total_match_count: 140000000
+valid_match_count: 6892084
+total_unlabeled_match_time: 270.036s 
+max_unlabeled_match_time: 0.441909s 
+total_match_time: 228.461s 
+max_match_time: 0.000243s 
+total_MNI_count: 208451
+total_MNI_size: 19394.1 KB 
+max_MNI_count: 208451
+max_MNI_size: 19394.1 KB 
+agg_mem_size: 77150 KB 
+Time for Step 2 matching: 31.940392 s
+Step 2: 16137 matched patterns
+Step 2 MNI size: 16137
+Step 2: 1606 frequent patterns
+Time for Step 2: 35.539342 s
+Step 2: Start Candidate Patterns
+Step 2: Calc infrequent patterns
+Step 2: Calc candidate patterns
+Time for Step 2 candidate: 16.184215 s
+Step 2: 0 candidate patterns
+Approximate Params memory usage: 31684 KB
+========== Step 3 Starts ==========
+Automorphism calculation took 62.150030 s
+Step 3: candidate_patterns size: 18385
+Step 3: candidate_pattern_labeling_map size: 18385
+Approximate Params memory usage: 93959 KB
+Pattern matching: [1-2][1-3][2-3]
+MEM_LOG - VmSize:	 2379892 kB
+MEM_LOG - VmRSS:	 1312564 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 47
+Pattern matching: [1-2][1-4][2-3]
+MEM_LOG - VmSize:	 2379892 kB
+MEM_LOG - VmRSS:	 1316980 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 9579
+Pattern matching: [1-2][1-3][1-4]
+MEM_LOG - VmSize:	 2379892 kB
+MEM_LOG - VmRSS:	 1317364 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 8759
+-------
+ENGINE: match_multi_abstract finished after 20064.4s
+Match multi abstract finished: 18385
+total_unlabeled_match_count: 12175
+total_match_count: 75064750000
+valid_match_count: 50660893
+total_unlabeled_match_time: 163555s 
+max_unlabeled_match_time: 18.6408s 
+total_match_time: 138041s 
+max_match_time: 0.020741s 
+total_MNI_count: 271428
+total_MNI_size: 35722.6 KB 
+max_MNI_count: 146080
+max_MNI_size: 21301.9 KB 
+agg_mem_size: 125113 KB 
+Time for Step 3 matching: 20064.492084 s
+Step 3: 18385 matched patterns
+Step 3 MNI size: 18385
+Step 3: 5800 frequent patterns
+Time for Step 3: 20072.979634 s
+Reach the maximum size: 3 
+========== Matching Done ==========
+Total time: 20126.721637 s
+5800 frequent patterns: 

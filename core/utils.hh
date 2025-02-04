@@ -27,6 +27,12 @@
     #define INFO_PRINT(fmt, ...) // Do nothing
 #endif
 
+#ifdef MEM_LOG
+    #define MEM_LOG(fmt, ...) printf(fmt, ##__VA_ARGS__)
+#else
+    #define MEM_LOG(fmt, ...) // Do nothing
+#endif
+
 namespace utils
 {
 

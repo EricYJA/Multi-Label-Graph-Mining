@@ -1,0 +1,123 @@
+Command: bin/fsm-multi data/fb-3980_v_100_20_uni/ 3 6 2
+3-FSM with threshold 6
+Data graph has 52 vertices and 146 edges
+Data graph file size: 1388 B
+Data graph body size: 344 B
+Connectivity data loaded
+Labels loaded
+IDs loaded
+Data graph: data/fb-3980_v_100_20_uni/ estimate size: 24713 B
+#v: 52
+#e: 146
+Label range: 1 - 100
+========== Step 1 Starts ==========
+Automorphism calculation took 0.000010 s
+Step 1: candidate_patterns size: 0
+Step 1: candidate_pattern_labeling_map size: 0
+Approximate Params memory usage: 0 KB
+Pattern matching: [1-2]
+MEM_LOG - VmSize:	  171452 kB
+MEM_LOG - VmRSS:	   14592 kB
+Pattern matching multi finished: [1-2], result: 5041
+-------
+ENGINE: match_multi_abstract finished after 0.069864s
+Match multi abstract finished: 5041
+total_unlabeled_match_count: 146
+total_match_count: 58400
+valid_match_count: 58400
+total_unlabeled_match_time: 0.097579s 
+max_unlabeled_match_time: 0.001406s 
+total_match_time: 0.070407s 
+max_match_time: 4e-05s 
+total_MNI_count: 9778
+total_MNI_size: 700.624 KB 
+max_MNI_count: 9778
+max_MNI_size: 700.624 KB 
+agg_mem_size: 3626.53 KB 
+Time for Step 1 matching: 0.077992 s
+Step 1: 5041 matched patterns
+Step 1 MNI size: 5041
+Step 1: 2380 frequent patterns
+Time for Step 1: 0.082674 s
+Step 1: Start Candidate Patterns
+Step 1: Calc infrequent patterns
+Step 1: Calc candidate patterns
+Time for Step 1 candidate: 5.424509 s
+Step 1: 0 candidate patterns
+Approximate Params memory usage: 121463 KB
+========== Step 2 Starts ==========
+Automorphism calculation took 37.588421 s
+Step 2: candidate_patterns size: 145271
+Step 2: candidate_pattern_labeling_map size: 145271
+Approximate Params memory usage: 520603 KB
+Pattern matching: [1-2][1-3]
+MEM_LOG - VmSize:	 1236872 kB
+MEM_LOG - VmRSS:	 1099740 kB
+Pattern matching multi finished: [1-2][1-3], result: 145259
+-------
+ENGINE: match_multi_abstract finished after 11.3653s
+Match multi abstract finished: 145259
+total_unlabeled_match_count: 1120
+total_match_count: 8960000
+valid_match_count: 4277392
+total_unlabeled_match_time: 21.0866s 
+max_unlabeled_match_time: 0.02673s 
+total_match_time: 17.6441s 
+max_match_time: 0.00015s 
+total_MNI_count: 283984
+total_MNI_size: 25150.9 KB 
+max_MNI_count: 283984
+max_MNI_size: 25150.9 KB 
+agg_mem_size: 120819 KB 
+Time for Step 2 matching: 11.781493 s
+Step 2: 145259 matched patterns
+Step 2 MNI size: 145259
+Step 2: 71963 frequent patterns
+Time for Step 2: 44.198899 s
+Step 2: Start Candidate Patterns
+Step 2: Calc infrequent patterns
+Step 2: Calc candidate patterns
+Time for Step 2 candidate: 348.389115 s
+Step 2: 0 candidate patterns
+Approximate Params memory usage: 3217188 KB
+========== Step 3 Starts ==========
+Automorphism calculation took 2001.693290 s
+Step 3: candidate_patterns size: 3884447
+Step 3: candidate_pattern_labeling_map size: 3884447
+Approximate Params memory usage: 18577910 KB
+Pattern matching: [1-2][1-3][2-3]
+MEM_LOG - VmSize:	33144952 kB
+MEM_LOG - VmRSS:	32950868 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 13245
+Pattern matching: [1-2][1-4][2-3]
+MEM_LOG - VmSize:	40018480 kB
+MEM_LOG - VmRSS:	39810644 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 2921107
+Pattern matching: [1-2][1-3][1-4]
+MEM_LOG - VmSize:	42436968 kB
+MEM_LOG - VmRSS:	42038728 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 949992
+-------
+ENGINE: match_multi_abstract finished after 2219.36s
+Match multi abstract finished: 3884344
+total_unlabeled_match_count: 12175
+total_match_count: 1922464000
+valid_match_count: 325416988
+total_unlabeled_match_time: 4370.83s 
+max_unlabeled_match_time: 0.521144s 
+total_match_time: 3728.85s 
+max_match_time: 0.000495s 
+total_MNI_count: 7738965
+total_MNI_size: 877198 KB 
+max_MNI_count: 5833997
+max_MNI_size: 669137 KB 
+agg_mem_size: 3.88711e+06 KB 
+Time for Step 3 matching: 2230.724649 s
+Step 3: 3884344 matched patterns
+Step 3 MNI size: 3884344
+Step 3: 2839210 frequent patterns
+Time for Step 3: 3848.672615 s
+Reach the maximum size: 3 
+========== Matching Done ==========
+Total time: 4249.733937 s
+2839210 frequent patterns: 

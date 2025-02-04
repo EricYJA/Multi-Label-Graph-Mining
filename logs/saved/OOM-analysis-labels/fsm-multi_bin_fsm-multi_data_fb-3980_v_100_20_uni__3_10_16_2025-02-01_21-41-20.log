@@ -1,0 +1,123 @@
+Command: bin/fsm-multi data/fb-3980_v_100_20_uni/ 3 10 16
+3-FSM with threshold 10
+Data graph has 52 vertices and 146 edges
+Data graph file size: 1388 B
+Data graph body size: 344 B
+Connectivity data loaded
+Labels loaded
+IDs loaded
+Data graph: data/fb-3980_v_100_20_uni/ estimate size: 24713 B
+#v: 52
+#e: 146
+Label range: 1 - 100
+========== Step 1 Starts ==========
+Automorphism calculation took 0.000008 s
+Step 1: candidate_patterns size: 0
+Step 1: candidate_pattern_labeling_map size: 0
+Approximate Params memory usage: 0 KB
+Pattern matching: [1-2]
+MEM_LOG - VmSize:	 1203568 kB
+MEM_LOG - VmRSS:	   24000 kB
+Pattern matching multi finished: [1-2], result: 5041
+-------
+ENGINE: match_multi_abstract finished after 0.056749s
+Match multi abstract finished: 5041
+total_unlabeled_match_count: 146
+total_match_count: 58400
+valid_match_count: 58400
+total_unlabeled_match_time: 0.14805s 
+max_unlabeled_match_time: 0.001472s 
+total_match_time: 0.099761s 
+max_match_time: 1.7e-05s 
+total_MNI_count: 28592
+total_MNI_size: 1780.98 KB 
+max_MNI_count: 28592
+max_MNI_size: 1780.98 KB 
+agg_mem_size: 8921.03 KB 
+Time for Step 1 matching: 0.069598 s
+Step 1: 5041 matched patterns
+Step 1 MNI size: 5041
+Step 1: 219 frequent patterns
+Time for Step 1: 0.073490 s
+Step 1: Start Candidate Patterns
+Step 1: Calc infrequent patterns
+Step 1: Calc candidate patterns
+Time for Step 1 candidate: 0.868757 s
+Step 1: 0 candidate patterns
+Approximate Params memory usage: 6061 KB
+========== Step 2 Starts ==========
+Automorphism calculation took 1.750920 s
+Step 2: candidate_patterns size: 3535
+Step 2: candidate_pattern_labeling_map size: 3535
+Approximate Params memory usage: 13591 KB
+Pattern matching: [1-2][1-3]
+MEM_LOG - VmSize:	 1247528 kB
+MEM_LOG - VmRSS:	   70720 kB
+Pattern matching multi finished: [1-2][1-3], result: 3535
+-------
+ENGINE: match_multi_abstract finished after 2.63108s
+Match multi abstract finished: 3535
+total_unlabeled_match_count: 1120
+total_match_count: 8960000
+valid_match_count: 213756
+total_unlabeled_match_time: 17.4919s 
+max_unlabeled_match_time: 0.023024s 
+total_match_time: 14.8688s 
+max_match_time: 0.00016s 
+total_MNI_count: 25689
+total_MNI_size: 1984.57 KB 
+max_MNI_count: 25689
+max_MNI_size: 1984.57 KB 
+agg_mem_size: 9233.93 KB 
+Time for Step 2 matching: 2.643119 s
+Step 2: 3535 matched patterns
+Step 2 MNI size: 3535
+Step 2: 809 frequent patterns
+Time for Step 2: 3.453863 s
+Step 2: Start Candidate Patterns
+Step 2: Calc infrequent patterns
+Step 2: Calc candidate patterns
+Time for Step 2 candidate: 2.239003 s
+Step 2: 0 candidate patterns
+Approximate Params memory usage: 9623 KB
+========== Step 3 Starts ==========
+Automorphism calculation took 9.478587 s
+Step 3: candidate_patterns size: 6774
+Step 3: candidate_pattern_labeling_map size: 6774
+Approximate Params memory usage: 34365 KB
+Pattern matching: [1-2][1-3][2-3]
+MEM_LOG - VmSize:	 1364076 kB
+MEM_LOG - VmRSS:	  184416 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 80
+Pattern matching: [1-2][1-4][2-3]
+MEM_LOG - VmSize:	 1364076 kB
+MEM_LOG - VmRSS:	  204000 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 4958
+Pattern matching: [1-2][1-3][1-4]
+MEM_LOG - VmSize:	 1364076 kB
+MEM_LOG - VmRSS:	  204000 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 1736
+-------
+ENGINE: match_multi_abstract finished after 521.491s
+Match multi abstract finished: 6774
+total_unlabeled_match_count: 12175
+total_match_count: 1922464000
+valid_match_count: 1563887
+total_unlabeled_match_time: 4385.63s 
+max_unlabeled_match_time: 0.689111s 
+total_match_time: 3701.43s 
+max_match_time: 0.007006s 
+total_MNI_count: 67458
+total_MNI_size: 6529.44 KB 
+max_MNI_count: 51814
+max_MNI_size: 5128.34 KB 
+agg_mem_size: 28151.7 KB 
+Time for Step 3 matching: 521.508402 s
+Step 3: 6774 matched patterns
+Step 3 MNI size: 6774
+Step 3: 3478 frequent patterns
+Time for Step 3: 524.361074 s
+Reach the maximum size: 3 
+========== Matching Done ==========
+Total time: 531.008326 s
+3478 frequent patterns: 
