@@ -489,7 +489,7 @@ namespace Peregrine
 
 
     std::unordered_set<uint64_t> hashes;
-    std::erase_if(result, [&hashes](const SmallGraph &p)
+    std::erase_if(result, [&hashes](const SmallGraph &p) // erase the duplication
     {
       // erase if hash exists, else insert hash
       uint64_t h = p.bliss_hash();

@@ -8,6 +8,8 @@
 
 int main(int argc, char *argv[])
 {
+  pid_t pid = getpid();
+
   if (argc < 4)
   {
     std::cerr << "USAGE: " << argv[0] << " <data graph> <max size> <support threshold> [vertex-induced] [# threads]" << std::endl;
@@ -271,10 +273,10 @@ int main(int argc, char *argv[])
     }
 
     auto t_auto_end = utils::get_timestamp();
-    INFO_PRINT("Automorphism calculation took %f s\n", (t_auto_end - t_auto_start) / 1e6);
+    // INFO_PRINT("Automorphism calculation took %f s\n", (t_auto_end - t_auto_start) / 1e6);
 
-    INFO_PRINT("Step %u: candidate_patterns size: %lu\n", step, candidate_patterns.size());
-    INFO_PRINT("Step %u: candidate_pattern_labeling_map size: %lu\n", step, candidate_pattern_labeling_map.size());
+    // INFO_PRINT("Step %u: candidate_patterns size: %lu\n", step, candidate_patterns.size());
+    // INFO_PRINT("Step %u: candidate_pattern_labeling_map size: %lu\n", step, candidate_pattern_labeling_map.size());
 
     // auto total_mapping_time = 0;
     // auto total_process_time = 0;
@@ -492,17 +494,13 @@ int main(int argc, char *argv[])
       a.pf_update_unlabeled_match_param(1, (t_process_end - t_process_start));
     };
 
-    print_params_mem_usage();
-
     /* ---------- Matching and Filtering Result ---------- */
     auto t_match_start = utils::get_timestamp();
     auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
     auto t_match_end = utils::get_timestamp();
     INFO_PRINT("Time for Step %u matching: %f s\n", step, (t_match_end - t_match_start) / 1e6);
 
-    INFO_PRINT("Step %u: %lu matched patterns\n", step, psupps.size());
-
-    INFO_PRINT("Step %u MNI size: %lu\n", step, psupps.size());
+    INFO_PRINT("Step %u global_MNI_count: %lu\n", step, psupps.size());
 
     for (const auto &[p, supp] : psupps)
     {
@@ -532,7 +530,8 @@ int main(int argc, char *argv[])
       // INFO_PRINT("Step %u matched patterns: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
     }
 
-    INFO_PRINT("Step %u: %lu frequent patterns\n", step, freq_patterns.size());
+    INFO_PRINT("Step %u frequent patterns: %lu\n", step, freq_patterns.size());
+    INFO_PRINT("Step %u frequent_MNI_count: %lu\n", step, freq_patterns.size());
 
     DEBUG_PRINT("freq edge hash size: %lu\n", frequent_edges_hash.size());
 
@@ -547,6 +546,8 @@ int main(int argc, char *argv[])
 
     if (step == k)
     {
+      print_params_mem_usage();
+      print_proc_mem(pid, "global_params - ");
       INFO_PRINT("Reach the maximum size: %u \n", step);
       break;
     }
@@ -597,11 +598,10 @@ int main(int argc, char *argv[])
       }
     }
     auto t_candidate_end = utils::get_timestamp();
-    INFO_PRINT("Time for Step %u candidate: %f s\n", step, (t_candidate_end - t_candidate_start) / 1e6);
-
-    INFO_PRINT("Step %u: %lu candidate patterns\n", step, candidate_pattern_labeling_map.size());
+    // INFO_PRINT("Time for Step %u candidate: %f s\n", step, (t_candidate_end - t_candidate_start) / 1e6);
 
     print_params_mem_usage();
+    print_proc_mem(pid, "global_params - ");
 
     freq_patterns.clear();
     infrequent_patterns.clear();

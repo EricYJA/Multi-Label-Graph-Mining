@@ -71,8 +71,8 @@ namespace Peregrine
     utils::timestamp_t pf_max_unlabeled_match_time;
     utils::timestamp_t pf_total_match_time;
     utils::timestamp_t pf_max_match_time;
-    uint64_t pf_total_MNI_count;
-    uint64_t pf_total_MNI_size;
+    uint64_t pf_local_total_MNI_count;
+    uint64_t pf_local_total_MNI_size;
     uint64_t pf_agg_mem_size; 
     uint64_t agg_handle_size_sum; 
 
@@ -135,12 +135,12 @@ namespace Peregrine
         pf_max_unlabeled_match_time = std::max(pf_max_unlabeled_match_time, handle->pf_hd_max_unlabeled_match_time);
         pf_total_match_time += handle->pf_hd_total_match_time;
         pf_max_match_time = std::max(pf_max_match_time, handle->pf_hd_max_match_time);
-        pf_total_MNI_count += handle->other.size();
+        pf_local_total_MNI_count += handle->other.size();
 
         //TODO: check if it's domain
         for (const auto &[k, v] : handle->other)
         {
-          pf_total_MNI_size += v.get_mem_size();
+          pf_local_total_MNI_size += v.get_mem_size();
         }
       }
       update_unchecked();
@@ -186,8 +186,8 @@ namespace Peregrine
       pf_max_unlabeled_match_time = 0;
       pf_total_match_time = 0;
       pf_max_match_time = 0;
-      pf_total_MNI_count = 0;
-      pf_total_MNI_size = 0;
+      pf_local_total_MNI_count = 0;
+      pf_local_total_MNI_size = 0;
 
       global.clear();
       latest_result.clear();
