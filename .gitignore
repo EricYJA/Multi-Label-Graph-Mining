@@ -8,6 +8,7 @@ data/*
 !data/citeseer/
 !data/tests/
 !data/selected-multi/
+!data/fb-3980*
 
 *.png
 .vscode

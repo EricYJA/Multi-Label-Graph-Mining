@@ -17,9 +17,16 @@
 # bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/eval-sy-all-data/fb-3980-normalized/3980_e_normalized.txt /home/ericyuan/Projects/Graph-Mining/Data/eval-sy-all-data/fb-3980-normalized/3980_v_100_25_uni_normalized.txt data/fb-3980_v_100_25_uni is_multi
 
 
-bash run.sh bin/fsm-multi data/fb-3980_v_100_1_uni/  3 6 16
-bash run.sh bin/fsm-multi data/fb-3980_v_100_5_uni/  3 6 16
-bash run.sh bin/fsm-multi data/fb-3980_v_100_10_uni/ 3 6 16
-bash run.sh bin/fsm-multi data/fb-3980_v_100_15_uni/ 3 6 16
+# bash run.sh bin/fsm-multi data/fb-3980_v_100_1_uni/  3 6 16
+# bash run.sh bin/fsm-multi data/fb-3980_v_100_5_uni/  3 6 16
+# bash run.sh bin/fsm-multi data/fb-3980_v_100_10_uni/ 3 6 16
+# bash run.sh bin/fsm-multi data/fb-3980_v_100_15_uni/ 3 6 16
 bash run.sh bin/fsm-multi data/fb-3980_v_100_20_uni/ 3 6 16
 bash run.sh bin/fsm-multi data/fb-3980_v_100_25_uni/ 3 6 16
+
+bash run.sh bin/fsm-multi data/fb-3980_v_100_1_uni/  3 2 16
+bash run.sh bin/fsm-multi data/fb-3980_v_100_5_uni/  3 2 16
+bash run.sh bin/fsm-multi data/fb-3980_v_100_10_uni/ 3 2 16
+bash run.sh bin/fsm-multi data/fb-3980_v_100_15_uni/ 3 2 16
+bash run.sh bin/fsm-multi data/fb-3980_v_100_20_uni/ 3 2 16
+bash run.sh bin/fsm-multi data/fb-3980_v_100_25_uni/ 3 2 16
