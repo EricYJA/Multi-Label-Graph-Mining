@@ -6,7 +6,7 @@ OBJ=core/DataGraph.o core/PO.o core/utils.o core/PatternGenerator.o core/pattern
 OUTDIR=bin/
 CC=g++
 
-all: bliss fsm-multi test-bliss convert_data fsm-multi-abstract
+all: bliss fsm-multi fsm-multi-batched test-bliss convert_data fsm-multi-abstract 
 
 tests: test-bliss test-multi-label test-memavailable test-analyzed-pattern test-bliss-perm
 
@@ -21,6 +21,9 @@ fsm: apps/fsm.cc $(OBJ) core/roaring.o bliss
 
 fsm-multi: apps/fsm-multi.cc $(OBJ) core/roaring.o bliss
 	$(CC) apps/fsm-multi.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+fsm-multi-batched: apps/fsm-multi-batched.cc $(OBJ) core/roaring.o bliss
+	$(CC) apps/fsm-multi-batched.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
 fsm-multi-abstract: apps/fsm-multi-abstract.cc $(OBJ) core/roaring.o bliss
 	$(CC) apps/fsm-multi-abstract.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
