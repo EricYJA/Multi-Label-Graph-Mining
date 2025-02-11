@@ -21,12 +21,19 @@
 # bash run.sh bin/fsm-multi data/fb-3980_v_100_5_uni/  3 6 16
 # bash run.sh bin/fsm-multi data/fb-3980_v_100_10_uni/ 3 6 16
 # bash run.sh bin/fsm-multi data/fb-3980_v_100_15_uni/ 3 6 16
-bash run.sh bin/fsm-multi data/fb-3980_v_100_20_uni/ 3 6 16
-bash run.sh bin/fsm-multi data/fb-3980_v_100_25_uni/ 3 6 16
+# bash run.sh bin/fsm-multi data/fb-3980_v_100_20_uni/ 3 6 16
+# bash run.sh bin/fsm-multi data/fb-3980_v_100_25_uni/ 3 6 16
 
-bash run.sh bin/fsm-multi data/fb-3980_v_100_1_uni/  3 2 16
-bash run.sh bin/fsm-multi data/fb-3980_v_100_5_uni/  3 2 16
-bash run.sh bin/fsm-multi data/fb-3980_v_100_10_uni/ 3 2 16
-bash run.sh bin/fsm-multi data/fb-3980_v_100_15_uni/ 3 2 16
-bash run.sh bin/fsm-multi data/fb-3980_v_100_20_uni/ 3 2 16
-bash run.sh bin/fsm-multi data/fb-3980_v_100_25_uni/ 3 2 16
+# bash run.sh bin/fsm-multi data/fb-3980_v_100_1_uni/  3 2 16
+# bash run.sh bin/fsm-multi data/fb-3980_v_100_5_uni/  3 2 16
+# bash run.sh bin/fsm-multi data/fb-3980_v_100_10_uni/ 3 2 16
+# bash run.sh bin/fsm-multi data/fb-3980_v_100_15_uni/ 3 2 16
+# bash run.sh bin/fsm-multi data/fb-3980_v_100_20_uni/ 3 2 16
+# bash run.sh bin/fsm-multi data/fb-3980_v_100_25_uni/ 3 2 16
+
+bash run.sh bin/fsm-multi-batched data/fb-3980_v_100_1_uni/  3 6 16
+bash run.sh bin/fsm-multi-batched data/fb-3980_v_100_5_uni/  3 6 16
+bash run.sh bin/fsm-multi-batched data/fb-3980_v_100_10_uni/ 3 6 16
+bash run.sh bin/fsm-multi-batched data/fb-3980_v_100_15_uni/ 3 6 16
+bash run.sh bin/fsm-multi-batched data/fb-3980_v_100_20_uni/ 3 6 16
+bash run.sh bin/fsm-multi-batched data/fb-3980_v_100_25_uni/ 3 6 16
