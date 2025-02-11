@@ -203,6 +203,55 @@ int main(int argc, char *argv[])
       DEBUG_PRINT("Initial ALL pattern: %s\n", p.to_string().c_str());
     }
 
+
+    /* ---------- Get Candidate Patterns ---------- */
+    auto t_candidate_start = utils::get_timestamp();
+    {
+      INFO_PRINT("Step %u: Start Candidate Patterns\n", step);
+      candidate_patterns_hash.clear();
+      candidate_patterns.clear();
+      candidate_pattern_labeling_map.clear();
+
+      std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false, frequent_edges_hash);
+
+      std::vector<Peregrine::SmallGraph> infreq_candidates = Peregrine::PatternGenerator::extend(infrequent_patterns, extension_strategy, false, frequent_edges_hash);
+
+      std::unordered_set<uint64_t> infrequent_patterns_hash;
+
+      INFO_PRINT("Step %u: Calc infrequent patterns\n", step);
+
+      for (auto &c : infreq_candidates)
+      {
+        // check infrequent patterns
+        DEBUG_PRINT("Initial infrequent pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
+
+        c.set_labelling(Peregrine::Graph::LABELLED);
+        infrequent_patterns_hash.insert(c.bliss_hash());
+      }
+
+      INFO_PRINT("Step %u: Calc candidate patterns\n", step);
+
+      for (auto &c : candidates)
+      {
+        c.set_labelling(Peregrine::Graph::LABELLED);
+
+        DEBUG_PRINT("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
+
+        if (infrequent_patterns_hash.find(c.bliss_hash()) != infrequent_patterns_hash.end())
+        {
+          // if the candidate is not frequent, skip it
+          DEBUG_PRINT("Skip infrequent pattern: %s\n", c.to_string().c_str());
+          continue;
+        }
+
+        candidate_patterns.push_back(c);
+
+        candidate_patterns_hash.insert(c.bliss_hash());
+      }
+    }
+    auto t_candidate_end = utils::get_timestamp();
+    // INFO_PRINT("Time for Step %u candidate: %f s\n", step, (t_candidate_end - t_candidate_start) / 1e6);
+
     // populate the canonical labeling for candidate patterns
     for (auto &cp : candidate_patterns)
     {
@@ -494,6 +543,16 @@ int main(int argc, char *argv[])
       a.pf_update_unlabeled_match_param(1, (t_process_end - t_process_start));
     };
 
+    print_params_mem_usage();
+    print_proc_mem(pid, "global_params - ");
+
+    freq_patterns.clear();
+    infrequent_patterns.clear();
+
+    supports.clear();
+    ul_expanding_patterns.clear();
+    ul_expanding_patterns_max_sup.clear();
+
     /* ---------- Matching and Filtering Result ---------- */
     auto t_match_start = utils::get_timestamp();
     auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
@@ -551,63 +610,6 @@ int main(int argc, char *argv[])
       INFO_PRINT("Reach the maximum size: %u \n", step);
       break;
     }
-
-    /* ---------- Get Candidate Patterns ---------- */
-    auto t_candidate_start = utils::get_timestamp();
-    {
-      INFO_PRINT("Step %u: Start Candidate Patterns\n", step);
-      candidate_patterns_hash.clear();
-      candidate_patterns.clear();
-      candidate_pattern_labeling_map.clear();
-
-      std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false, frequent_edges_hash);
-
-      std::vector<Peregrine::SmallGraph> infreq_candidates = Peregrine::PatternGenerator::extend(infrequent_patterns, extension_strategy, false, frequent_edges_hash);
-
-      std::unordered_set<uint64_t> infrequent_patterns_hash;
-
-      INFO_PRINT("Step %u: Calc infrequent patterns\n", step);
-
-      for (auto &c : infreq_candidates)
-      {
-        // check infrequent patterns
-        DEBUG_PRINT("Initial infrequent pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
-
-        c.set_labelling(Peregrine::Graph::LABELLED);
-        infrequent_patterns_hash.insert(c.bliss_hash());
-      }
-
-      INFO_PRINT("Step %u: Calc candidate patterns\n", step);
-
-      for (auto &c : candidates)
-      {
-        c.set_labelling(Peregrine::Graph::LABELLED);
-
-        DEBUG_PRINT("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
-
-        if (infrequent_patterns_hash.find(c.bliss_hash()) != infrequent_patterns_hash.end())
-        {
-          // if the candidate is not frequent, skip it
-          DEBUG_PRINT("Skip infrequent pattern: %s\n", c.to_string().c_str());
-          continue;
-        }
-
-        candidate_patterns.push_back(c);
-
-        candidate_patterns_hash.insert(c.bliss_hash());
-      }
-    }
-    auto t_candidate_end = utils::get_timestamp();
-    // INFO_PRINT("Time for Step %u candidate: %f s\n", step, (t_candidate_end - t_candidate_start) / 1e6);
-
-    print_params_mem_usage();
-    print_proc_mem(pid, "global_params - ");
-
-    freq_patterns.clear();
-    infrequent_patterns.clear();
-    supports.clear();
-    ul_expanding_patterns.clear();
-    ul_expanding_patterns_max_sup.clear();
 
     step++;
   }
