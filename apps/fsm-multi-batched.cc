@@ -65,7 +65,7 @@ int main(int argc, char *argv[])
   std::vector<Peregrine::SmallGraph> ul_expanding_patterns;
   std::vector<Peregrine::SmallGraph> candidate_patterns;
 
-  std::vector<Peregrine::SmallGraph> total_freq_patterns;
+  std::vector<Peregrine::SmallGraph> total_cand_patterns;
 
   std::vector<Peregrine::SmallGraph> next_freq_patterns;
   std::vector<Peregrine::SmallGraph> next_infrequent_patterns;
@@ -84,7 +84,6 @@ int main(int argc, char *argv[])
 
   /*----- Params for pruning ----- */
   std::unordered_set<uint64_t> frequent_edges_hash;
-  std::unordered_set<uint64_t> candidate_patterns_hash;
 
   /* ----- For calculating automorphism ----- */
   auto t_auto_start = utils::get_timestamp();
@@ -145,13 +144,6 @@ int main(int argc, char *argv[])
       mem_usage += frequent_edges_hash.size() * sizeof(uint64_t);
     }
 
-    // candidate_patterns_hash
-    {
-      mem_usage += sizeof(candidate_patterns_hash);
-      mem_usage += candidate_patterns_hash.bucket_count() * (sizeof(uint64_t) + sizeof(void *));
-      mem_usage += candidate_patterns_hash.size() * sizeof(uint64_t);
-    }
-
     // candidate_pattern_labeling_map
     {
       mem_usage += sizeof(candidate_pattern_labeling_map);
@@ -195,21 +187,72 @@ int main(int argc, char *argv[])
 
     // only do batching when step > 1
 
-    uint32_t freq_pattern_process_counter = 0;
-    uint32_t freq_pattern_process_batch_size = 2000;
+    /* ---------- Get Candidate Patterns ---------- */
+    // Fill the candidate patterns
+    total_cand_patterns.clear();
+    auto t_candidate_start = utils::get_timestamp();
+    {
+      INFO_PRINT("Step %u: Start Candidate Patterns\n", step);
+      candidate_patterns.clear();
+
+      std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false, frequent_edges_hash);
+
+      std::vector<Peregrine::SmallGraph> infreq_candidates = Peregrine::PatternGenerator::extend(infrequent_patterns, extension_strategy, false, frequent_edges_hash);
+
+      std::unordered_set<uint64_t> infrequent_patterns_hash;
+
+      INFO_PRINT("Step %u: Calc infrequent patterns\n", step);
+
+      for (auto &c : infreq_candidates)
+      {
+        // check infrequent patterns
+        DEBUG_PRINT("Initial infrequent pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
+
+        c.set_labelling(Peregrine::Graph::LABELLED);
+        infrequent_patterns_hash.insert(c.bliss_hash());
+      }
+
+      INFO_PRINT("Step %u: Calc candidate patterns\n", step);
+
+      for (auto &c : candidates)
+      {
+        c.set_labelling(Peregrine::Graph::LABELLED);
+
+        DEBUG_PRINT("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
+
+        if (infrequent_patterns_hash.find(c.bliss_hash()) != infrequent_patterns_hash.end())
+        {
+          // if the candidate is not frequent, skip it
+          DEBUG_PRINT("Skip infrequent pattern: %s\n", c.to_string().c_str());
+          continue;
+        }
+
+        total_cand_patterns.push_back(c);
+      }
+    }
+    auto t_candidate_end = utils::get_timestamp();
+    // INFO_PRINT("Time for Step %u candidate: %f s\n", step, (t_candidate_end - t_candidate_start) / 1e6);
+
+    uint32_t candidate_pattern_process_counter = 0;
+    uint32_t candidate_pattern_process_batch_size = 500;
 
     do
     { 
-      for (uint32_t i = 0; i < freq_pattern_process_batch_size; ++i)
+      candidate_patterns.clear();
+      for (uint32_t i = 0; i < candidate_pattern_process_batch_size; ++i)
       {
-        if (freq_pattern_process_counter >= total_freq_patterns.size())
+        if (candidate_pattern_process_counter >= total_cand_patterns.size())
         {
           break;
         }
 
-        freq_patterns.push_back(total_freq_patterns[freq_pattern_process_counter]);
-        freq_pattern_process_counter++;
+        candidate_patterns.push_back(total_cand_patterns[candidate_pattern_process_counter]);
+        candidate_pattern_process_counter++;
       }
+
+      INFO_PRINT("-------- Step %u: candidate_patterns size: %lu\n", step, candidate_patterns.size());
+      INFO_PRINT("-------- Step %u: candidate_pattern_process_counter: %u\n", step, candidate_pattern_process_counter);
+      INFO_PRINT("-------- Step %u: total_cand_patterns size: %lu\n", step, total_cand_patterns.size());
 
       std::unordered_map<uint64_t, std::vector<uint32_t>> labeled_pattern_aut_arr_map;
 
@@ -226,55 +269,10 @@ int main(int argc, char *argv[])
         DEBUG_PRINT("Initial ALL pattern: %s\n", p.to_string().c_str());
       }
 
-      /* ---------- Get Candidate Patterns ---------- */
-      auto t_candidate_start = utils::get_timestamp();
-      {
-        INFO_PRINT("Step %u: Start Candidate Patterns\n", step);
-        candidate_patterns_hash.clear();
-        candidate_patterns.clear();
-        candidate_pattern_labeling_map.clear();
-
-        std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false, frequent_edges_hash);
-
-        std::vector<Peregrine::SmallGraph> infreq_candidates = Peregrine::PatternGenerator::extend(infrequent_patterns, extension_strategy, false, frequent_edges_hash);
-
-        std::unordered_set<uint64_t> infrequent_patterns_hash;
-
-        INFO_PRINT("Step %u: Calc infrequent patterns\n", step);
-
-        for (auto &c : infreq_candidates)
-        {
-          // check infrequent patterns
-          DEBUG_PRINT("Initial infrequent pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
-
-          c.set_labelling(Peregrine::Graph::LABELLED);
-          infrequent_patterns_hash.insert(c.bliss_hash());
-        }
-
-        INFO_PRINT("Step %u: Calc candidate patterns\n", step);
-
-        for (auto &c : candidates)
-        {
-          c.set_labelling(Peregrine::Graph::LABELLED);
-
-          DEBUG_PRINT("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
-
-          if (infrequent_patterns_hash.find(c.bliss_hash()) != infrequent_patterns_hash.end())
-          {
-            // if the candidate is not frequent, skip it
-            DEBUG_PRINT("Skip infrequent pattern: %s\n", c.to_string().c_str());
-            continue;
-          }
-
-          candidate_patterns.push_back(c);
-
-          candidate_patterns_hash.insert(c.bliss_hash());
-        }
-      }
-      auto t_candidate_end = utils::get_timestamp();
-      // INFO_PRINT("Time for Step %u candidate: %f s\n", step, (t_candidate_end - t_candidate_start) / 1e6);
-
-      // populate the canonical labeling for candidate patterns
+      /* ---------- populate the canonical labeling for candidate patterns ---------- */
+      // Fill candidate_perm_map and candidate_pattern_labeling_map
+      candidate_pattern_labeling_map.clear();
+      candidate_perm_map.clear();
       for (auto &cp : candidate_patterns)
       {
         uint32_t unlabeled_pattern_idx = INVALID32;
@@ -569,7 +567,6 @@ int main(int argc, char *argv[])
       print_proc_mem(pid, "global_params - ");
 
       freq_patterns.clear();
-      infrequent_patterns.clear();
 
       supports.clear();
       ul_expanding_patterns.clear();
@@ -608,20 +605,21 @@ int main(int argc, char *argv[])
         }
       }
 
+      INFO_PRINT("Step %u frequent_MNI_count: %lu\n", step, next_freq_patterns.size());
       // INFO_PRINT("Step %u matched patterns: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
-    }  while (freq_pattern_process_counter < total_freq_patterns.size()); // end of the batched while loop
+    }  while (candidate_pattern_process_counter < total_cand_patterns.size()); // end of the batched while loop
 
     infrequent_patterns = next_infrequent_patterns;
-    total_freq_patterns = next_freq_patterns;
+    freq_patterns = next_freq_patterns;
 
     next_infrequent_patterns.clear();
     next_freq_patterns.clear();
 
     DEBUG_PRINT("freq edge hash size: %lu\n", frequent_edges_hash.size());
 
-    INFO_PRINT("Step %u frequent_MNI_count: %lu\n", step, total_freq_patterns.size());
+    INFO_PRINT("Step %u frequent_MNI_count: %lu\n", step, freq_patterns.size());
 
-    if (total_freq_patterns.empty())
+    if (freq_patterns.empty())
     {
       INFO_PRINT("No frequent patterns to extend at size: %u \n", step);
       break;
@@ -647,10 +645,10 @@ int main(int argc, char *argv[])
   INFO_PRINT("Total time: %f s\n", (t_end - t_start) / 1e6);
 
   /* ---------- Print Out Result ---------- */
-  std::cout << total_freq_patterns.size() << " frequent patterns: " << std::endl;
+  std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;
   // for (uint32_t i = 0; i < freq_patterns.size(); ++i)
   // {
-  //   std::cout << total_freq_patterns[i].to_string() << ": " << supports[i] << std::endl;
+  //   std::cout << freq_patterns[i].to_string() << ": " << supports[i] << std::endl;
   // }
   // printf("\n");
 
