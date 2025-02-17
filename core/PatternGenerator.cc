@@ -1,5 +1,8 @@
 #include "PatternGenerator.hh"
 
+#include <tbb/parallel_for.h>
+#include <tbb/blocked_range.h>
+
 #include <unordered_set>
 #include <iostream>
 
@@ -76,7 +79,7 @@ namespace Peregrine
    * Notice that only one (the last) is partially-labelled, with 3 fully-labelled
    * ones where the added vertex takes one of the pre-existing 3 labels.
    */
-  std::vector<SmallGraph> PatternGenerator::extend(const std::vector<SmallGraph> &from, bool vertex_based, bool overwrite_anti_edges, std::unordered_set<uint64_t> frequent_edges_hash)
+    std::vector<SmallGraph> PatternGenerator::extend(const std::vector<SmallGraph> &from, bool vertex_based, bool overwrite_anti_edges, std::unordered_set<uint64_t> frequent_edges_hash)
   {
     std::vector<SmallGraph> result;
     std::unordered_set<uint32_t> label_set;
@@ -86,14 +89,10 @@ namespace Peregrine
       label_set.insert(p.labels.begin(), p.labels.end());
     }
 
-    // partially-labelled
-    label_set.insert(static_cast<uint32_t>(-1));
-
-    DEBUG_PRINT("edge hash size: %lu\n", frequent_edges_hash.size());
+    bool use_edge_hash = frequent_edges_hash.size() > 0;
 
     if (vertex_based)
     {
-      // ignore the extension for vertex based for now
       for (const auto &p : from)
       {
         const AnalyzedPattern rbi(p);
@@ -283,9 +282,6 @@ namespace Peregrine
     }
     else // edge-based
     {
-
-      
-
       for (const auto &p : from)
       {
         const AnalyzedPattern rbi(p);
@@ -295,7 +291,7 @@ namespace Peregrine
 
         const auto &adj = p.true_adj_list;
 
-        // 1. add edge between first pair of disconnected vertices in an indset
+        // add edge between first pair of disconnected vertices in an indset
         for (const auto &indset : indsets)
         {
           for (uint32_t i = 0; i < indset.size(); ++i)
@@ -307,13 +303,16 @@ namespace Peregrine
               uint32_t v = indset[missing];
               if (!utils::search(adj.at(u), v))
               {
-
-                uint32_t head = std::min(p.label(u), p.label(v));
-                uint32_t tail = std::max(p.label(u), p.label(v));
-                uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
-                if (frequent_edges_hash.find(edge_hash) == frequent_edges_hash.end())
+                
+                if (use_edge_hash)
                 {
-                  continue;
+                  uint32_t head = std::min(p.label(u), p.label(v));
+                  uint32_t tail = std::max(p.label(u), p.label(v));
+                  uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
+                  if (frequent_edges_hash.find(edge_hash) == frequent_edges_hash.end())
+                  {
+                    continue;
+                  }
                 }
 
                 // add edge here
@@ -335,7 +334,6 @@ namespace Peregrine
           }
         }
 
-        // 2.
         // TODO: document this properly somewhere
         // add edge between disconnected vertices in different indsets if:
         //  * src vertex's indset id < dst vertex's indset id
@@ -358,12 +356,15 @@ namespace Peregrine
                 {
                   // add the edge
 
-                  uint32_t head = std::min(p.label(u), p.label(v));
-                  uint32_t tail = std::max(p.label(u), p.label(v));
-                  uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
-                  if (frequent_edges_hash.find(edge_hash) == frequent_edges_hash.end())
+                  if (use_edge_hash)
                   {
-                    continue;
+                    uint32_t head = std::min(p.label(u), p.label(v));
+                    uint32_t tail = std::max(p.label(u), p.label(v));
+                    uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
+                    if (frequent_edges_hash.find(edge_hash) == frequent_edges_hash.end())
+                    {
+                      continue;
+                    }
                   }
 
                   auto new_adj(adj);
@@ -422,12 +423,15 @@ namespace Peregrine
               std::vector<uint32_t> labels(p.labels);
               labels.push_back(l);
 
-              uint32_t head = std::min(p.label(src), l);
-              uint32_t tail = std::max(p.label(src), l);
-              uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
-              if (frequent_edges_hash.find(edge_hash) == frequent_edges_hash.end())
+              if (use_edge_hash)
               {
-                continue;
+                uint32_t head = std::min(p.label(src), l);
+                uint32_t tail = std::max(p.label(src), l);
+                uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
+                if (frequent_edges_hash.find(edge_hash) == frequent_edges_hash.end())
+                {
+                  continue;
+                }
               }
 
               result.emplace_back(new_adj, labels);
@@ -489,7 +493,7 @@ namespace Peregrine
 
 
     std::unordered_set<uint64_t> hashes;
-    std::erase_if(result, [&hashes](const SmallGraph &p) // erase the duplication
+    std::erase_if(result, [&hashes](const SmallGraph &p)
     {
       // erase if hash exists, else insert hash
       uint64_t h = p.bliss_hash();
@@ -507,6 +511,247 @@ namespace Peregrine
 
     return result;
   }
+
+  // std::vector<SmallGraph> PatternGenerator::extend_batched_tbb(const std::vector<SmallGraph> &from, bool vertex_based, bool overwrite_anti_edges, std::unordered_set<uint64_t> frequent_edges_hash)
+  // {
+  //   std::vector<SmallGraph> result;
+  //   std::unordered_set<uint32_t> label_set;
+  //   for (const auto &p : from)
+  //   {
+  //     // if labels
+  //     label_set.insert(p.labels.begin(), p.labels.end());
+  //   }
+
+  //   assert(vertex_based == false && "Batched extension only supports edge-based extension");
+
+  //   // partially-labelled
+  //   label_set.insert(static_cast<uint32_t>(-1));
+
+  //   DEBUG_PRINT("edge hash size: %lu\n", frequent_edges_hash.size());
+
+  //   // edge-based extension
+
+
+  //   for (const auto &p : from)
+  //   {
+  //     const AnalyzedPattern rbi(p);
+  //     const auto &indsets = rbi.indsets;
+
+  //     uint32_t start_idx = result.size();
+
+  //     const auto &adj = p.true_adj_list;
+
+  //     // 1. add edge between first pair of disconnected vertices in an indset
+  //     for (const auto &indset : indsets)
+  //     {
+  //       for (uint32_t i = 0; i < indset.size(); ++i)
+  //       {
+  //         bool found = false;
+  //         uint32_t u = indset[i];
+  //         for (uint32_t missing = i+1; missing < indset.size(); ++missing)
+  //         {
+  //           uint32_t v = indset[missing];
+  //           if (!utils::search(adj.at(u), v))
+  //           {
+
+  //             uint32_t head = std::min(p.label(u), p.label(v));
+  //             uint32_t tail = std::max(p.label(u), p.label(v));
+  //             uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
+  //             if (frequent_edges_hash.find(edge_hash) == frequent_edges_hash.end())
+  //             {
+  //               continue;
+  //             }
+
+  //             // add edge here
+  //             auto new_adj(adj);
+  //             new_adj[u].push_back(v);
+  //             new_adj[v].push_back(u);
+  //             result.emplace_back(new_adj, p.labels);
+
+  //             // XXX: ugly. It's making sure this isn't marked labelled falsely
+  //             // better to get rid of all the labels.resize() stuff in Graph.hh
+  //             if (p.labelling != Graph::LABELLED) result.back().labelling = Graph::UNLABELLED;
+
+  //             // break out of nested loop
+  //             found = true;
+  //             break;
+  //           }
+  //         }
+  //         if (found) break;
+  //       }
+  //     }
+
+  //     // 2.
+  //     // TODO: document this properly somewhere
+  //     // add edge between disconnected vertices in different indsets if:
+  //     //  * src vertex's indset id < dst vertex's indset id
+  //     //  * src vertex is the first in its indset to not be connected to dst
+  //     //  * dst vertex is the first in its indset to not be connected to src
+  //     for (uint32_t i = 0; i < indsets.size(); ++i)
+  //     {
+  //       const auto &indset = indsets[i];
+  //       // for every other indset
+  //       for (uint32_t other = i+1; other < indsets.size(); ++other)
+  //       {
+  //         bool found = false;
+  //         const auto &other_indset = indsets[other];
+  //         // check for missing edges between a vertex in this indset and one in the other
+  //         for (uint32_t u : indset)
+  //         {
+  //           for (uint32_t v : other_indset)
+  //           {
+  //             if (!utils::search(adj.at(u), v))
+  //             {
+  //               // add the edge
+
+  //               uint32_t head = std::min(p.label(u), p.label(v));
+  //               uint32_t tail = std::max(p.label(u), p.label(v));
+  //               uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
+  //               if (frequent_edges_hash.find(edge_hash) == frequent_edges_hash.end())
+  //               {
+  //                 continue;
+  //               }
+
+  //               auto new_adj(adj);
+  //               new_adj[u].push_back(v);
+  //               new_adj[v].push_back(u);
+  //               result.emplace_back(new_adj, p.labels);
+  //               // XXX: ugly. It's making sure this isn't marked labelled falsely
+  //               // better to just get rid of all the labels.resize() stuff in Graph::*
+  //               if (p.labelling != Graph::LABELLED) result.back().labelling = Graph::UNLABELLED;
+
+  //               // break out of nested loop
+  //               found = true;
+  //               break;
+  //             }
+  //           }
+  //           if (found) break;
+  //         }
+  //       }
+  //     }
+
+  //     // add new vertex
+
+  //     if (p.labelling != Graph::LABELLED)
+  //     {
+  //       // easy case: Only one valid extension per symmetric vertex set
+  //       uint32_t new_vid = p.num_vertices() + 1;
+  //       for (const auto &indset : indsets)
+  //       {
+  //         uint32_t src = indset.front();
+  //         auto new_adj(adj);
+  //         new_adj[src].push_back(new_vid);
+  //         new_adj[new_vid].push_back(src);
+  //         result.emplace_back(new_adj);
+  //       }
+  //     }
+  //     else if (p.labelling == Graph::LABELLED)
+  //     {
+  //       // hard case: If n distinct labels, then will get n labelled extensions
+  //       // and 1 partially-labelled extension per symmetric vertex set
+
+  //       //std::unordered_set<uint32_t> label_set(p.labels.begin(), p.labels.end());
+
+  //       // partially-labelled
+  //       //label_set.insert(static_cast<uint32_t>(-1));
+
+  //       uint32_t new_vid = p.num_vertices() + 1;
+  //       for (const auto &indset : indsets)
+  //       {
+  //         uint32_t src = indset.front();
+  //         auto new_adj(adj);
+  //         new_adj[src].push_back(new_vid);
+  //         new_adj[new_vid].push_back(src);
+  //         // extend with every possible label
+  //         for (uint32_t l : label_set)
+  //         {
+  //           std::vector<uint32_t> labels(p.labels);
+  //           labels.push_back(l);
+
+  //           uint32_t head = std::min(p.label(src), l);
+  //           uint32_t tail = std::max(p.label(src), l);
+  //           uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
+  //           if (frequent_edges_hash.find(edge_hash) == frequent_edges_hash.end())
+  //           {
+  //             continue;
+  //           }
+
+  //           result.emplace_back(new_adj, labels);
+  //         }
+  //       }
+  //     }
+  //     else
+  //     {
+  //       // XXX: or can I?
+  //       std::cerr
+  //         << "WARN: cannot extend partially labelled patterns with new partially labelled vertices!"
+  //         << "\nOnly adding edges between existing vertices."
+  //         << std::endl;
+  //     }
+
+  //     // add anti-vertices back into all extensions of this pattern
+  //     const auto &anti_vertices = rbi.anti_vertices;
+  //     std::vector<std::vector<SmallGraph>::iterator> to_delete;
+  //     for (uint32_t i = start_idx; i < result.size(); ++i)
+  //     {
+  //       auto &rp = result[i];
+
+  //       // add anti-edges back
+  //       for (const auto &[u, nbrs] : p.anti_adj_list)
+  //       {
+  //         for (uint32_t v : nbrs)
+  //         {
+  //           if (u > v || p.is_anti_vertex(u) || p.is_anti_vertex(v)) continue;
+
+  //           if (!utils::search(rp.get_neighbours(u), v)) // hasn't been overwritten
+  //           {
+  //             rp.add_anti_edge(u, v);
+  //           }
+  //           else if (!overwrite_anti_edges)
+  //           {
+  //             // should be maintaining all anti-edges: delete this pattern
+  //             to_delete.push_back(result.begin() + i);
+  //             break;
+  //           }
+  //         }
+  //       }
+
+  //       // add anti-vertices back
+  //       uint32_t new_av = rp.num_vertices() + 1;
+  //       for (uint32_t av : anti_vertices)
+  //       {
+  //         for (uint32_t regular_vert : p.get_anti_neighbours(av))
+  //         {
+  //           rp.add_anti_edge(new_av, regular_vert);
+  //         }
+  //         new_av += 1;
+  //       }
+  //     }
+
+  //     for (auto it : to_delete) result.erase(it);
+  //   }
+    
+
+
+  //   std::unordered_set<uint64_t> hashes;
+  //   std::erase_if(result, [&hashes](const SmallGraph &p) // erase the duplication
+  //   {
+  //     // erase if hash exists, else insert hash
+  //     uint64_t h = p.bliss_hash();
+
+  //     if (!hashes.contains(h))
+  //     {
+  //       hashes.insert(h);
+  //       return false;
+  //     }
+  //     else
+  //     {
+  //       return true;
+  //     }
+  //   });
+
+  //   return result;
+  // }
 
   std::vector<SmallGraph> PatternGenerator::all(uint32_t size, bool vertex_based, bool anti_edges)
   {

@@ -6,6 +6,8 @@
 
 #include "Domain.hh"
 
+#include "fsm-multi-utils.hh"
+
 int main(int argc, char *argv[])
 {
   pid_t pid = getpid();
@@ -200,135 +202,24 @@ int main(int argc, char *argv[])
       Peregrine::SmallGraph &p = patterns[i];
       p.set_labelling(Peregrine::Graph::UNLABELLED);
       p.set_unlabeled_pattern_idx(i);
-      DEBUG_PRINT("Initial ALL pattern: %s\n", p.to_string().c_str());
     }
-
 
     /* ---------- Get Candidate Patterns ---------- */
-    auto t_candidate_start = utils::get_timestamp();
-    {
-      INFO_PRINT("Step %u: Start Candidate Patterns\n", step);
-      candidate_patterns_hash.clear();
-      candidate_patterns.clear();
-      candidate_pattern_labeling_map.clear();
+    extend_candidate_patterns(candidate_patterns, freq_patterns, infrequent_patterns, extension_strategy, frequent_edges_hash);
 
-      std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false, frequent_edges_hash);
+    print_proc_mem(pid, "global_params candidate - ");
+    INFO_PRINT("Reach the maximum size: %u \n", step);
 
-      std::vector<Peregrine::SmallGraph> infreq_candidates = Peregrine::PatternGenerator::extend(infrequent_patterns, extension_strategy, false, frequent_edges_hash);
+    freq_patterns.clear();
+    infrequent_patterns.clear();
 
-      std::unordered_set<uint64_t> infrequent_patterns_hash;
+    /* ---------- Gen all the labeling permutation Candidate Patterns ---------- */
+    gen_all_candidate_labeling(candidate_perm_map, candidate_pattern_labeling_map, candidate_patterns, patterns);
 
-      INFO_PRINT("Step %u: Calc infrequent patterns\n", step);
+    print_proc_mem(pid, "global_params labeling - ");
+    INFO_PRINT("Reach the maximum size: %u \n", step);
 
-      for (auto &c : infreq_candidates)
-      {
-        // check infrequent patterns
-        DEBUG_PRINT("Initial infrequent pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
-
-        c.set_labelling(Peregrine::Graph::LABELLED);
-        infrequent_patterns_hash.insert(c.bliss_hash());
-      }
-
-      INFO_PRINT("Step %u: Calc candidate patterns\n", step);
-
-      for (auto &c : candidates)
-      {
-        c.set_labelling(Peregrine::Graph::LABELLED);
-
-        DEBUG_PRINT("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
-
-        if (infrequent_patterns_hash.find(c.bliss_hash()) != infrequent_patterns_hash.end())
-        {
-          // if the candidate is not frequent, skip it
-          DEBUG_PRINT("Skip infrequent pattern: %s\n", c.to_string().c_str());
-          continue;
-        }
-
-        candidate_patterns.push_back(c);
-
-        candidate_patterns_hash.insert(c.bliss_hash());
-      }
-    }
-    auto t_candidate_end = utils::get_timestamp();
-    // INFO_PRINT("Time for Step %u candidate: %f s\n", step, (t_candidate_end - t_candidate_start) / 1e6);
-
-    // populate the canonical labeling for candidate patterns
-    for (auto &cp : candidate_patterns)
-    {
-      uint32_t unlabeled_pattern_idx = INVALID32;
-      for (uint32_t i = 0; i < patterns.size(); ++i)
-      {
-        // INFO_PRINT("cp: %s, hash: %lu\n", cp.to_string().c_str(), cp.unlabeled_bliss_hash());
-        // INFO_PRINT("patterns[%u]: %s, hash: %lu\n", i, patterns[i].to_string().c_str(), patterns[i].unlabeled_bliss_hash());
-        if (cp.unlabeled_bliss_hash() == patterns[i].unlabeled_bliss_hash())
-        {
-          unlabeled_pattern_idx = i;
-          break;
-        }
-      }
-
-      assert(unlabeled_pattern_idx != INVALID32 && "Candidate pattern not found in the unlabeled patterns");
-      assert(unlabeled_pattern_idx == patterns[unlabeled_pattern_idx].get_unlabeled_pattern_idx());
-
-      Peregrine::SmallGraph &template_pattern = patterns[unlabeled_pattern_idx];
-
-      std::vector<uint32_t> isomorphic_labeling(template_pattern.num_vertices());
-      template_pattern.generate_labeling_from_isomorphic_structure(cp, isomorphic_labeling);
-
-      Peregrine::AnalyzedPattern ap_tp(template_pattern);
-      auto result = ap_tp.get_canonical_labeling_and_vseq(isomorphic_labeling, std::vector<uint32_t>(cp.num_vertices()));
-
-      Peregrine::SmallGraph current(template_pattern, result.first);
-      // INFO_PRINT("Current graph: %s\n", current.to_string().c_str());
-
-      // get all the automorphism mappings
-      std::vector<std::vector<uint32_t>> ap_tp_aut_unlabeled_mappings = ap_tp.get_aut_unlabeled_mappings();
-      std::vector<uint32_t> ap_tp_aut_sorted_v = ap_tp.get_aut_sorted_v();
-
-      // INFO_PRINT("ap_tp_aut_sorted_v %s\n", utils::vec_to_string(ap_tp_aut_sorted_v).c_str());
-
-      // print each one of them
-      for (std::vector<uint32_t> mapping : ap_tp_aut_unlabeled_mappings)
-      {
-        // INFO_PRINT("mapping: %s\n", utils::vec_to_string(mapping).c_str());
-        std::vector<uint32_t> tmp_mapped_labels(template_pattern.num_vertices());
-        std::vector<uint32_t> perm(template_pattern.num_vertices());
-        for (size_t i = 0; i < template_pattern.num_vertices(); i++)
-        {
-          perm[i] = ap_tp_aut_sorted_v[mapping[i]];
-          tmp_mapped_labels[i] = result.first[perm[i]];
-        }
-
-        tmp_mapped_labels.push_back(unlabeled_pattern_idx);
-
-        candidate_perm_map[tmp_mapped_labels] = current.get_inverse_permutation(perm);
-
-        // INFO_PRINT("result.first: %s\n", utils::vec_to_string(result.first).c_str());
-        // INFO_PRINT("perm: %s\n", utils::vec_to_string(perm).c_str());
-        // INFO_PRINT("tmp_mapped_labels: %s\n", utils::vec_to_string(tmp_mapped_labels).c_str());
-      }
-
-      // INFO_PRINT("result.first: %s\n", utils::vec_to_string(result.first).c_str());
-
-      std::vector<uint32_t> labeling_key = result.first;
-
-      // print labels
-      // INFO_PRINT("labeling key: %s\n", utils::vec_to_string(labeling_key).c_str());
-
-      labeling_key.push_back(unlabeled_pattern_idx);
-
-      // generate the analyzed pattern from canonical labeling
-      candidate_pattern_labeling_map[labeling_key] = Peregrine::AnalyzedPattern(Peregrine::SmallGraph(template_pattern, result.first));
-    }
-
-    auto t_auto_end = utils::get_timestamp();
-    // INFO_PRINT("Automorphism calculation took %f s\n", (t_auto_end - t_auto_start) / 1e6);
-
-    // INFO_PRINT("Step %u: candidate_patterns size: %lu\n", step, candidate_patterns.size());
-    // INFO_PRINT("Step %u: candidate_pattern_labeling_map size: %lu\n", step, candidate_pattern_labeling_map.size());
-
-    // auto total_mapping_time = 0;
-    // auto total_process_time = 0;
+    candidate_patterns.clear();
 
     // for filtering the labeling permutation
     const auto multi_label_opt_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
@@ -494,6 +385,7 @@ int main(int argc, char *argv[])
       return true;
     };
 
+    // generation the permutaions for the multi-labels
     const auto multi_label_process = [&](auto &&a, auto &&cm)
     {
       auto t_process_start = utils::get_timestamp();
@@ -543,12 +435,6 @@ int main(int argc, char *argv[])
       a.pf_update_unlabeled_match_param(1, (t_process_end - t_process_start));
     };
 
-    print_params_mem_usage();
-    print_proc_mem(pid, "global_params - ");
-
-    freq_patterns.clear();
-    infrequent_patterns.clear();
-
     supports.clear();
     ul_expanding_patterns.clear();
     ul_expanding_patterns_max_sup.clear();
@@ -594,20 +480,18 @@ int main(int argc, char *argv[])
 
     DEBUG_PRINT("freq edge hash size: %lu\n", frequent_edges_hash.size());
 
+    auto t_steps_end = utils::get_timestamp();
+    INFO_PRINT("Time for Step %u: %f s\n", step, (t_steps_end - t_steps_start) / 1e6);
+
     if (freq_patterns.empty())
     {
       INFO_PRINT("No frequent patterns to extend at size: %u \n", step);
       break;
     }
 
-    auto t_steps_end = utils::get_timestamp();
-    INFO_PRINT("Time for Step %u: %f s\n", step, (t_steps_end - t_steps_start) / 1e6);
-
     if (step == k)
     {
       print_params_mem_usage();
-      print_proc_mem(pid, "global_params - ");
-      INFO_PRINT("Reach the maximum size: %u \n", step);
       break;
     }
 

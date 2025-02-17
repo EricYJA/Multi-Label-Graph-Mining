@@ -189,11 +189,10 @@ int main(int argc, char *argv[])
 
     /* ---------- Get Candidate Patterns ---------- */
     // Fill the candidate patterns
-    total_cand_patterns.clear();
     auto t_candidate_start = utils::get_timestamp();
     {
       INFO_PRINT("Step %u: Start Candidate Patterns\n", step);
-      candidate_patterns.clear();
+      total_cand_patterns.clear();
 
       std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false, frequent_edges_hash);
 
@@ -234,10 +233,10 @@ int main(int argc, char *argv[])
     // INFO_PRINT("Time for Step %u candidate: %f s\n", step, (t_candidate_end - t_candidate_start) / 1e6);
 
     uint32_t candidate_pattern_process_counter = 0;
-    uint32_t candidate_pattern_process_batch_size = 500;
+    uint32_t candidate_pattern_process_batch_size = 5000;
 
     do
-    { 
+    {
       candidate_patterns.clear();
       for (uint32_t i = 0; i < candidate_pattern_process_batch_size; ++i)
       {
@@ -344,8 +343,8 @@ int main(int argc, char *argv[])
       auto t_auto_end = utils::get_timestamp();
       // INFO_PRINT("Automorphism calculation took %f s\n", (t_auto_end - t_auto_start) / 1e6);
 
-      // INFO_PRINT("Step %u: candidate_patterns size: %lu\n", step, candidate_patterns.size());
-      // INFO_PRINT("Step %u: candidate_pattern_labeling_map size: %lu\n", step, candidate_pattern_labeling_map.size());
+      INFO_PRINT("Step %u: candidate_patterns size: %lu\n", step, candidate_patterns.size());
+      INFO_PRINT("Step %u: candidate_pattern_labeling_map size: %lu\n", step, candidate_pattern_labeling_map.size());
 
       // auto total_mapping_time = 0;
       // auto total_process_time = 0;
