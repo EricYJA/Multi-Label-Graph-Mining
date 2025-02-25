@@ -10,6 +10,9 @@
 #include <iterator>
 #include <queue>
 #include <cmath>
+#include <unordered_set>
+#include <unordered_map>
+#include <boost/functional/hash.hpp>
 #include "PO.hh"
 #include "utils.hh"
 #include "./bliss-0.73/graph.hh"
@@ -19,7 +22,11 @@ namespace Peregrine
 {
   // forward declaration to allow friendship with SmallGraph
   struct PatternGenerator;
+  struct AnalyzedPattern;
+  struct SmallGraph;
   class DataGraph;
+
+  std::vector<uint32_t> gen_unique_labeling_key(Peregrine::SmallGraph input_pattern, std::vector<Peregrine::SmallGraph> &unlabeled_patterns, std::vector<Peregrine::AnalyzedPattern> & unlabeled_analyzed_patterns);
   
   namespace Graph
   {
@@ -90,6 +97,316 @@ namespace Peregrine
         }
         return inverse_perm;
       }
+
+      void normalize_vertex_ids()
+      {
+        if (true_adj_list.empty())
+            return;
+
+        // Extract all vertex IDs (keys) from the adjacency list.
+        std::vector<uint32_t> keys;
+        for (const auto& entry : true_adj_list)
+            keys.push_back(entry.first);
+
+        // Sort the keys so that we can check whether they're consecutive.
+        std::sort(keys.begin(), keys.end());
+
+        // Check if keys are consecutive starting from 1.
+        bool consecutive = (!keys.empty() && keys.front() == 1);
+        for (size_t i = 1; i < keys.size() && consecutive; ++i)
+        {
+            if (keys[i] != keys[i - 1] + 1)
+                consecutive = false;
+        }
+
+        // If already consecutive, no work is needed.
+        if (consecutive)
+            return;
+
+        // Create a mapping from old vertex IDs to new consecutive IDs.
+        std::unordered_map<uint32_t, uint32_t> id_mapping;
+        for (size_t i = 0; i < keys.size(); ++i)
+        {
+            id_mapping[keys[i]] = static_cast<uint32_t>(i + 1);
+        }
+
+        // Rebuild the adjacency list using new vertex IDs.
+        std::unordered_map<uint32_t, std::vector<uint32_t>> new_adj_list;
+        for (const auto& entry : true_adj_list)
+        {
+            uint32_t new_key = id_mapping[entry.first];
+            std::vector<uint32_t> new_neighbors;
+            for (uint32_t neighbor : entry.second)
+            {
+                new_neighbors.push_back(id_mapping[neighbor]);
+            }
+            new_adj_list[new_key] = new_neighbors;
+        }
+        true_adj_list = std::move(new_adj_list);
+
+        // Permute the labels vector accordingly.
+        // Create a new labels vector of the same size as the number of vertices.
+        std::vector<uint32_t> new_labels(keys.size());
+        for (size_t i = 0; i < keys.size(); ++i)
+        {
+            uint32_t old_id = keys[i];
+            uint32_t new_id = id_mapping[old_id]; // This will be i+1.
+            // Since the original labels vector is indexed from 0 (vertex id - 1),
+            // copy the label for the old vertex to the new position.
+            new_labels[new_id - 1] = labels[old_id - 1];
+        }
+        labels = std::move(new_labels);
+      }
+
+      std::vector<std::pair<uint32_t, uint32_t>> get_loop_edges() {
+        // First, collect all vertices (since true_adj_list may not include isolated vertices).
+        std::unordered_set<uint32_t> vertices;
+        for (const auto &kv : true_adj_list) {
+            vertices.insert(kv.first);
+            for (auto v : kv.second) {
+                vertices.insert(v);
+            }
+        }
+        
+        // Data structures for DFS-based bridge detection.
+        std::unordered_map<uint32_t, bool> visited;
+        std::unordered_map<uint32_t, int> disc; // discovery time
+        std::unordered_map<uint32_t, int> low;  // lowest reachable discovery time
+        int time = 0;
+        // We'll store bridges as ordered pairs (min, max) to avoid duplicates.
+        std::unordered_set<std::pair<uint32_t, uint32_t>,
+                          boost::hash<std::pair<uint32_t, uint32_t>>> bridges;
+        
+        // Initialize all vertices.
+        for (auto v : vertices) {
+            visited[v] = false;
+            disc[v] = -1;
+            low[v] = -1;
+        }
+        
+        // DFS function (using a lambda) to compute disc and low values.
+        std::function<void(uint32_t, int)> dfs = [&](uint32_t u, int parent) {
+            visited[u] = true;
+            disc[u] = low[u] = time++;
+            for (uint32_t v : true_adj_list[u]) {
+                if (!visited[v]) {
+                    dfs(v, u);
+                    low[u] = std::min(low[u], low[v]);
+                    // If the lowest vertex reachable from v is after u,
+                    // then the edge u-v is a bridge.
+                    if (low[v] > disc[u]) {
+                        bridges.insert({std::min(u, v), std::max(u, v)});
+                    }
+                } else if (v != static_cast<uint32_t>(parent)) {
+                    // Update low value to the minimum discovery time seen.
+                    low[u] = std::min(low[u], disc[v]);
+                }
+            }
+        };
+        
+        // Run DFS on every connected component.
+        for (auto v : vertices) {
+            if (!visited[v]) {
+                dfs(v, -1);
+            }
+        }
+        
+        // Now, loop over all edges. For an undirected graph, we add each edge
+        // in ordered form (min, max) only once.
+        std::set<std::pair<uint32_t, uint32_t>> loop_edges;
+        for (const auto &kv : true_adj_list) {
+            uint32_t u = kv.first;
+            for (auto v : kv.second) {
+                auto edge = std::make_pair(std::min(u, v), std::max(u, v));
+                // If this edge is not a bridge, it lies on a cycle.
+                if (bridges.find(edge) == bridges.end()) {
+                    loop_edges.insert(edge);
+                }
+            }
+        }
+        
+        // Convert set to vector and return.
+        return std::vector<std::pair<uint32_t, uint32_t>>(loop_edges.begin(), loop_edges.end());
+    }    
+
+    // a list of edges whose removal reduce the edge-induced graph size by 1 and not disconnect the graph
+    std::vector<std::pair<uint32_t, uint32_t>> get_CC_preserved_edges() {
+      std::vector<std::pair<uint32_t, uint32_t>> CC_preserved_edges;
+      
+      // edges that is the end point (one of the vertices is an end vertex)
+      for (const auto &[v, adj] : true_adj_list) {
+        if (adj.size() == 1) {
+          for (auto u : adj) {
+            CC_preserved_edges.push_back({std::min(u, v), std::max(u, v)});
+          }
+        }
+      }
+
+      // edges that is part of a existing loop
+      std::vector<std::pair<uint32_t, uint32_t>> loop_edges = get_loop_edges();
+      for (auto edge : loop_edges) {
+        CC_preserved_edges.push_back(edge);
+      }
+
+      return CC_preserved_edges;
+    }
+
+    std::vector<std::pair<uint32_t, uint32_t>> get_loop_edges_extending(uint32_t v0, uint32_t v1) {
+      // Verify that the edge to be added doesn't exist.
+      assert(std::find(true_adj_list[v0].begin(), true_adj_list[v0].end(), v1) == true_adj_list[v0].end() && "Edge already exists");
+      assert(std::find(true_adj_list[v1].begin(), true_adj_list[v1].end(), v0) == true_adj_list[v1].end() && "Edge already exists");
+  
+      // We want to find all simple paths from v1 to v0 (existing edges only).
+      // Each such path, when combined with the edge (v0, v1), forms a cycle.
+      // We collect all edges that appear in any such cycle.
+      std::unordered_set<std::pair<uint32_t, uint32_t>,
+                          boost::hash<std::pair<uint32_t, uint32_t>>> cycleEdgeSet;
+  
+      // Helper lambda: dfs(current, path, visited)
+      std::function<void(uint32_t, std::vector<uint32_t>&, std::unordered_set<uint32_t>&)> dfs =
+      [&](uint32_t current, std::vector<uint32_t>& path, std::unordered_set<uint32_t>& visited) {
+          if (current == v0) {  // Found a path from v1 to v0
+              // For cycle: path from v1 ... v0 and then edge (v0, v1)
+              for (size_t i = 0; i + 1 < path.size(); i++) {
+                  uint32_t a = path[i], b = path[i+1];
+                  // To avoid duplicate representation, we can choose to store as (a,b)
+                  cycleEdgeSet.insert({std::min(a, b), std::max(a, b)});
+              }
+              return;
+          }
+          // Explore neighbors of current vertex
+          for (uint32_t neighbor : true_adj_list[current]) {
+              // Avoid revisiting vertices in current path to keep it simple
+              if (visited.find(neighbor) == visited.end()) {
+                  visited.insert(neighbor);
+                  path.push_back(neighbor);
+                  dfs(neighbor, path, visited);
+                  path.pop_back();
+                  visited.erase(neighbor);
+              }
+          }
+      };
+  
+      // Initialize DFS from v1
+      std::vector<uint32_t> path;
+      std::unordered_set<uint32_t> visited;
+      path.push_back(v1);
+      visited.insert(v1);
+      dfs(v1, path, visited);
+  
+      // Convert the set to a vector for return.
+      std::vector<std::pair<uint32_t, uint32_t>> result;
+      for (const auto& edge : cycleEdgeSet) {
+          result.push_back(edge);
+      }
+      return result;
+  }
+  
+  std::vector<std::pair<uint32_t, uint32_t>> get_extension_add_v_replace_edges(uint32_t v0) {
+    std::vector<std::pair<uint32_t, uint32_t>> replace_edges = get_CC_preserved_edges();
+    // remove the edge that contains v0 of v0 is an end vertex
+    if (true_adj_list[v0].size() == 1) {
+      for (auto it = replace_edges.begin(); it != replace_edges.end(); ) {
+        if (it->first == v0 || it->second == v0) {
+          it = replace_edges.erase(it);
+        } else {
+          ++it;
+        }
+      }
+    }
+    return replace_edges;
+  }
+
+  std::vector<std::pair<uint32_t, uint32_t>> get_extension_add_e_replace_edges(uint32_t v0, uint32_t v1) {
+    std::vector<std::pair<uint32_t, uint32_t>> replace_loop_edges = get_loop_edges_extending(v0, v1);
+    std::vector<std::pair<uint32_t, uint32_t>> replace_edges = get_CC_preserved_edges();
+    
+    // remove the duplicate edges
+    for (auto it = replace_loop_edges.begin(); it != replace_loop_edges.end(); ) {
+      if (std::find(replace_edges.begin(), replace_edges.end(), *it) != replace_edges.end()) {
+        it = replace_loop_edges.erase(it);
+      } else {
+        ++it;
+      }
+    }
+
+    return replace_loop_edges;
+  }
+
+  // Delete an edge between vertices v0 and v1.
+  // In this code the function first checks whether an edge exists between v0 and v1. If it does not, it prints a message. 
+  // If one of the vertices has only one neighbor (an end vertex), it removes that vertex from the graph and then rebuilds the graph so that the vertex identifiers become consecutive. 
+  // If deleting the edge would break the graph into two disconnected parts, it prints a warning message and restores the edge. 
+  // Otherwise the edge is simply removed from both adjacency lists.
+  // Delete an edge between vertices v0 and v1.
+  void reduce_edge_induced_size(uint32_t v0, uint32_t v1) {
+    // Check if v0 and v1 exist and if the edge exists.
+    if (true_adj_list.find(v0) == true_adj_list.end() ||
+        true_adj_list.find(v1) == true_adj_list.end() ||
+        std::find(true_adj_list[v0].begin(), true_adj_list[v0].end(), v1) == true_adj_list[v0].end()) {
+      std::cout << "No edge between " << v0 << " and " << v1 << std::endl;
+      return;
+    }
+    
+    // Check if either vertex is an end vertex (has degree 1).
+    bool v0_end = (true_adj_list[v0].size() == 1);
+    bool v1_end = (true_adj_list[v1].size() == 1);
+    if (v0_end && v1_end) {
+      std::cout << "Graph is an edge" << std::endl;
+      return;
+    }
+    
+    if (v0_end || v1_end) {
+      // If one of the vertices has only one edge, remove that vertex (or both if applicable).
+      uint32_t vertexToRemove = v0_end ? v0 : v1;
+      remove_edge(v0, v1);
+
+      if (true_adj_list.find(vertexToRemove) != true_adj_list.end()) {
+        true_adj_list.erase(vertexToRemove);
+      }
+
+      if (labelling == Graph::LABELLED) {
+        labels[vertexToRemove - 1] = static_cast<uint32_t>(-1);
+      }
+
+      return;
+    }
+    
+    // Check if removing the edge would disconnect the graph.
+    // Assume we have already done the bridge edge check at the replace edge generation step
+    // TODO: may need to check later
+    remove_edge(v0, v1);
+
+    // std::cout << "Removing edge between " << v0 << " and " << v1 << " not connected." << std::endl;
+  }
+
+  // Generate size - 1 graph 
+  std::vector<std::vector<uint32_t>> gen_componment_subgraph_labeling_keys(std::vector<Peregrine::SmallGraph> &unlabeled_patterns, std::vector<Peregrine::AnalyzedPattern> & unlabeled_analyzed_patterns) {
+    std::vector<std::vector<uint32_t>> component_subgraph_labeling_keys;
+
+    std::vector <std::pair<uint32_t, uint32_t>> CC_preserved_edges = get_CC_preserved_edges();
+
+    for (auto edge : CC_preserved_edges) {
+      uint32_t v0 = edge.first;
+      uint32_t v1 = edge.second;
+
+      Peregrine::SmallGraph g(*this, labels);
+      g.reduce_edge_induced_size(v0, v1);
+      g.normalize_vertex_ids();
+      std::vector<uint32_t> labeling_key = gen_unique_labeling_key(g, unlabeled_patterns, unlabeled_analyzed_patterns);
+
+      // print g
+      std::cout << "Component subgraph: " << g.to_string() << std::endl;
+      std::cout << "Component subgraph labeling key: ";
+      for (auto key : labeling_key) {
+        std::cout << key << " ";
+      }
+      std::cout << std::endl;
+
+      component_subgraph_labeling_keys.push_back(labeling_key);
+    }
+    return component_subgraph_labeling_keys;
+  }
 
       friend std::ostream &operator<<(std::ostream &os, const SmallGraph &p)
       {

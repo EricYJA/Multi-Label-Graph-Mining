@@ -34,6 +34,36 @@
 # bash run.sh bin/fsm-multi-batched data/fb-3980_v_100_1_uni/  3 6 16
 # bash run.sh bin/fsm-multi-batched data/fb-3980_v_100_5_uni/  3 6 16
 # bash run.sh bin/fsm-multi-batched data/fb-3980_v_100_10_uni/ 3 6 16
-bash run.sh bin/fsm-multi-batched data/fb-3980_v_100_15_uni/ 3 6 16
+# bash run.sh bin/fsm-multi-batched data/fb-3980_v_100_15_uni/ 3 6 16
 # bash run.sh bin/fsm-multi-batched data/fb-3980_v_100_20_uni/ 3 6 16
 # bash run.sh bin/fsm-multi-batched data/fb-3980_v_100_25_uni/ 3 6 16
+
+
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/test-data/test-small/e.txt /home/ericyuan/Projects/Graph-Mining/Data/test-data/test-small/v_100_1_uni_normalized.txt data/test-small_v_100_1_uni is_multi
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/test-data/test-small/e.txt /home/ericyuan/Projects/Graph-Mining/Data/test-data/test-small/v_100_5_uni_normalized.txt data/test-small_v_100_5_uni is_multi
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/test-data/test-small/e.txt /home/ericyuan/Projects/Graph-Mining/Data/test-data/test-small/v_100_10_uni_normalized.txt data/test-small_v_100_10_uni is_multi
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/test-data/test-small/e.txt /home/ericyuan/Projects/Graph-Mining/Data/test-data/test-small/v_100_15_uni_normalized.txt data/test-small_v_100_15_uni is_multi
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/test-data/test-small/e.txt /home/ericyuan/Projects/Graph-Mining/Data/test-data/test-small/v_100_20_uni_normalized.txt data/test-small_v_100_20_uni is_multi
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/test-data/test-small/e.txt /home/ericyuan/Projects/Graph-Mining/Data/test-data/test-small/v_100_25_uni_normalized.txt data/test-small_v_100_25_uni is_multi
+
+# bash run.sh bin/fsm-multi data/test-small_v_100_1_uni/  3 6 16
+# bash run.sh bin/fsm-multi data/test-small_v_100_5_uni/  3 6 16
+# bash run.sh bin/fsm-multi data/test-small_v_100_10_uni/ 3 6 16
+# bash run.sh bin/fsm-multi data/test-small_v_100_15_uni/ 3 6 16
+# bash run.sh bin/fsm-multi data/test-small_v_100_20_uni/ 3 6 16
+# bash run.sh bin/fsm-multi data/test-small_v_100_25_uni/ 3 6 16
+
+# bash run.sh bin/fsm-multi data/test-small_v_100_1_uni/  3 2 16
+# bash run.sh bin/fsm-multi data/test-small_v_100_5_uni/  3 2 16
+# bash run.sh bin/fsm-multi data/test-small_v_100_10_uni/ 3 2 16
+# bash run.sh bin/fsm-multi data/test-small_v_100_15_uni/ 3 2 16
+# bash run.sh bin/fsm-multi data/test-small_v_100_20_uni/ 3 2 16
+# bash run.sh bin/fsm-multi data/test-small_v_100_25_uni/ 3 2 16
+
+
+bash run.sh bin/fsm-multi-batched data/test-small_v_100_1_uni/  3 2 16
+bash run.sh bin/fsm-multi-batched data/test-small_v_100_5_uni/  3 2 16
+bash run.sh bin/fsm-multi-batched data/test-small_v_100_10_uni/ 3 2 16
+# bash run.sh bin/fsm-multi-batched data/test-small_v_100_15_uni/ 3 2 16
+# bash run.sh bin/fsm-multi data/test-small_v_100_20_uni/ 3 2 16
+# bash run.sh bin/fsm-multi data/test-small_v_100_25_uni/ 3 2 16

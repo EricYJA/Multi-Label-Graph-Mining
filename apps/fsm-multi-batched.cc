@@ -6,6 +6,8 @@
 
 #include "Domain.hh"
 
+#include "fsm-multi-utils.hh"
+
 int main(int argc, char *argv[])
 {
   pid_t pid = getpid();
@@ -188,52 +190,16 @@ int main(int argc, char *argv[])
     // only do batching when step > 1
 
     /* ---------- Get Candidate Patterns ---------- */
-    // Fill the candidate patterns
-    auto t_candidate_start = utils::get_timestamp();
-    {
-      INFO_PRINT("Step %u: Start Candidate Patterns\n", step);
-      total_cand_patterns.clear();
+    extend_candidate_patterns(total_cand_patterns, freq_patterns, infrequent_patterns, extension_strategy, frequent_edges_hash);
 
-      std::vector<Peregrine::SmallGraph> candidates = Peregrine::PatternGenerator::extend(freq_patterns, extension_strategy, false, frequent_edges_hash);
+    print_proc_mem(pid, "global_params candidate - ");
+    INFO_PRINT("Reach the maximum size: %u \n", step);
 
-      std::vector<Peregrine::SmallGraph> infreq_candidates = Peregrine::PatternGenerator::extend(infrequent_patterns, extension_strategy, false, frequent_edges_hash);
-
-      std::unordered_set<uint64_t> infrequent_patterns_hash;
-
-      INFO_PRINT("Step %u: Calc infrequent patterns\n", step);
-
-      for (auto &c : infreq_candidates)
-      {
-        // check infrequent patterns
-        DEBUG_PRINT("Initial infrequent pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
-
-        c.set_labelling(Peregrine::Graph::LABELLED);
-        infrequent_patterns_hash.insert(c.bliss_hash());
-      }
-
-      INFO_PRINT("Step %u: Calc candidate patterns\n", step);
-
-      for (auto &c : candidates)
-      {
-        c.set_labelling(Peregrine::Graph::LABELLED);
-
-        DEBUG_PRINT("Initial candidate pattern: %s - hash: %lu\n", c.to_string().c_str(), c.bliss_hash());
-
-        if (infrequent_patterns_hash.find(c.bliss_hash()) != infrequent_patterns_hash.end())
-        {
-          // if the candidate is not frequent, skip it
-          DEBUG_PRINT("Skip infrequent pattern: %s\n", c.to_string().c_str());
-          continue;
-        }
-
-        total_cand_patterns.push_back(c);
-      }
-    }
-    auto t_candidate_end = utils::get_timestamp();
-    // INFO_PRINT("Time for Step %u candidate: %f s\n", step, (t_candidate_end - t_candidate_start) / 1e6);
+    freq_patterns.clear();
+    infrequent_patterns.clear();
 
     uint32_t candidate_pattern_process_counter = 0;
-    uint32_t candidate_pattern_process_batch_size = 5000;
+    uint32_t candidate_pattern_process_batch_size = 1000;
 
     do
     {
@@ -253,8 +219,6 @@ int main(int argc, char *argv[])
       INFO_PRINT("-------- Step %u: candidate_pattern_process_counter: %u\n", step, candidate_pattern_process_counter);
       INFO_PRINT("-------- Step %u: total_cand_patterns size: %lu\n", step, total_cand_patterns.size());
 
-      std::unordered_map<uint64_t, std::vector<uint32_t>> labeled_pattern_aut_arr_map;
-
       auto t_steps_start = utils::get_timestamp();
 
       /* ---------- Generate Unlabeled Patterns ---------- */
@@ -269,79 +233,12 @@ int main(int argc, char *argv[])
       }
 
       /* ---------- populate the canonical labeling for candidate patterns ---------- */
-      // Fill candidate_perm_map and candidate_pattern_labeling_map
-      candidate_pattern_labeling_map.clear();
-      candidate_perm_map.clear();
-      for (auto &cp : candidate_patterns)
-      {
-        uint32_t unlabeled_pattern_idx = INVALID32;
-        for (uint32_t i = 0; i < patterns.size(); ++i)
-        {
-          // INFO_PRINT("cp: %s, hash: %lu\n", cp.to_string().c_str(), cp.unlabeled_bliss_hash());
-          // INFO_PRINT("patterns[%u]: %s, hash: %lu\n", i, patterns[i].to_string().c_str(), patterns[i].unlabeled_bliss_hash());
-          if (cp.unlabeled_bliss_hash() == patterns[i].unlabeled_bliss_hash())
-          {
-            unlabeled_pattern_idx = i;
-            break;
-          }
-        }
+      gen_all_candidate_labeling(candidate_perm_map, candidate_pattern_labeling_map, candidate_patterns, patterns);
 
-        assert(unlabeled_pattern_idx != INVALID32 && "Candidate pattern not found in the unlabeled patterns");
-        assert(unlabeled_pattern_idx == patterns[unlabeled_pattern_idx].get_unlabeled_pattern_idx());
+      print_proc_mem(pid, "global_params labeling - ");
+      INFO_PRINT("Reach the maximum size: %u \n", step);
 
-        Peregrine::SmallGraph &template_pattern = patterns[unlabeled_pattern_idx];
-
-        std::vector<uint32_t> isomorphic_labeling(template_pattern.num_vertices());
-        template_pattern.generate_labeling_from_isomorphic_structure(cp, isomorphic_labeling);
-
-        Peregrine::AnalyzedPattern ap_tp(template_pattern);
-        auto result = ap_tp.get_canonical_labeling_and_vseq(isomorphic_labeling, std::vector<uint32_t>(cp.num_vertices()));
-
-        Peregrine::SmallGraph current(template_pattern, result.first);
-        // INFO_PRINT("Current graph: %s\n", current.to_string().c_str());
-
-        // get all the automorphism mappings
-        std::vector<std::vector<uint32_t>> ap_tp_aut_unlabeled_mappings = ap_tp.get_aut_unlabeled_mappings();
-        std::vector<uint32_t> ap_tp_aut_sorted_v = ap_tp.get_aut_sorted_v();
-
-        // INFO_PRINT("ap_tp_aut_sorted_v %s\n", utils::vec_to_string(ap_tp_aut_sorted_v).c_str());
-
-        // print each one of them
-        for (std::vector<uint32_t> mapping : ap_tp_aut_unlabeled_mappings)
-        {
-          // INFO_PRINT("mapping: %s\n", utils::vec_to_string(mapping).c_str());
-          std::vector<uint32_t> tmp_mapped_labels(template_pattern.num_vertices());
-          std::vector<uint32_t> perm(template_pattern.num_vertices());
-          for (size_t i = 0; i < template_pattern.num_vertices(); i++)
-          {
-            perm[i] = ap_tp_aut_sorted_v[mapping[i]];
-            tmp_mapped_labels[i] = result.first[perm[i]];
-          }
-
-          tmp_mapped_labels.push_back(unlabeled_pattern_idx);
-
-          candidate_perm_map[tmp_mapped_labels] = current.get_inverse_permutation(perm);
-
-          // INFO_PRINT("result.first: %s\n", utils::vec_to_string(result.first).c_str());
-          // INFO_PRINT("perm: %s\n", utils::vec_to_string(perm).c_str());
-          // INFO_PRINT("tmp_mapped_labels: %s\n", utils::vec_to_string(tmp_mapped_labels).c_str());
-        }
-
-        // INFO_PRINT("result.first: %s\n", utils::vec_to_string(result.first).c_str());
-
-        std::vector<uint32_t> labeling_key = result.first;
-
-        // print labels
-        // INFO_PRINT("labeling key: %s\n", utils::vec_to_string(labeling_key).c_str());
-
-        labeling_key.push_back(unlabeled_pattern_idx);
-
-        // generate the analyzed pattern from canonical labeling
-        candidate_pattern_labeling_map[labeling_key] = Peregrine::AnalyzedPattern(Peregrine::SmallGraph(template_pattern, result.first));
-      }
-
-      auto t_auto_end = utils::get_timestamp();
-      // INFO_PRINT("Automorphism calculation took %f s\n", (t_auto_end - t_auto_start) / 1e6);
+      candidate_patterns.clear();
 
       INFO_PRINT("Step %u: candidate_patterns size: %lu\n", step, candidate_patterns.size());
       INFO_PRINT("Step %u: candidate_pattern_labeling_map size: %lu\n", step, candidate_pattern_labeling_map.size());
@@ -606,7 +503,7 @@ int main(int argc, char *argv[])
 
       INFO_PRINT("Step %u frequent_MNI_count: %lu\n", step, next_freq_patterns.size());
       // INFO_PRINT("Step %u matched patterns: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
-    }  while (candidate_pattern_process_counter < total_cand_patterns.size()); // end of the batched while loop
+    } while (candidate_pattern_process_counter < total_cand_patterns.size()); // end of the batched while loop
 
     infrequent_patterns = next_infrequent_patterns;
     freq_patterns = next_freq_patterns;

@@ -2,13 +2,13 @@ ROOT_DIR:=$(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 LDFLAGS=-L/usr/local/lib -lpthread -latomic -Ltbb2020/lib/intel64/gcc4.8 -ltbb
 BLISS_LDFLAGS=-L$(ROOT_DIR)/core/bliss-0.73/ -lbliss
 CFLAGS=-O0 -g -std=c++2a -Wall -Wextra -Wpedantic -fPIC -fconcepts -I$(ROOT_DIR)/core/ -Itbb2020/include -DINFO
-OBJ=core/DataGraph.o core/PO.o core/utils.o core/PatternGenerator.o core/pattern_analyzer.o $(ROOT_DIR)/core/showg.o
+OBJ=core/DataGraph.o core/Graph.o core/PO.o core/utils.o core/PatternGenerator.o core/pattern_analyzer.o $(ROOT_DIR)/core/showg.o
 OUTDIR=bin/
 CC=g++
 
 all: bliss fsm-multi fsm-multi-batched test-bliss convert_data fsm-multi-abstract 
 
-tests: test-bliss test-multi-label test-memavailable test-analyzed-pattern test-bliss-perm
+tests: test-bliss test-multi-label test-memavailable test-analyzed-pattern test-bliss-perm test-bliss-hash-collision test-extension-detection test-remove-vertices test-canonical-labeling-key test-gen-comp-subgraph
 
 core/roaring.o: core/roaring/roaring.c
 	gcc -c core/roaring/roaring.c -o $@ -O3 -Wall -Wextra -Wpedantic -fPIC 
@@ -63,6 +63,21 @@ test-memavailable: tests/test-memavailable.cc
 
 test-analyzed-pattern: tests/test-analyzed-pattern.cc $(OBJ) core/roaring.o bliss
 	$(CC) -g tests/test-analyzed-pattern.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-bliss-hash-collision: tests/test-bliss-hash-collision.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-bliss-hash-collision.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-extension-detection: tests/test-extension-detection.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-extension-detection.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-remove-vertices: tests/test-remove-vertices.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-remove-vertices.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-canonical-labeling-key: tests/test-canonical-labeling-key.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-canonical-labeling-key.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-gen-comp-subgraph: tests/test-gen-comp-subgraph.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-gen-comp-subgraph.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
 bliss:
 	make -C ./core/bliss-0.73

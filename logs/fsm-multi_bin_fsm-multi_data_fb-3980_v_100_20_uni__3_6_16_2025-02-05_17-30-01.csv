@@ -1,4 +1,0 @@
-Step,total_unlabeled_match_count,total_match_count,valid_match_count,frequent_MNI_count,global_MNI_count,local_max_MNI_count,local_max_MNI_size,agg_mem_size,matching - VmRSS,Approximate Params memory usage,global_params - VmRSS
-Step 1,146,58400,58400,2380,5041,28714,1788.5,8995.37,23040,121463,468844
-Step 2,1120,8960000,4277392,71963,145259,787847,59481.3,270478,1397948,3217188,24366368
-Step 3,12175,1922464000,325416988,2839210,3884344,23407031,,,54218744,21661041,40575044

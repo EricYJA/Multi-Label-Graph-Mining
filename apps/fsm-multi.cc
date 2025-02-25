@@ -340,6 +340,15 @@ int main(int argc, char *argv[])
       // pass by reference and return t or false to indicate find or not
       Peregrine::Context::current_pattern->update_canonical_labeling_and_vseq(labels, v_seq);
 
+      std::vector<uint32_t> real_v_seq(v_seq.size());
+      for (size_t i = 0; i < v_seq.size(); ++i)
+      {
+        real_v_seq[i] = dg.original_id(v_seq[i]);
+      }
+      // printf("v_seq: %s\n", utils::vec_to_string(real_v_seq).c_str());
+      // printf("labels: %s\n", utils::vec_to_string(labels).c_str());
+
+
       std::vector<uint32_t> candidate_pattern_key = labels;
       // candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
 
@@ -398,6 +407,16 @@ int main(int argc, char *argv[])
         num_perm *= dg.all_labels_span(cm.mapping[i]).size();
       }
 
+
+      std::string mapping_str = "";
+      for (uint32_t i = 0; i < n; ++i)
+      {
+        mapping_str += std::to_string(cm.mapping[i]) + " ";
+      }
+
+      // printf("===== Unlabeled Match: %s =====\n", mapping_str.c_str());
+      // printf("num_perm: %u\n", num_perm);
+
       std::vector<uint32_t> perm_idxs(n, 0);
       std::vector<uint32_t> current_labels(n, 0);
 
@@ -412,7 +431,7 @@ int main(int argc, char *argv[])
           current_labels[i] = dg.all_labels_span(cm.mapping[i])[perm_idxs[i]];
         }
 
-        multi_label_opt_mapping(a, cm, current_labels);
+        multi_label_mapping(a, cm, current_labels);
 
         for (int32_t i = static_cast<int32_t>(n) - 1; i >= 0; --i)
         {
@@ -505,11 +524,11 @@ int main(int argc, char *argv[])
 
   /* ---------- Print Out Result ---------- */
   std::cout << freq_patterns.size() << " frequent patterns: " << std::endl;
-  // for (uint32_t i = 0; i < freq_patterns.size(); ++i)
-  // {
-  //   std::cout << freq_patterns[i].to_string() << ": " << supports[i] << std::endl;
-  // }
-  // printf("\n");
+  for (uint32_t i = 0; i < freq_patterns.size(); ++i)
+  {
+    std::cout << freq_patterns[i].to_string() << ": " << supports[i] << std::endl;
+  }
+  printf("\n");
 
   return 0;
 }
