@@ -6,7 +6,15 @@
 
 #include "Domain.hh"
 
-void extend_candidate_patterns(std::vector<Peregrine::SmallGraph> &candidate_patterns, const std::vector<Peregrine::SmallGraph> &freq_patterns, const std::vector<Peregrine::SmallGraph> &infrequent_patterns, const bool extension_strategy, const std::unordered_set<uint64_t> &frequent_edges_hash, uint32_t batched_size = 10000)
+// bliss hash does not guarantee unique hash for different graph, 
+// it only guarantees the same hash for isomorphic graphs
+// This implementation would cause hash collision and lead to incorrect results
+void extend_candidate_patterns_bliss_hash(std::vector<Peregrine::SmallGraph> &candidate_patterns,
+                                          const std::vector<Peregrine::SmallGraph> &freq_patterns,
+                                          const std::vector<Peregrine::SmallGraph> &infrequent_patterns,
+                                          const bool extension_strategy,
+                                          const std::unordered_set<uint64_t> &frequent_edges_hash,
+                                          uint32_t batched_size = 10000)
 {
     candidate_patterns.clear();
 
@@ -36,18 +44,18 @@ void extend_candidate_patterns(std::vector<Peregrine::SmallGraph> &candidate_pat
         std::unordered_set<uint64_t> hashes;
         std::erase_if(freq_candidates, [&hashes](const Peregrine::SmallGraph &p)
                       {
-      // erase if hash exists, else insert hash
-      uint64_t h = p.bliss_hash();
+            // erase if hash exists, else insert hash
+            uint64_t h = p.bliss_hash();
 
-      if (!hashes.contains(h))
-      {
-        hashes.insert(h);
-        return false;
-      }
-      else
-      {
-        return true;
-      } });
+            if (!hashes.contains(h))
+            {
+                hashes.insert(h);
+                return false;
+            }
+            else
+            {
+                return true;
+        } });
     }
 
     std::unordered_map<uint64_t, uint32_t> freq_candidates_hash_map;
@@ -86,6 +94,80 @@ void extend_candidate_patterns(std::vector<Peregrine::SmallGraph> &candidate_pat
             candidate_patterns.push_back(freq_candidates[idx]);
         }
     }
+}
+
+//TODO: use labeling key but not pattern for less memory consumption
+void extend_candidate_patterns_labeling_key(std::vector<Peregrine::SmallGraph> &candidate_patterns,
+                                            const std::vector<Peregrine::SmallGraph> &freq_patterns,
+                                            const std::vector<Peregrine::SmallGraph> &infrequent_patterns,
+                                            std::vector<Peregrine::SmallGraph> &unlabeled_patterns,
+                                            std::vector<Peregrine::AnalyzedPattern> &unlabeled_analyzed_patterns,
+                                            const bool extension_strategy,
+                                            const std::unordered_set<uint64_t> &frequent_edges_hash,
+                                            const uint32_t batched_size = 10000)
+{
+    candidate_patterns.clear();
+
+    uint32_t freq_process_counter = 0;
+    uint32_t infreq_process_counter = 0;
+
+    std::vector<Peregrine::SmallGraph> batched_freq_patterns;
+    std::vector<Peregrine::SmallGraph> batched_infreq_patterns;
+
+    std::unordered_set<std::vector<uint32_t>> freq_candidate_labeling_key;
+    std::unordered_set<std::vector<uint32_t>> infreq_candidates_labeling_key;
+
+    // extend the frequent patterns
+    while (freq_process_counter < freq_patterns.size())
+    {
+        batched_freq_patterns.clear();
+        for (uint32_t i = 0; i < batched_size && freq_process_counter < freq_patterns.size(); ++i)
+        {
+            batched_freq_patterns.push_back(freq_patterns[freq_process_counter]);
+            freq_process_counter++;
+        }
+
+        std::vector<Peregrine::SmallGraph> temp_freq = Peregrine::PatternGenerator::extend(batched_freq_patterns, extension_strategy, false, frequent_edges_hash);
+
+        for (auto &fp : temp_freq)
+        {
+            fp.set_labelling(Peregrine::Graph::LABELLED);
+            std::vector<uint32_t> fp_labeling_key = Peregrine::gen_unique_labeling_key(fp, unlabeled_patterns, unlabeled_analyzed_patterns);
+            freq_candidate_labeling_key.insert(fp_labeling_key);
+        }
+    }
+
+    while (infreq_process_counter < infrequent_patterns.size())
+    {
+        batched_infreq_patterns.clear();
+        for (uint32_t i = 0; i < batched_size && infreq_process_counter < infrequent_patterns.size(); ++i)
+        {
+            batched_infreq_patterns.push_back(infrequent_patterns[infreq_process_counter]);
+            infreq_process_counter++;
+        }
+
+        std::vector<Peregrine::SmallGraph> temp_infreq = Peregrine::PatternGenerator::extend(batched_infreq_patterns, extension_strategy, false, frequent_edges_hash);
+
+        for (auto &ip : temp_infreq)
+        {
+            ip.set_labelling(Peregrine::Graph::LABELLED);
+            std::vector<uint32_t> ip_labeling_key = Peregrine::gen_unique_labeling_key(ip, unlabeled_patterns, unlabeled_analyzed_patterns);
+            infreq_candidates_labeling_key.insert(ip_labeling_key);
+        }
+    }
+
+    for (const auto &fp_labeling_key : freq_candidate_labeling_key)
+    {
+        if (infreq_candidates_labeling_key.find(fp_labeling_key) == infreq_candidates_labeling_key.end())
+        {
+            uint32_t unlabeled_pattern_idx = fp_labeling_key.back();
+            std::vector<uint32_t> labels_arr = fp_labeling_key;
+            labels_arr.pop_back();
+            candidate_patterns.push_back(Peregrine::SmallGraph(unlabeled_patterns[unlabeled_pattern_idx], labels_arr));
+        }
+    }
+
+    printf("candidate_patterns size: %lu\n", candidate_patterns.size());
 }
 
 void gen_all_candidate_labeling(std::unordered_map<std::vector<uint32_t>, std::vector<uint32_t>> &candidate_perm_map, std::unordered_map<std::vector<uint32_t>, Peregrine::AnalyzedPattern> &candidate_pattern_labeling_map, std::vector<Peregrine::SmallGraph> &candidate_patterns, std::vector<Peregrine::SmallGraph> &unlabeled_patterns)

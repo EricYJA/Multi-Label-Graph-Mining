@@ -26,8 +26,10 @@ namespace Peregrine
   struct SmallGraph;
   class DataGraph;
 
-  std::vector<uint32_t> gen_unique_labeling_key(Peregrine::SmallGraph input_pattern, std::vector<Peregrine::SmallGraph> &unlabeled_patterns, std::vector<Peregrine::AnalyzedPattern> & unlabeled_analyzed_patterns);
-  
+  std::vector<uint32_t> gen_unique_labeling_key(Peregrine::SmallGraph input_pattern, 
+                                                std::vector<Peregrine::SmallGraph> &unlabeled_patterns, 
+                                                std::vector<Peregrine::AnalyzedPattern> &unlabeled_analyzed_patterns);
+
   namespace Graph
   {
     enum Labelling
@@ -1743,6 +1745,7 @@ namespace Peregrine
 
       // an independent function t generate the automorphism mappings for the unlabeled query graph
       // for query graphs that is originally unlabeled, the aut_mappings will be generated in get_conditions
+      // depricated function, to be removed in the future
       void gen_unlabeled_autmorphism_mappings() {
         bliss::Graph bliss_qg;
         uint32_t max_v = query_graph.num_vertices();

@@ -178,7 +178,7 @@ int main(int argc, char *argv[])
       }
     }
 
-    INFO_PRINT("Approximate Params memory usage: %llu KB\n", mem_usage / 1024);
+    INFO_PRINT("Approximate Params memory usage: %lu KB\n", mem_usage / 1024);
   };
 
   // step should be 1 at this point
@@ -195,17 +195,25 @@ int main(int argc, char *argv[])
     auto t_steps_start = utils::get_timestamp();
 
     /* ---------- Generate Unlabeled Patterns ---------- */
-    std::vector<Peregrine::SmallGraph> patterns = Peregrine::PatternGenerator::all(step, extension_strategy, false);
+    std::vector<Peregrine::SmallGraph> unlabeled_patterns = Peregrine::PatternGenerator::all(step, extension_strategy, false);
+    std::vector<Peregrine::AnalyzedPattern> unlabeled_analyzed_patterns(unlabeled_patterns.size());
 
-    for (uint32_t i = 0; i < patterns.size(); ++i)
+    for (uint32_t i = 0; i < unlabeled_patterns.size(); ++i)
     {
-      Peregrine::SmallGraph &p = patterns[i];
+      Peregrine::SmallGraph &p = unlabeled_patterns[i];
       p.set_labelling(Peregrine::Graph::UNLABELLED);
       p.set_unlabeled_pattern_idx(i);
+      unlabeled_analyzed_patterns[i] = Peregrine::AnalyzedPattern(p);
     }
 
     /* ---------- Get Candidate Patterns ---------- */
-    extend_candidate_patterns(candidate_patterns, freq_patterns, infrequent_patterns, extension_strategy, frequent_edges_hash);
+    extend_candidate_patterns_labeling_key(candidate_patterns, 
+                                           freq_patterns, 
+                                           infrequent_patterns, 
+                                           unlabeled_patterns, 
+                                           unlabeled_analyzed_patterns, 
+                                           extension_strategy, 
+                                           frequent_edges_hash);
 
     print_proc_mem(pid, "global_params candidate - ");
     INFO_PRINT("Reach the maximum size: %u \n", step);
@@ -214,7 +222,7 @@ int main(int argc, char *argv[])
     infrequent_patterns.clear();
 
     /* ---------- Gen all the labeling permutation Candidate Patterns ---------- */
-    gen_all_candidate_labeling(candidate_perm_map, candidate_pattern_labeling_map, candidate_patterns, patterns);
+    gen_all_candidate_labeling(candidate_perm_map, candidate_pattern_labeling_map, candidate_patterns, unlabeled_patterns);
 
     print_proc_mem(pid, "global_params labeling - ");
     INFO_PRINT("Reach the maximum size: %u \n", step);
@@ -431,7 +439,7 @@ int main(int argc, char *argv[])
           current_labels[i] = dg.all_labels_span(cm.mapping[i])[perm_idxs[i]];
         }
 
-        multi_label_mapping(a, cm, current_labels);
+        multi_label_opt_mapping(a, cm, current_labels);
 
         for (int32_t i = static_cast<int32_t>(n) - 1; i >= 0; --i)
         {
@@ -460,7 +468,7 @@ int main(int argc, char *argv[])
 
     /* ---------- Matching and Filtering Result ---------- */
     auto t_match_start = utils::get_timestamp();
-    auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
+    auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, unlabeled_patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
     auto t_match_end = utils::get_timestamp();
     INFO_PRINT("Time for Step %u matching: %f s\n", step, (t_match_end - t_match_start) / 1e6);
 

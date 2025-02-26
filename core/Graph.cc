@@ -3,7 +3,9 @@
 namespace Peregrine
 {
 
-    std::vector<uint32_t> gen_unique_labeling_key(Peregrine::SmallGraph input_pattern, std::vector<Peregrine::SmallGraph> &unlabeled_patterns, std::vector<Peregrine::AnalyzedPattern> &unlabeled_analyzed_patterns)
+    std::vector<uint32_t> gen_unique_labeling_key(Peregrine::SmallGraph input_pattern, 
+                                                  std::vector<Peregrine::SmallGraph> &unlabeled_patterns, 
+                                                  std::vector<Peregrine::AnalyzedPattern> &unlabeled_analyzed_patterns)
     {
         uint32_t unlabeled_pattern_idx = INVALID32;
         for (uint32_t i = 0; i < unlabeled_patterns.size(); ++i)
