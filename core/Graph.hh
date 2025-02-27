@@ -30,6 +30,16 @@ namespace Peregrine
                                                 std::vector<Peregrine::SmallGraph> &unlabeled_patterns, 
                                                 std::vector<Peregrine::AnalyzedPattern> &unlabeled_analyzed_patterns);
 
+  bool serialize_pattern(const SmallGraph &pattern, 
+                         std::vector<Peregrine::SmallGraph> &unlabeled_patterns,
+                         std::vector<Peregrine::AnalyzedPattern> &unlabeled_analyzed_patterns, 
+                         std::ofstream &out_file);
+
+  bool deserialize_pattern(SmallGraph &pattern, 
+                           std::vector<Peregrine::SmallGraph> &unlabeled_patterns,
+                           std::vector<Peregrine::AnalyzedPattern> &unlabeled_analyzed_patterns, 
+                           std::ifstream &in_file);
+
   namespace Graph
   {
     enum Labelling
@@ -398,12 +408,12 @@ namespace Peregrine
       std::vector<uint32_t> labeling_key = gen_unique_labeling_key(g, unlabeled_patterns, unlabeled_analyzed_patterns);
 
       // print g
-      std::cout << "Component subgraph: " << g.to_string() << std::endl;
-      std::cout << "Component subgraph labeling key: ";
-      for (auto key : labeling_key) {
-        std::cout << key << " ";
-      }
-      std::cout << std::endl;
+      // std::cout << "Component subgraph: " << g.to_string() << std::endl;
+      // std::cout << "Component subgraph labeling key: ";
+      // for (auto key : labeling_key) {
+      //   std::cout << key << " ";
+      // }
+      // std::cout << std::endl;
 
       component_subgraph_labeling_keys.push_back(labeling_key);
     }

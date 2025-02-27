@@ -8,7 +8,7 @@ CC=g++
 
 all: bliss fsm-multi fsm-multi-batched test-bliss convert_data fsm-multi-abstract 
 
-tests: test-bliss test-multi-label test-memavailable test-analyzed-pattern test-bliss-perm test-bliss-hash-collision test-extension-detection test-remove-vertices test-canonical-labeling-key test-gen-comp-subgraph
+tests: test-bliss test-multi-label test-memavailable test-analyzed-pattern test-bliss-perm test-bliss-hash-collision test-extension-detection test-remove-vertices test-canonical-labeling-key test-gen-comp-subgraph test-out-of-core test-out-of-core-batched
 
 core/roaring.o: core/roaring/roaring.c
 	gcc -c core/roaring/roaring.c -o $@ -O3 -Wall -Wextra -Wpedantic -fPIC 
@@ -78,6 +78,12 @@ test-canonical-labeling-key: tests/test-canonical-labeling-key.cc $(OBJ) core/ro
 
 test-gen-comp-subgraph: tests/test-gen-comp-subgraph.cc $(OBJ) core/roaring.o bliss
 	$(CC) -g tests/test-gen-comp-subgraph.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-out-of-core: tests/test-out-of-core.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-out-of-core.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-out-of-core-batched: tests/test-out-of-core-batched.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-out-of-core-batched.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
 bliss:
 	make -C ./core/bliss-0.73

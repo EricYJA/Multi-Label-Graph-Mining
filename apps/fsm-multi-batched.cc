@@ -201,13 +201,21 @@ int main(int argc, char *argv[])
     }
 
     /* ---------- Get Candidate Patterns ---------- */
-    extend_candidate_patterns_labeling_key(total_cand_patterns, 
-                                           freq_patterns, 
-                                           infrequent_patterns, 
-                                           unlabeled_patterns, 
-                                           unlabeled_analyzed_patterns, 
-                                           extension_strategy, 
-                                           frequent_edges_hash);
+    // extend_candidate_patterns_labeling_key(total_cand_patterns, 
+    //                                        freq_patterns, 
+    //                                        infrequent_patterns, 
+    //                                        unlabeled_patterns, 
+    //                                        unlabeled_analyzed_patterns, 
+    //                                        extension_strategy, 
+    //                                        frequent_edges_hash);
+
+    extend_candidate_patterns_backtrack(candidate_patterns, 
+                                        step, 
+                                        freq_patterns, 
+                                        unlabeled_patterns, 
+                                        unlabeled_analyzed_patterns, 
+                                        extension_strategy, 
+                                        frequent_edges_hash);
 
     print_proc_mem(pid, "global_params candidate - ");
     INFO_PRINT("Reach the maximum size: %u \n", step);
@@ -235,9 +243,7 @@ int main(int argc, char *argv[])
       INFO_PRINT("-------- Step %u: candidate_patterns size: %lu\n", step, candidate_patterns.size());
       INFO_PRINT("-------- Step %u: candidate_pattern_process_counter: %u\n", step, candidate_pattern_process_counter);
       INFO_PRINT("-------- Step %u: total_cand_patterns size: %lu\n", step, total_cand_patterns.size());
-
-      auto t_steps_start = utils::get_timestamp();
-
+      
       /* ---------- populate the canonical labeling for candidate patterns ---------- */
       gen_all_candidate_labeling(candidate_perm_map, candidate_pattern_labeling_map, candidate_patterns, unlabeled_patterns);
 
@@ -360,62 +366,7 @@ int main(int argc, char *argv[])
 
         return true;
       };
-
-      // for propogate multiple labels
-      const auto multi_label_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
-      {
-        std::vector v_seq = std::move(cm.mapping);
-
-        // TODO: relace this with a more efficient method, be O(1)
-        // TODO: use a lambda function, if it's clique, quick sort, otherwise, use a global map for look up
-        // pass by reference and return t or false to indicate find or not
-        Peregrine::Context::current_pattern->update_canonical_labeling_and_vseq(labels, v_seq);
-
-        std::vector<uint32_t> candidate_pattern_key = labels;
-        // candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
-
-        // Use the canonical labeling to get the candidate pattern
-        // if (step != 1 && candidate_pattern_labeling_map.find(candidate_pattern_key) == candidate_pattern_labeling_map.end())
-        // {
-        //   // not a frequent pattern. skip this complete match, TODO: skipped too late? the complete match has been done?
-        //   return false;
-        // }
-
-        // Use the canonical labeling to get the automorphism mapping
-        // the extension and the all does not have the same canonical labeling
-        // assert(step == 1 || candidate_pattern_labeling_map.find(candidate_pattern_key) != candidate_pattern_labeling_map.end());
-
-        std::vector<uint32_t> aut_map_arr(1);
-
-        if (step == 1)
-        {
-          // handle oen edge case with no candidate checking
-          assert(labels[0] <= labels[1]);
-          if (labels[0] == labels[1])
-          {
-            aut_map_arr = {0, 0};
-          }
-          else
-          {
-            aut_map_arr = {0, 1};
-          }
-
-          assert(aut_map_arr.size() == 2);
-        }
-        else
-        {
-          // aut_map_arr = candidate_pattern_labeling_map[candidate_pattern_key].aut_map;
-
-          aut_map_arr = Peregrine::AnalyzedPattern(Peregrine::SmallGraph(Peregrine::Context::current_pattern->query_graph, labels)).aut_map;
-        }
-
-        assert(aut_map_arr.size() == cm.mapping.size());
-
-        a.map_with_aut(labels, v_seq, aut_map_arr);
-
-        return true;
-      };
-
+      
       const auto multi_label_process = [&](auto &&a, auto &&cm)
       {
         auto t_process_start = utils::get_timestamp();

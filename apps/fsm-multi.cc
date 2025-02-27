@@ -84,7 +84,6 @@ int main(int argc, char *argv[])
   std::unordered_set<uint64_t> candidate_patterns_hash;
 
   /* ----- For calculating automorphism ----- */
-  auto t_auto_start = utils::get_timestamp();
   // the key is {first #v element are pattern labels, last #v + 1 element is the unlabeled graph index from input pattern vector
   std::unordered_map<std::vector<uint32_t>, Peregrine::AnalyzedPattern> candidate_pattern_labeling_map; // essentially the extended frequent patterns exclude the extended infrequent patterns
 
@@ -207,13 +206,21 @@ int main(int argc, char *argv[])
     }
 
     /* ---------- Get Candidate Patterns ---------- */
-    extend_candidate_patterns_labeling_key(candidate_patterns, 
-                                           freq_patterns, 
-                                           infrequent_patterns, 
-                                           unlabeled_patterns, 
-                                           unlabeled_analyzed_patterns, 
-                                           extension_strategy, 
-                                           frequent_edges_hash);
+    // extend_candidate_patterns_labeling_key(candidate_patterns, 
+    //                                        freq_patterns, 
+    //                                        infrequent_patterns, 
+    //                                        unlabeled_patterns, 
+    //                                        unlabeled_analyzed_patterns, 
+    //                                        extension_strategy, 
+    //                                        frequent_edges_hash);
+    
+    extend_candidate_patterns_backtrack(candidate_patterns, 
+                                        step, 
+                                        freq_patterns, 
+                                        unlabeled_patterns, 
+                                        unlabeled_analyzed_patterns, 
+                                        extension_strategy, 
+                                        frequent_edges_hash);
 
     print_proc_mem(pid, "global_params candidate - ");
     INFO_PRINT("Reach the maximum size: %u \n", step);
