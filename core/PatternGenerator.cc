@@ -83,10 +83,18 @@ namespace Peregrine
   {
     std::vector<SmallGraph> result;
     std::unordered_set<uint32_t> label_set;
-    for (const auto &p : from)
+    // for (const auto &p : from) // this is not accurate in batched processing
+    // {
+    //   // if labels
+    //   label_set.insert(p.labels.begin(), p.labels.end());
+    // }
+
+    for (const auto &e: frequent_edges_hash)
     {
-      // if labels
-      label_set.insert(p.labels.begin(), p.labels.end());
+      uint32_t head = e >> 32;
+      uint32_t tail = e & 0xFFFFFFFF;
+      label_set.insert(head);
+      label_set.insert(tail);
     }
 
     bool use_edge_hash = frequent_edges_hash.size() > 0;

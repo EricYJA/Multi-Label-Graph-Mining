@@ -209,13 +209,14 @@ int main(int argc, char *argv[])
     //                                        extension_strategy, 
     //                                        frequent_edges_hash);
 
-    extend_candidate_patterns_backtrack(candidate_patterns, 
+    extend_candidate_patterns_backtrack(total_cand_patterns, 
                                         step, 
                                         freq_patterns, 
                                         unlabeled_patterns, 
                                         unlabeled_analyzed_patterns, 
                                         extension_strategy, 
-                                        frequent_edges_hash);
+                                        frequent_edges_hash, 
+                                        100);
 
     print_proc_mem(pid, "global_params candidate - ");
     INFO_PRINT("Reach the maximum size: %u \n", step);

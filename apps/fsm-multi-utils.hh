@@ -95,7 +95,7 @@ bool load_frequent_pattern_labeling_keys(std::vector<std::vector<uint32_t>> &fre
         return false;
     }
 
-    printf("Loading frequent pattern labeling keys\n");
+    // printf("Loading frequent pattern labeling keys\n");
 
     // Read the total number of patterns stored at the beginning of the file.
     uint32_t total_patterns = 0;
@@ -105,7 +105,7 @@ bool load_frequent_pattern_labeling_keys(std::vector<std::vector<uint32_t>> &fre
         return false;
     }
 
-    printf("Total patterns: %u\n", total_patterns);
+    // printf("Total patterns: %u\n", total_patterns);
 
     // Read and store the raw labeling keys for each pattern.
     for (uint32_t i = 0; i < total_patterns; ++i)
@@ -117,7 +117,7 @@ bool load_frequent_pattern_labeling_keys(std::vector<std::vector<uint32_t>> &fre
             return false;
         }
 
-        printf("Key size: %u\n", key_size);
+        // printf("Key size: %u\n", key_size);
 
         std::vector<uint32_t> labeling_key(key_size);
         in_file.read(reinterpret_cast<char *>(labeling_key.data()), key_size * sizeof(uint32_t));
@@ -126,12 +126,12 @@ bool load_frequent_pattern_labeling_keys(std::vector<std::vector<uint32_t>> &fre
             return false;
         }
 
-        printf("Labeling key: ");
-        for (const auto &key : labeling_key)
-        {
-            printf("%u ", key);
-        }
-        printf("\n");
+        // printf("Labeling key: ");
+        // for (const auto &key : labeling_key)
+        // {
+        //     printf("%u ", key);
+        // }
+        // printf("\n");
 
         frequent_pattern_labeling_keys.push_back(labeling_key);
     }
@@ -257,6 +257,13 @@ bool load_frequent_patterns_labeling_key_batched(std::ifstream &in_file,
         patterns_remaining--;
     }
     return true;
+}
+
+void erase_file(std::string file_path) {
+    std::ofstream ofs(file_path, std::ofstream::out | std::ofstream::trunc);
+    if (!ofs) {
+        std::cerr << "Error opening file: " << file_path << std::endl;
+    }
 }
 
 // bliss hash does not guarantee unique hash for different graph,
@@ -488,6 +495,9 @@ void extend_candidate_patterns_backtrack(std::vector<Peregrine::SmallGraph> &can
 
         std::vector<Peregrine::SmallGraph> extended_freq_patterns = Peregrine::PatternGenerator::extend(batched_freq_patterns, extension_strategy, false, frequent_edges_hash);
 
+        // different number of patterns in extended_freq_patterns and batched_freq_patterns due to the label range extraction in extend function
+        printf("extended_freq_patterns size: %lu\n", extended_freq_patterns.size());
+
         for (auto &fp : extended_freq_patterns)
         {
             fp.set_labelling(Peregrine::Graph::LABELLED);
@@ -518,6 +528,8 @@ void extend_candidate_patterns_backtrack(std::vector<Peregrine::SmallGraph> &can
                 }
             }
         }
+
+        printf("candidate_patterns size: %lu\n", candidate_patterns.size());
     }
 
     printf("candidate_patterns size: %lu\n", candidate_patterns.size());
@@ -534,7 +546,12 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
                                              const std::unordered_set<uint64_t> &frequent_edges_hash,
                                              uint32_t batched_size = 10000)
 {
-    assert(step > 1 && "Backtrack only works for step > 1");
+    if (step == 1)
+    {
+        return;
+    }
+
+    assert(step > 1 && "Backtrack only works for step > 1");\
 
     /* generate size - 1 unlabeled patterns*/
     uint32_t prev_step = step - 1;
@@ -553,7 +570,7 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
         throw std::runtime_error("Error: Cannot open file for reading: " + freq_patterns_filename);
     }
 
-    printf("in_file opened\n");
+    // printf("in_file opened\n");
 
     std::vector<std::vector<uint32_t>> freq_labeling_key;
     if (!load_frequent_pattern_labeling_keys(freq_labeling_key, in_file))
@@ -563,14 +580,10 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
     std::unordered_set<std::vector<uint32_t>> freq_labeling_key_set(freq_labeling_key.begin(), freq_labeling_key.end());
     in_file.close();
 
-    for (auto &lk : freq_labeling_key)
-    {
-        printf("Returned freq_labeling_key: %s\n", utils::vec_to_string(lk).c_str());
-    }
-
+    printf("freq_labeling_key size: %lu\n", freq_labeling_key.size());
 
     /* generate size frequent pattern labeling key */
-    uint32_t extended_freq_pattern_size = 0;
+    uint32_t cand_pattern_size = 0;
     std::ofstream out_file(candidate_patterns_filename);
     if (!out_file)
     {
@@ -594,8 +607,6 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
         }
 
         std::vector<Peregrine::SmallGraph> extended_freq_patterns = Peregrine::PatternGenerator::extend(batched_freq_patterns, extension_strategy, false, frequent_edges_hash);
-
-        extended_freq_pattern_size += extended_freq_patterns.size();
 
         std::vector<std::vector<uint32_t>> extended_freq_labeling_key;
         for (auto &fp : extended_freq_patterns)
@@ -621,17 +632,20 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
                 if (is_frequent)
                 {
 
-                    printf("extended_freq_labeling_key: %s\n", utils::vec_to_string(fp_labeling_key).c_str());
+                    // printf("extended_freq_labeling_key: %s\n", utils::vec_to_string(fp_labeling_key).c_str());
                     extended_freq_labeling_key_set.insert(fp_labeling_key);
                     extended_freq_labeling_key.push_back(fp_labeling_key);
                 }
             }
         }
 
+        cand_pattern_size += extended_freq_labeling_key.size();
         store_frequent_patterns_labeling_key_batched(extended_freq_labeling_key, out_file);
     }
-    done_store_frequent_patterns_batched(extended_freq_pattern_size, out_file);
+    done_store_frequent_patterns_batched(cand_pattern_size, out_file);
     out_file.close();
+
+    printf("Candidate patterns size: %u\n", cand_pattern_size);
 }
 
 void gen_all_candidate_labeling(std::unordered_map<std::vector<uint32_t>, std::vector<uint32_t>> &candidate_perm_map, std::unordered_map<std::vector<uint32_t>, Peregrine::AnalyzedPattern> &candidate_pattern_labeling_map, std::vector<Peregrine::SmallGraph> &candidate_patterns, std::vector<Peregrine::SmallGraph> &unlabeled_patterns)
