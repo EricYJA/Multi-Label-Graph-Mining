@@ -86,7 +86,7 @@ void done_store_frequent_patterns_batched(const uint32_t total_size,
  * The following lines are the serialized patterns
  */
 
-bool load_frequent_pattern_labeling_keys(std::vector<std::vector<uint32_t>> frequent_pattern_labeling_keys,
+bool load_frequent_pattern_labeling_keys(std::vector<std::vector<uint32_t>> &frequent_pattern_labeling_keys,
                                          std::ifstream &in_file)
 {
     frequent_pattern_labeling_keys.clear();
@@ -95,6 +95,8 @@ bool load_frequent_pattern_labeling_keys(std::vector<std::vector<uint32_t>> freq
         return false;
     }
 
+    printf("Loading frequent pattern labeling keys\n");
+
     // Read the total number of patterns stored at the beginning of the file.
     uint32_t total_patterns = 0;
     in_file.read(reinterpret_cast<char *>(&total_patterns), sizeof(uint32_t));
@@ -102,6 +104,8 @@ bool load_frequent_pattern_labeling_keys(std::vector<std::vector<uint32_t>> freq
     {
         return false;
     }
+
+    printf("Total patterns: %u\n", total_patterns);
 
     // Read and store the raw labeling keys for each pattern.
     for (uint32_t i = 0; i < total_patterns; ++i)
@@ -113,12 +117,21 @@ bool load_frequent_pattern_labeling_keys(std::vector<std::vector<uint32_t>> freq
             return false;
         }
 
+        printf("Key size: %u\n", key_size);
+
         std::vector<uint32_t> labeling_key(key_size);
         in_file.read(reinterpret_cast<char *>(labeling_key.data()), key_size * sizeof(uint32_t));
         if (!in_file)
         {
             return false;
         }
+
+        printf("Labeling key: ");
+        for (const auto &key : labeling_key)
+        {
+            printf("%u ", key);
+        }
+        printf("\n");
 
         frequent_pattern_labeling_keys.push_back(labeling_key);
     }
@@ -245,8 +258,6 @@ bool load_frequent_patterns_labeling_key_batched(std::ifstream &in_file,
     }
     return true;
 }
-
-// Is a done function needed for loading patterns?
 
 // bliss hash does not guarantee unique hash for different graph,
 // it only guarantees the same hash for isomorphic graphs
@@ -512,7 +523,7 @@ void extend_candidate_patterns_backtrack(std::vector<Peregrine::SmallGraph> &can
     printf("candidate_patterns size: %lu\n", candidate_patterns.size());
 }
 
-// TODO: verify the correctness of the function
+// TODO: use a global context for the unlabeled_patterns and unlabeled_analyzed_patterns
 // Updated function to process frequent patterns from a file
 void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patterns_filename,
                                              const std::string &freq_patterns_filename,
@@ -536,11 +547,13 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
     }
 
     /* generate size - 1 frequent pattern labeling key */
-    std::ifstream in_file(freq_patterns_filename, std::ios::binary);
+    std::ifstream in_file(freq_patterns_filename);
     if (!in_file)
     {
         throw std::runtime_error("Error: Cannot open file for reading: " + freq_patterns_filename);
     }
+
+    printf("in_file opened\n");
 
     std::vector<std::vector<uint32_t>> freq_labeling_key;
     if (!load_frequent_pattern_labeling_keys(freq_labeling_key, in_file))
@@ -548,6 +561,13 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
         throw std::runtime_error("Error: Cannot read frequent pattern labeling keys from file: " + freq_patterns_filename);
     }
     std::unordered_set<std::vector<uint32_t>> freq_labeling_key_set(freq_labeling_key.begin(), freq_labeling_key.end());
+    in_file.close();
+
+    for (auto &lk : freq_labeling_key)
+    {
+        printf("Returned freq_labeling_key: %s\n", utils::vec_to_string(lk).c_str());
+    }
+
 
     /* generate size frequent pattern labeling key */
     uint32_t extended_freq_pattern_size = 0;
@@ -568,7 +588,8 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
             std::vector<uint32_t> labels = freq_labeling_key[freq_process_counter];
             uint32_t unlabeled_pattern_idx = labels.back();
             labels.pop_back();
-            batched_freq_patterns.push_back(Peregrine::SmallGraph(unlabeled_patterns[unlabeled_pattern_idx], labels));
+            // TODO: a check is missing here for the unlabeled pattern size and the labeling key pattern size
+            batched_freq_patterns.push_back(Peregrine::SmallGraph(reduced_unlabeled_patterns[unlabeled_pattern_idx], labels));
             freq_process_counter++;
         }
 
@@ -599,6 +620,8 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
 
                 if (is_frequent)
                 {
+
+                    printf("extended_freq_labeling_key: %s\n", utils::vec_to_string(fp_labeling_key).c_str());
                     extended_freq_labeling_key_set.insert(fp_labeling_key);
                     extended_freq_labeling_key.push_back(fp_labeling_key);
                 }

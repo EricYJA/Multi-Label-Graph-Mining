@@ -32,37 +32,37 @@ int main()
 
     Peregrine::SmallGraph p2;
     p2.add_edge(1, 2);
-    p2.add_edge(1, 3);
-    p2.add_edge(2, 4);
+    p2.add_edge(2, 3);
+    p2.add_edge(1, 4);
 
     p2.set_label(1, 1);
     p2.set_label(2, 2);
     p2.set_label(3, 3);
-    p2.set_label(4, 3);
+    p2.set_label(4, 4);
 
     patterns_array[1] = p2;
 
     Peregrine::SmallGraph p3;
-    p3.add_edge(1, 2);
     p3.add_edge(1, 3);
-    p3.add_edge(2, 4);
+    p3.add_edge(2, 3);
+    p3.add_edge(1, 4);
 
-    p3.set_label(1, 4);
-    p3.set_label(2, 5);
-    p3.set_label(3, 6);
-    p3.set_label(4, 7);
+    p3.set_label(1, 1);
+    p3.set_label(2, 2);
+    p3.set_label(3, 3);
+    p3.set_label(4, 4);
 
     patterns_array[2] = p3;
 
     Peregrine::SmallGraph p4;
     p4.add_edge(1, 2);
     p4.add_edge(1, 3);
-    p4.add_edge(3, 4);
+    p4.add_edge(1, 4);
 
-    p4.set_label(1, 8);
-    p4.set_label(2, 9);
-    p4.set_label(3, 10);
-    p4.set_label(4, 11);
+    p4.set_label(1, 1);
+    p4.set_label(2, 2);
+    p4.set_label(3, 3);
+    p4.set_label(4, 4);
 
     patterns_array[3] = p4;
 
@@ -119,7 +119,9 @@ int main()
         printf("%s\n", p.to_string().c_str());
     }
 
-    std::ofstream out_file("test-patterns.bin");
+    std::string freq_pattern_file_path = "bin/test-patterns.bin";
+
+    std::ofstream out_file(freq_pattern_file_path);
     init_store_frequent_patterns_batched(out_file);
 
     /* ---------- Store Patterns ---------- */
@@ -145,7 +147,7 @@ int main()
     /* ---------- Load Patterns ---------- */
     std::vector<Peregrine::SmallGraph> patterns_array_io;
     std::vector<Peregrine::SmallGraph> tmp_batched_patterns;
-        std::ifstream in_file("test-patterns.txt");
+    std::ifstream in_file(freq_pattern_file_path);
     uint32_t patterns_remaining = 0;
     init_load_frequent_patterns_batched(in_file, patterns_remaining);
     while (patterns_remaining > 0)
@@ -160,6 +162,39 @@ int main()
     {
         printf("%s\n", p.to_string().c_str());
     }
+
+    printf("========== Test Generating Candidate Patterns ==========\n");
+    std::vector<uint64_t> frequent_edges_hash;
+    uint64_t edge_hash = (static_cast<uint64_t>(1) << 32) | static_cast<uint64_t>(2);
+    frequent_edges_hash.push_back(edge_hash);
+    edge_hash = (static_cast<uint64_t>(1) << 32) | static_cast<uint64_t>(3);
+    frequent_edges_hash.push_back(edge_hash);
+    edge_hash = (static_cast<uint64_t>(1) << 32) | static_cast<uint64_t>(4);
+    frequent_edges_hash.push_back(edge_hash);
+    edge_hash = (static_cast<uint64_t>(2) << 32) | static_cast<uint64_t>(3);
+    frequent_edges_hash.push_back(edge_hash);
+
+    std::string cand_pattern_file_path = "bin/cand-patterns.bin";
+
+    std::vector<Peregrine::SmallGraph> s4_unlabeled_patterns = Peregrine::PatternGenerator::all(4, false, false);
+    std::vector<Peregrine::AnalyzedPattern> s4_analyzed_patterns(s4_unlabeled_patterns.size());
+    for (size_t i = 0; i < s4_unlabeled_patterns.size(); i++)
+    {
+        s4_unlabeled_patterns[i].set_unlabeled_pattern_idx(i);
+        s4_analyzed_patterns[i] = Peregrine::AnalyzedPattern(s4_unlabeled_patterns[i]);
+    }
+
+    extend_candidate_patterns_backtrack_ooc(cand_pattern_file_path, freq_pattern_file_path, 4, s4_unlabeled_patterns, s4_analyzed_patterns, false, std::unordered_set<uint64_t>(frequent_edges_hash.begin(), frequent_edges_hash.end()));
+
+    std::vector<Peregrine::SmallGraph> candidate_patterns;
+    std::ifstream in_file_cand(cand_pattern_file_path);
+    load_frequent_patterns(candidate_patterns, s4_unlabeled_patterns, s4_analyzed_patterns, in_file_cand);
+
+    for (auto &p : candidate_patterns)
+    {
+        printf("%s\n", p.to_string().c_str());
+    }
+
 
     return 0;
 }
