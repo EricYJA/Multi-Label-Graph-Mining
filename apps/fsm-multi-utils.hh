@@ -54,6 +54,8 @@ void store_frequent_patterns_batched(const std::vector<Peregrine::SmallGraph> &b
     {
         Peregrine::serialize_pattern(pattern, unlabeled_patterns, unlabeled_analyzed_patterns, out_file);
     }
+
+    out_file.flush();
 }
 
 void store_frequent_patterns_labeling_key_batched(const std::vector<std::vector<uint32_t>> &batched_freq_pattern_labeling_keys,
@@ -65,6 +67,8 @@ void store_frequent_patterns_labeling_key_batched(const std::vector<std::vector<
         out_file.write(reinterpret_cast<const char *>(&key_size), sizeof(uint32_t));
         out_file.write(reinterpret_cast<const char *>(labeling_key.data()), key_size * sizeof(uint32_t));
     }
+
+    out_file.flush();
 }
 
 // Call this function after all batches are written to update the total count.
@@ -492,11 +496,14 @@ void extend_candidate_patterns_backtrack(std::vector<Peregrine::SmallGraph> &can
             batched_freq_patterns.push_back(freq_patterns[freq_process_counter]);
             freq_process_counter++;
         }
+        
+        printf("batched input freq_patterns size: %lu\n", batched_freq_patterns.size());
 
         std::vector<Peregrine::SmallGraph> extended_freq_patterns = Peregrine::PatternGenerator::extend(batched_freq_patterns, extension_strategy, false, frequent_edges_hash);
 
         // different number of patterns in extended_freq_patterns and batched_freq_patterns due to the label range extraction in extend function
-        printf("extended_freq_patterns size: %lu\n", extended_freq_patterns.size());
+        // printf("extended_freq_patterns size: %lu\n", extended_freq_patterns.size());
+        uint32_t prof_batch_cand_size = 0;
 
         for (auto &fp : extended_freq_patterns)
         {
@@ -525,11 +532,13 @@ void extend_candidate_patterns_backtrack(std::vector<Peregrine::SmallGraph> &can
                     std::vector<uint32_t> labels_arr = fp_labeling_key;
                     labels_arr.pop_back();
                     candidate_patterns.push_back(Peregrine::SmallGraph(unlabeled_patterns[unlabeled_pattern_idx], labels_arr));
+                    prof_batch_cand_size++;
                 }
             }
         }
 
-        printf("candidate_patterns size: %lu\n", candidate_patterns.size());
+        print_proc_mem("proc_mem after batch extension - ");
+        printf("batched output candidate_patterns size: %u\n", prof_batch_cand_size);
     }
 
     printf("candidate_patterns size: %lu\n", candidate_patterns.size());
@@ -606,8 +615,12 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
             freq_process_counter++;
         }
 
+        printf("batched input freq_patterns size: %lu\n", batched_freq_patterns.size());
+
         std::vector<Peregrine::SmallGraph> extended_freq_patterns = Peregrine::PatternGenerator::extend(batched_freq_patterns, extension_strategy, false, frequent_edges_hash);
 
+
+        uint32_t prof_batch_cand_size = 0;
         std::vector<std::vector<uint32_t>> extended_freq_labeling_key;
         for (auto &fp : extended_freq_patterns)
         {
@@ -635,9 +648,13 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
                     // printf("extended_freq_labeling_key: %s\n", utils::vec_to_string(fp_labeling_key).c_str());
                     extended_freq_labeling_key_set.insert(fp_labeling_key);
                     extended_freq_labeling_key.push_back(fp_labeling_key);
+                    prof_batch_cand_size++;
                 }
             }
         }
+
+        print_proc_mem("proc_mem after batch extension - ");
+        printf("batched output candidate_patterns size: %u\n", prof_batch_cand_size);
 
         cand_pattern_size += extended_freq_labeling_key.size();
         store_frequent_patterns_labeling_key_batched(extended_freq_labeling_key, out_file);

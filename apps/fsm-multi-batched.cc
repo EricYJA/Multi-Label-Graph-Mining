@@ -10,8 +10,6 @@
 
 int main(int argc, char *argv[])
 {
-  pid_t pid = getpid();
-
   if (argc < 4)
   {
     std::cerr << "USAGE: " << argv[0] << " <data graph> <max size> <support threshold> [vertex-induced] [# threads]" << std::endl;
@@ -201,31 +199,35 @@ int main(int argc, char *argv[])
     }
 
     /* ---------- Get Candidate Patterns ---------- */
-    // extend_candidate_patterns_labeling_key(total_cand_patterns, 
-    //                                        freq_patterns, 
-    //                                        infrequent_patterns, 
-    //                                        unlabeled_patterns, 
-    //                                        unlabeled_analyzed_patterns, 
-    //                                        extension_strategy, 
+    // extend_candidate_patterns_labeling_key(total_cand_patterns,
+    //                                        freq_patterns,
+    //                                        infrequent_patterns,
+    //                                        unlabeled_patterns,
+    //                                        unlabeled_analyzed_patterns,
+    //                                        extension_strategy,
     //                                        frequent_edges_hash);
 
-    extend_candidate_patterns_backtrack(total_cand_patterns, 
-                                        step, 
-                                        freq_patterns, 
-                                        unlabeled_patterns, 
-                                        unlabeled_analyzed_patterns, 
-                                        extension_strategy, 
-                                        frequent_edges_hash, 
+    extend_candidate_patterns_backtrack(total_cand_patterns,
+                                        step,
+                                        freq_patterns,
+                                        unlabeled_patterns,
+                                        unlabeled_analyzed_patterns,
+                                        extension_strategy,
+                                        frequent_edges_hash,
                                         100);
 
-    print_proc_mem(pid, "global_params candidate - ");
-    INFO_PRINT("Reach the maximum size: %u \n", step);
+    print_params_mem_usage();
+    print_proc_mem("proc_mem after extension - ");
+
+    printf("Step %u: candidate_patterns size: %lu\n", step, total_cand_patterns.size());
 
     freq_patterns.clear();
     infrequent_patterns.clear();
 
     uint32_t candidate_pattern_process_counter = 0;
     uint32_t candidate_pattern_process_batch_size = 1000;
+
+    uint32_t batch_counter = 0;
 
     do
     {
@@ -241,20 +243,25 @@ int main(int argc, char *argv[])
         candidate_pattern_process_counter++;
       }
 
-      INFO_PRINT("-------- Step %u: candidate_patterns size: %lu\n", step, candidate_patterns.size());
-      INFO_PRINT("-------- Step %u: candidate_pattern_process_counter: %u\n", step, candidate_pattern_process_counter);
-      INFO_PRINT("-------- Step %u: total_cand_patterns size: %lu\n", step, total_cand_patterns.size());
-      
+      INFO_PRINT("-------- batch %u starts with candidate_pattern_process_counter: %u, total_cand_patterns size: %lu\n", batch_counter, candidate_pattern_process_counter, total_cand_patterns.size());
+      batch_counter++;
+
       /* ---------- populate the canonical labeling for candidate patterns ---------- */
       gen_all_candidate_labeling(candidate_perm_map, candidate_pattern_labeling_map, candidate_patterns, unlabeled_patterns);
 
-      print_proc_mem(pid, "global_params labeling - ");
+      print_params_mem_usage();
+      print_proc_mem("proc_mem after labeling generation - ");
       INFO_PRINT("Reach the maximum size: %u \n", step);
 
-      candidate_patterns.clear();
-
-      INFO_PRINT("Step %u: candidate_patterns size: %lu\n", step, candidate_patterns.size());
+      INFO_PRINT("batched input candidate_patterns size: %lu\n", candidate_patterns.size());
       INFO_PRINT("Step %u: candidate_pattern_labeling_map size: %lu\n", step, candidate_pattern_labeling_map.size());
+
+      candidate_patterns.clear();
+      freq_patterns.clear();
+
+      supports.clear();
+      ul_expanding_patterns.clear();
+      ul_expanding_patterns_max_sup.clear();
 
       // auto total_mapping_time = 0;
       // auto total_process_time = 0;
@@ -367,7 +374,7 @@ int main(int argc, char *argv[])
 
         return true;
       };
-      
+
       const auto multi_label_process = [&](auto &&a, auto &&cm)
       {
         auto t_process_start = utils::get_timestamp();
@@ -417,22 +424,16 @@ int main(int argc, char *argv[])
         a.pf_update_unlabeled_match_param(1, (t_process_end - t_process_start));
       };
 
-      print_params_mem_usage();
-      print_proc_mem(pid, "global_params - ");
-
-      freq_patterns.clear();
-
-      supports.clear();
-      ul_expanding_patterns.clear();
-      ul_expanding_patterns_max_sup.clear();
-
       /* ---------- Matching and Filtering Result ---------- */
       auto t_match_start = utils::get_timestamp();
       auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, unlabeled_patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
       auto t_match_end = utils::get_timestamp();
       INFO_PRINT("Time for Step %u matching: %f s\n", step, (t_match_end - t_match_start) / 1e6);
 
-      INFO_PRINT("Step %u global_MNI_count: %lu\n", step, psupps.size());
+      candidate_pattern_labeling_map.clear();
+      candidate_perm_map.clear();
+
+      uint32_t batched_next_freq_patterns_size = 0;
 
       for (const auto &[p, supp] : psupps)
       {
@@ -442,6 +443,8 @@ int main(int argc, char *argv[])
 
           next_freq_patterns.push_back(p);
           supports.push_back(supp);
+
+          batched_next_freq_patterns_size++;
 
           if (step == 1)
           {
@@ -459,7 +462,7 @@ int main(int argc, char *argv[])
         }
       }
 
-      INFO_PRINT("Step %u frequent_MNI_count: %lu\n", step, next_freq_patterns.size());
+      INFO_PRINT("batched output frequent_patterns size: %u\n", batched_next_freq_patterns_size);
       // INFO_PRINT("Step %u matched patterns: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
     } while (candidate_pattern_process_counter < total_cand_patterns.size()); // end of the batched while loop
 
@@ -469,9 +472,10 @@ int main(int argc, char *argv[])
     next_infrequent_patterns.clear();
     next_freq_patterns.clear();
 
-    DEBUG_PRINT("freq edge hash size: %lu\n", frequent_edges_hash.size());
+    INFO_PRINT("Step %u: frequent_patterns size: %lu\n", step, freq_patterns.size());
 
-    INFO_PRINT("Step %u frequent_MNI_count: %lu\n", step, freq_patterns.size());
+    print_params_mem_usage();
+    print_proc_mem("proc_mem after all matching - ");
 
     if (freq_patterns.empty())
     {
@@ -479,13 +483,8 @@ int main(int argc, char *argv[])
       break;
     }
 
-    // auto t_steps_end = utils::get_timestamp();
-    // INFO_PRINT("Time for Step %u: %f s\n", step, (t_steps_end - t_steps_start) / 1e6);
-
     if (step == k)
     {
-      print_params_mem_usage();
-      print_proc_mem(pid, "global_params - ");
       INFO_PRINT("Reach the maximum size: %u \n", step);
       break;
     }

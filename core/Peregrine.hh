@@ -95,8 +95,10 @@ namespace Peregrine
 #include "aggregators/Aggregator.hh"
 #include "Barrier.hh"
 
-void print_proc_mem(pid_t pid, std::string log = "")
+void print_proc_mem(std::string log = "")
 {
+    pid_t pid = getpid();
+
     std::string status_file = "/proc/" + std::to_string(pid) + "/status";
     std::ifstream file(status_file);
     std::string line;
@@ -1190,8 +1192,6 @@ namespace Peregrine
   {
     ResultType<Output, VF, AggKeyT, AggValueT> results;
 
-    pid_t pid = getpid();
-
     if (patterns.empty())
       return results;
 
@@ -1307,7 +1307,7 @@ namespace Peregrine
         aggregator.get_result();
       }
 
-      print_proc_mem(pid, "matching - ");
+      print_proc_mem("proc_mem after batched matching - ");
 
       INFO_PRINT("Pattern matching multi finished: %s, result: %ld\n", p.to_string().c_str(), aggregator.latest_result.size());
 

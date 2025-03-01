@@ -89,6 +89,7 @@ namespace Peregrine
     //   label_set.insert(p.labels.begin(), p.labels.end());
     // }
 
+    // TODO: could be filtered further more?
     for (const auto &e: frequent_edges_hash)
     {
       uint32_t head = e >> 32;
