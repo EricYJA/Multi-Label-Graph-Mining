@@ -199,7 +199,6 @@ int main(int argc, char *argv[])
     printf("Step %u: candidate_patterns size: %u\n", step, num_patterns_remaining);
 
     /* ---------- Store Freq Patterns ---------- */
-    std::vector<Peregrine::SmallGraph> batched_next_freq_patterns;
     uint32_t next_freq_patterns_size = 0;
     std::ofstream out_file(freq_pattern_file_path);
     init_store_frequent_patterns_batched(out_file);

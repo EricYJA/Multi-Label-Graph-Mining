@@ -9,6 +9,7 @@ data/*
 !data/tests/
 !data/selected-multi/
 !data/fb-3980*
+!data/test-small*
 
 *.png
 .vscode
