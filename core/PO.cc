@@ -9,7 +9,7 @@
 
 #include <stdint.h>
 
-#include "./bliss-0.73/graph.hh"
+#include "./bliss-0.77/graph.hh"
 #include "utils.hh"
 
 namespace PO
@@ -70,14 +70,18 @@ namespace PO
   {
     std::vector<std::vector<uint32_t>> result;
     bliss::Stats s;
-    H.find_automorphisms(s, [](void *resultp, uint32_t aut_sz, const uint32_t *aut) {
+    // Create a reporter function with proper signature for Bliss 0.77
+    auto reporter = [&result](unsigned int n, const unsigned int* aut) {
       std::vector<uint32_t> _aut;
-      for (uint32_t i = 0; i < aut_sz; i++)
+      for (unsigned int i = 0; i < n; i++)
       {
         _aut.push_back(aut[i]);
       }
-      ((std::vector<std::vector<uint32_t>> *)resultp)->push_back(_aut);
-    }, &result);
+      result.push_back(_aut);
+    };
+    
+    // Pass the function as std::function
+    H.find_automorphisms(s, reporter);
 
     // add products until full group is generated
     uint32_t counter = 0;

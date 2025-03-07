@@ -368,7 +368,7 @@ void extend_candidate_patterns_labeling_key(std::vector<Peregrine::SmallGraph> &
                                             std::vector<Peregrine::AnalyzedPattern> &unlabeled_analyzed_patterns,
                                             const bool extension_strategy,
                                             const std::unordered_set<uint64_t> &frequent_edges_hash,
-                                            const uint32_t batched_size = 10000)
+                                            const uint32_t batched_size = 100000)
 {
     candidate_patterns.clear();
 

@@ -4,7 +4,7 @@
 #include <vector>
 #include <stdint.h>
 
-#include "./bliss-0.73/graph.hh"
+#include "./bliss-0.77/graph.hh"
 
 namespace PO {
   std::vector<std::pair<uint32_t, uint32_t>> findPOs(const bliss::Graph &H);

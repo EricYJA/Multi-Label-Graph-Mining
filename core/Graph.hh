@@ -15,7 +15,7 @@
 #include <boost/functional/hash.hpp>
 #include "PO.hh"
 #include "utils.hh"
-#include "./bliss-0.73/graph.hh"
+#include "./bliss-0.77/graph.hh"
 
 
 namespace Peregrine
