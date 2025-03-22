@@ -343,6 +343,19 @@ struct IndyDomain
     }
   }
 
+  void add_all(const std::vector<uint32_t> &m, const std::vector<uint32_t> &aut_map, const uint32_t all_size)
+  {
+    for (uint32_t i = 0; i < m.size(); ++i)
+    {
+      uint32_t set = aut_map[i];
+
+      for (uint32_t j = 0; j < all_size; ++j)
+      {
+        sets[set].add(j); 
+      }
+    }
+  }
+
   /**
    * reset() method is required by Peregrine.
    *

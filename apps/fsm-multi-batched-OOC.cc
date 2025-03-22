@@ -343,7 +343,8 @@ int main(int argc, char *argv[])
         auto t_mapping_end = utils::get_timestamp();
         a.pf_update_match_param(1, 1, (t_mapping_end - t_mapping_start));
 
-        a.map_with_aut(labels, v_seq, aut_map_arr);
+        // a.map_with_aut(labels, v_seq, aut_map_arr);
+        a.map_with_all(labels, v_seq, aut_map_arr, dg.get_vertex_count());
 
         return true;
       };

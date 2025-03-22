@@ -14,16 +14,16 @@ namespace Peregrine
     AggValueT *v;
     bool fresh;
   };
-  
+
   template <typename AggValueT, OnTheFlyOption onthefly, StoppableOption stoppable, typename ViewFunc, OutputOption Output = NONE>
   struct SVAggHandle;
-  
+
   template <typename AggValueT, OnTheFlyOption onthefly, StoppableOption stoppable, typename ViewFunc, OutputOption Output = NONE>
   struct SVAggregator
   {
     using ViewType = decltype(std::declval<ViewFunc>()(std::declval<AggValueT>()));
     using AggHandle = SVAggHandle<AggValueT, onthefly, stoppable, ViewFunc, Output>;
-  
+
     AggValueT global;
     std::vector<std::atomic<SVAggItem<AggValueT>>> values;
     std::vector<AggHandle *> handles;
@@ -32,28 +32,32 @@ namespace Peregrine
     std::atomic<ViewType> latest_result;
 
     SVAggregator(uint32_t nworkers, ViewFunc &vf)
-      : values(nworkers),
-        handles(nworkers),
-        flag({false, false}),
-        viewer(vf),
-        latest_result(ViewType())
-    {}
-
+        : values(nworkers),
+          handles(nworkers),
+          flag({false, false}),
+          viewer(vf),
+          latest_result(ViewType())
+    {
+    }
 
     SVAggregator(SVAggregator &) = delete;
-    ~SVAggregator() { for (auto handle : handles) delete handle; }
-  
+    ~SVAggregator()
+    {
+      for (auto handle : handles)
+        delete handle;
+    }
+
     bool stale(uint32_t id) const
     {
       assert(!values.empty());
       return !values[id].load().fresh;
     }
-  
+
     void set_fresh(uint32_t id)
     {
       values[id].store({values[id].load().v, true});
     }
-  
+
     void update()
     {
       flag_t expected = ON();
@@ -64,7 +68,7 @@ namespace Peregrine
         flag.compare_exchange_strong(e, ON());
       }
     }
-  
+
     void update_unchecked()
     {
       assert(!values.empty());
@@ -78,16 +82,17 @@ namespace Peregrine
           val.store({i, false});
         }
       }
-  
+
       latest_result.store(viewer(global));
     }
-  
+
     void get_result()
     {
       // wait for aggregator thread to stop
       flag_t expected = ON();
-      while (!flag.compare_exchange_weak(expected, OFF()));
-  
+      while (!flag.compare_exchange_weak(expected, OFF()))
+        ;
+
       update_unchecked();
       for (auto &handle : handles)
       {
@@ -95,24 +100,24 @@ namespace Peregrine
       }
       update_unchecked();
     }
-  
+
     void reset()
     {
       global.reset();
       latest_result = ViewType();
-  
+
       // cmp_exchg isn't really necessary but
       flag_t expected = OFF();
       flag.compare_exchange_strong(expected, ON());
     }
-  
+
     void register_handle(uint32_t id, AggHandle *ah)
     {
       values[id] = {&ah->other, false};
       handles[id] = ah;
     }
   };
-  
+
   template <typename AggValueT, OnTheFlyOption onthefly, StoppableOption stoppable, typename ViewFunc, OutputOption Output>
   struct SVAggHandle
   {
@@ -120,7 +125,7 @@ namespace Peregrine
     using Aggregator = SVAggregator<AggValueT, onthefly, stoppable, ViewFunc, Output>;
     AggValueT curr;
     AggValueT other;
-  
+
     uint32_t id;
     Aggregator *agg;
     Barrier &barrier;
@@ -128,7 +133,7 @@ namespace Peregrine
     OutputManager<Output> bm;
 
     SVAggHandle(uint32_t tid, Aggregator *a, Barrier &b) : id(tid), agg(a), barrier(b) {}
-  
+
     void map(const std::vector<uint32_t> &, const auto &v)
     {
       curr += v;
@@ -138,6 +143,12 @@ namespace Peregrine
     void map_with_aut(const std::vector<uint32_t> &, const auto &v, const auto &aut)
     {
       curr.add(v, aut);
+    }
+
+    // Eric: test workaround to fill the MNI table
+    void map_with_all(const std::vector<uint32_t> &, const auto &v, const auto &aut, const uint32_t all_size)
+    {
+      curr.add_all(v, aut, all_size);
     }
 
     void pf_update_match_param(uint32_t match_count, uint32_t valid_match_count, utils::timestamp_t match_time)
@@ -151,7 +162,7 @@ namespace Peregrine
       assert(unlabeled_match_count || match_time || 1);
       printf("pf_update_unlabeled_match_param is not supported in SingleValueAggregator\n");
     }
-  
+
     void reset()
     {
       curr.reset();
@@ -161,18 +172,18 @@ namespace Peregrine
         bm.reset(id);
       }
     }
-  
+
     ViewType read_value(const std::vector<uint32_t> &)
     {
       return agg->latest_result.load();
     }
-  
 
-    void stop() requires (stoppable == STOPPABLE)
+    void stop()
+      requires(stoppable == STOPPABLE)
     {
       barrier.stopAll();
     }
-  
+
     void submit()
     {
       // if other has been read
@@ -181,7 +192,7 @@ namespace Peregrine
         // swap curr and other
         std::swap(curr, other);
         curr.reset();
-  
+
         // set freshness
         agg->set_fresh(id);
       }
@@ -193,7 +204,8 @@ namespace Peregrine
       }
     }
 
-    template <OutputFormat fmt> requires (Output != NONE)
+    template <OutputFormat fmt>
+      requires(Output != NONE)
     void output(const std::vector<uint32_t> &vertices)
     {
       bm.template output<fmt>(vertices);

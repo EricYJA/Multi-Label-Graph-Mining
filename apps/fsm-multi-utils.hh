@@ -3,10 +3,213 @@
 #include <unistd.h>
 #include <fstream>
 #include <iostream>
+#include <sqlite3.h>
 
 #include "Peregrine.hh"
 
 #include "Domain.hh"
+
+/* ----- Use SQLite as DB for labeling set access ----- */
+// Function to initialize SQLite database
+sqlite3 *init_sqlite_db(const std::string &db_path)
+{
+    // Get the directory from the given path.
+    std::filesystem::path path_obj(db_path);
+    std::filesystem::path dir = path_obj.parent_path();
+
+    // If the directory is not empty and does not exist, create it.
+    if (!dir.empty() && !std::filesystem::exists(dir))
+    {
+        std::filesystem::create_directories(dir);
+    }
+
+    // If the database file exists, remove it to start with a new database.
+    if (std::filesystem::exists(db_path))
+    {
+        std::filesystem::remove(db_path);
+    }
+
+    sqlite3 *db;
+    if (sqlite3_open(db_path.c_str(), &db) != SQLITE_OK)
+    {
+        throw std::runtime_error("Cannot open SQLite database: " + db_path);
+    }
+
+    // Create table for storing unique labeling keys.
+    const char *create_table_sql = "CREATE TABLE candidate_patterns (label BLOB PRIMARY KEY);";
+    char *error_message = nullptr;
+    if (sqlite3_exec(db, create_table_sql, nullptr, nullptr, &error_message) != SQLITE_OK)
+    {
+        std::string err_str = "Error creating candidate_patterns table: " + std::string(error_message ? error_message : "unknown error");
+        sqlite3_free(error_message);
+        throw std::runtime_error(err_str);
+    }
+
+    return db;
+}
+
+// Function to create a table in the database
+void create_table_db(sqlite3 *db, const std::string &table)
+{
+    std::string create_table_sql = "CREATE TABLE IF NOT EXISTS " + table + " (label BLOB PRIMARY KEY);";
+    char *error_message = nullptr;
+    if (sqlite3_exec(db, create_table_sql.c_str(), nullptr, nullptr, &error_message) != SQLITE_OK)
+    {
+        std::string err_str = "Error creating table " + table + ": " + (error_message ? error_message : "unknown error");
+        sqlite3_free(error_message);
+        throw std::runtime_error(err_str);
+    }
+}
+
+// Function to clear the table in the database
+void clear_table_db(sqlite3 *db, const std::string &table)
+{
+    std::string clear_table_sql = "DELETE FROM " + table + ";";
+    char *error_message = nullptr;
+    if (sqlite3_exec(db, clear_table_sql.c_str(), nullptr, nullptr, &error_message) != SQLITE_OK)
+    {
+        std::string err_str = "Error clearing table " + table + ": " + (error_message ? error_message : "unknown error");
+        sqlite3_free(error_message);
+        throw std::runtime_error(err_str);
+    }
+}
+
+// Function to read the number of rows in a given table
+int read_table_length_db(sqlite3 *db, const std::string &table)
+{
+    std::string query_sql = "SELECT COUNT(*) FROM " + table + ";";
+    sqlite3_stmt *stmt;
+    if (sqlite3_prepare_v2(db, query_sql.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
+    {
+        throw std::runtime_error("Error preparing statement: " + std::string(sqlite3_errmsg(db)));
+    }
+
+    int table_length = 0;
+    if (sqlite3_step(stmt) == SQLITE_ROW)
+    {
+        table_length = sqlite3_column_int(stmt, 0);
+    }
+    sqlite3_finalize(stmt);
+    return table_length;
+}
+
+// Function to read labeling keys from a given table starting at a given index and with a given length
+void read_labeling_keys_db(std::vector<std::vector<uint32_t>> &keys, sqlite3 *db, const std::string &table, int start_index, int length)
+{
+    std::string query_sql = "SELECT label FROM " + table + " LIMIT ? OFFSET ?;";
+    sqlite3_stmt *stmt;
+    if (sqlite3_prepare_v2(db, query_sql.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
+    {
+        throw std::runtime_error("Error preparing statement: " + std::string(sqlite3_errmsg(db)));
+    }
+
+    sqlite3_bind_int(stmt, 1, length);
+    sqlite3_bind_int(stmt, 2, start_index);
+
+    while (sqlite3_step(stmt) == SQLITE_ROW)
+    {
+        const void *blob = sqlite3_column_blob(stmt, 0);
+        int bytes = sqlite3_column_bytes(stmt, 0);
+        if (bytes % sizeof(uint32_t) != 0)
+        {
+            sqlite3_finalize(stmt);
+            throw std::runtime_error("Blob size is not a multiple of uint32_t size");
+        }
+        int num_elements = bytes / sizeof(uint32_t);
+        std::vector<uint32_t> key(num_elements);
+        memcpy(key.data(), blob, bytes);
+        keys.push_back(std::move(key));
+    }
+    sqlite3_finalize(stmt);
+}
+
+void read_labeling_keys_to_patterns_db(std::vector<Peregrine::SmallGraph> &patterns, const std::vector<Peregrine::SmallGraph> &unlabeled_patterns, sqlite3 *db, const std::string &table, int start_index, int length)
+{
+    std::string query_sql = "SELECT label FROM " + table + " LIMIT ? OFFSET ?;";
+    sqlite3_stmt *stmt;
+    if (sqlite3_prepare_v2(db, query_sql.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
+    {
+        throw std::runtime_error("Error preparing statement: " + std::string(sqlite3_errmsg(db)));
+    }
+
+    sqlite3_bind_int(stmt, 1, length);
+    sqlite3_bind_int(stmt, 2, start_index);
+
+    while (sqlite3_step(stmt) == SQLITE_ROW)
+    {
+        const void *blob = sqlite3_column_blob(stmt, 0);
+        int bytes = sqlite3_column_bytes(stmt, 0);
+        if (bytes % sizeof(uint32_t) != 0)
+        {
+            sqlite3_finalize(stmt);
+            throw std::runtime_error("Blob size is not a multiple of uint32_t size");
+        }
+        int num_elements = bytes / sizeof(uint32_t);
+        std::vector<uint32_t> key(num_elements);
+        memcpy(key.data(), blob, bytes);
+
+        // The last element is the index into the unlabeled_patterns vector.
+        uint32_t unlabeled_pattern_idx = key.back();
+        key.pop_back();
+
+        // Reconstruct the pattern using the corresponding unlabeled pattern and the remaining labeling key.
+        patterns.push_back(Peregrine::SmallGraph(unlabeled_patterns[unlabeled_pattern_idx], key));
+    }
+    sqlite3_finalize(stmt);
+}
+
+// Function to insert multiple labeling keys into the database in a batch
+void insert_labeling_keys_db(sqlite3 *db, const std::string &table, const std::vector<std::vector<uint32_t>> &keys)
+{
+    std::string insert_sql = "INSERT INTO " + table + " (label) VALUES (?);";
+    sqlite3_stmt *stmt;
+    if (sqlite3_prepare_v2(db, insert_sql.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
+    {
+        throw std::runtime_error("Error preparing statement: " + std::string(sqlite3_errmsg(db)));
+    }
+
+    // Begin a transaction for batch insertion
+    if (sqlite3_exec(db, "BEGIN TRANSACTION;", nullptr, nullptr, nullptr) != SQLITE_OK)
+    {
+        sqlite3_finalize(stmt);
+        throw std::runtime_error("Error beginning transaction: " + std::string(sqlite3_errmsg(db)));
+    }
+
+    for (const auto &key : keys)
+    {
+        sqlite3_bind_blob(stmt, 1, key.data(), key.size() * sizeof(uint32_t), SQLITE_STATIC);
+        if (sqlite3_step(stmt) != SQLITE_DONE)
+        {
+            sqlite3_finalize(stmt);
+            sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
+            throw std::runtime_error("Error executing statement: " + std::string(sqlite3_errmsg(db)));
+        }
+        sqlite3_reset(stmt);
+    }
+
+    if (sqlite3_exec(db, "COMMIT;", nullptr, nullptr, nullptr) != SQLITE_OK)
+    {
+        sqlite3_finalize(stmt);
+        throw std::runtime_error("Error committing transaction: " + std::string(sqlite3_errmsg(db)));
+    }
+
+    sqlite3_finalize(stmt);
+}
+
+bool is_labeling_key_present_db(sqlite3 *db, const std::string &table, const std::vector<uint32_t> &key)
+{
+    std::string query_sql = "SELECT 1 FROM " + table + " WHERE label = ?;";
+    sqlite3_stmt *stmt;
+    if (sqlite3_prepare_v2(db, query_sql.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
+    {
+        throw std::runtime_error("Error preparing statement: " + std::string(sqlite3_errmsg(db)));
+    }
+    sqlite3_bind_blob(stmt, 1, key.data(), key.size() * sizeof(uint32_t), SQLITE_STATIC);
+
+    bool exists = (sqlite3_step(stmt) == SQLITE_ROW);
+    sqlite3_finalize(stmt);
+    return exists;
+}
 
 /* ----- ostream storing patterns ----- */
 /* The first line is the total number of patterns
@@ -263,102 +466,104 @@ bool load_frequent_patterns_labeling_key_batched(std::ifstream &in_file,
     return true;
 }
 
-void erase_file(std::string file_path) {
+void erase_file(std::string file_path)
+{
     std::ofstream ofs(file_path, std::ofstream::out | std::ofstream::trunc);
-    if (!ofs) {
+    if (!ofs)
+    {
         std::cerr << "Error opening file: " << file_path << std::endl;
     }
 }
 
-// bliss hash does not guarantee unique hash for different graph,
-// it only guarantees the same hash for isomorphic graphs
-// This implementation would cause hash collision and lead to incorrect results
-void extend_candidate_patterns_bliss_hash(std::vector<Peregrine::SmallGraph> &candidate_patterns,
-                                          const std::vector<Peregrine::SmallGraph> &freq_patterns,
-                                          const std::vector<Peregrine::SmallGraph> &infrequent_patterns,
-                                          const bool extension_strategy,
-                                          const std::unordered_set<uint64_t> &frequent_edges_hash,
-                                          uint32_t batched_size = 10000)
-{
-    candidate_patterns.clear();
+// // bliss hash does not guarantee unique hash for different graph,
+// // it only guarantees the same hash for isomorphic graphs
+// // This implementation would cause hash collision and lead to incorrect results
+// void extend_candidate_patterns_bliss_hash(std::vector<Peregrine::SmallGraph> &candidate_patterns,
+//                                           const std::vector<Peregrine::SmallGraph> &freq_patterns,
+//                                           const std::vector<Peregrine::SmallGraph> &infrequent_patterns,
+//                                           const bool extension_strategy,
+//                                           const std::unordered_set<uint64_t> &frequent_edges_hash,
+//                                           uint32_t batched_size = 10000)
+// {
+//     candidate_patterns.clear();
 
-    uint32_t freq_process_counter = 0;
-    uint32_t infreq_process_counter = 0;
+//     uint32_t freq_process_counter = 0;
+//     uint32_t infreq_process_counter = 0;
 
-    std::vector<Peregrine::SmallGraph> batched_freq_patterns;
-    std::vector<Peregrine::SmallGraph> batched_infreq_patterns;
+//     std::vector<Peregrine::SmallGraph> batched_freq_patterns;
+//     std::vector<Peregrine::SmallGraph> batched_infreq_patterns;
 
-    std::vector<Peregrine::SmallGraph> freq_candidates;
-    std::vector<Peregrine::SmallGraph> infreq_candidates;
+//     std::vector<Peregrine::SmallGraph> freq_candidates;
+//     std::vector<Peregrine::SmallGraph> infreq_candidates;
 
-    // extend the frequent patterns
-    while (freq_process_counter < freq_patterns.size())
-    {
-        batched_freq_patterns.clear();
-        for (uint32_t i = 0; i < batched_size && freq_process_counter < freq_patterns.size(); ++i)
-        {
-            batched_freq_patterns.push_back(freq_patterns[freq_process_counter]);
-            freq_process_counter++;
-        }
+//     // extend the frequent patterns
+//     while (freq_process_counter < freq_patterns.size())
+//     {
+//         batched_freq_patterns.clear();
+//         for (uint32_t i = 0; i < batched_size && freq_process_counter < freq_patterns.size(); ++i)
+//         {
+//             batched_freq_patterns.push_back(freq_patterns[freq_process_counter]);
+//             freq_process_counter++;
+//         }
 
-        std::vector<Peregrine::SmallGraph> temp = Peregrine::PatternGenerator::extend(batched_freq_patterns, extension_strategy, false, frequent_edges_hash);
+//         std::vector<Peregrine::SmallGraph> temp = Peregrine::PatternGenerator::extend(batched_freq_patterns, extension_strategy, false, frequent_edges_hash);
 
-        freq_candidates.insert(freq_candidates.end(), temp.begin(), temp.end());
+//         freq_candidates.insert(freq_candidates.end(), temp.begin(), temp.end());
 
-        std::unordered_set<uint64_t> hashes;
-        std::erase_if(freq_candidates, [&hashes](const Peregrine::SmallGraph &p)
-                      {
-            // erase if hash exists, else insert hash
-            uint64_t h = p.bliss_hash();
+//         std::unordered_set<uint64_t> hashes;
+//         std::erase_if(freq_candidates, [&hashes](const Peregrine::SmallGraph &p)
+//                       {
+//             // erase if hash exists, else insert hash
+//             uint64_t h = p.bliss_hash();
 
-            if (!hashes.contains(h))
-            {
-                hashes.insert(h);
-                return false;
-            }
-            else
-            {
-                return true;
-        } });
-    }
+//             if (!hashes.contains(h))
+//             {
+//                 hashes.insert(h);
+//                 return false;
+//             }
+//             else
+//             {
+//                 return true;
+//         } });
+//     }
 
-    std::unordered_map<uint64_t, uint32_t> freq_candidates_hash_map;
-    for (uint32_t i = 0; i < freq_candidates.size(); ++i)
-    {
-        freq_candidates_hash_map[freq_candidates[i].bliss_hash()] = i;
-    }
+//     std::unordered_map<uint64_t, uint32_t> freq_candidates_hash_map;
+//     for (uint32_t i = 0; i < freq_candidates.size(); ++i)
+//     {
+//         freq_candidates_hash_map[freq_candidates[i].bliss_hash()] = i;
+//     }
 
-    while (infreq_process_counter < infrequent_patterns.size())
-    {
-        batched_infreq_patterns.clear();
-        for (uint32_t i = 0; i < batched_size && infreq_process_counter < infrequent_patterns.size(); ++i)
-        {
-            batched_infreq_patterns.push_back(infrequent_patterns[infreq_process_counter]);
-            infreq_process_counter++;
-        }
+//     while (infreq_process_counter < infrequent_patterns.size())
+//     {
+//         batched_infreq_patterns.clear();
+//         for (uint32_t i = 0; i < batched_size && infreq_process_counter < infrequent_patterns.size(); ++i)
+//         {
+//             batched_infreq_patterns.push_back(infrequent_patterns[infreq_process_counter]);
+//             infreq_process_counter++;
+//         }
 
-        std::vector<Peregrine::SmallGraph> infreq_candidates = Peregrine::PatternGenerator::extend(batched_infreq_patterns, extension_strategy, false, frequent_edges_hash);
+//         std::vector<Peregrine::SmallGraph> infreq_candidates = Peregrine::PatternGenerator::extend(batched_infreq_patterns, extension_strategy, false, frequent_edges_hash);
 
-        for (auto &ic : infreq_candidates)
-        {
-            ic.set_labelling(Peregrine::Graph::LABELLED);
-            uint64_t hash = ic.bliss_hash();
-            // set to invalid if found in freq_candidates_hash_map
-            if (freq_candidates_hash_map.find(hash) != freq_candidates_hash_map.end())
-            {
-                freq_candidates_hash_map[hash] = INVALID32;
-            }
-        }
-    }
+//         for (auto &ic : infreq_candidates)
+//         {
+//             ic.set_labelling(Peregrine::Graph::LABELLED);
+//             uint64_t hash = ic.bliss_hash();
+//             // set to invalid if found in freq_candidates_hash_map
+//             if (freq_candidates_hash_map.find(hash) != freq_candidates_hash_map.end())
+//             {
+//                 freq_candidates_hash_map[hash] = INVALID32;
+//             }
+//         }
+//     }
 
-    for (const auto &[hash, idx] : freq_candidates_hash_map)
-    {
-        if (idx != INVALID32)
-        {
-            candidate_patterns.push_back(freq_candidates[idx]);
-        }
-    }
-}
+//     for (const auto &[hash, idx] : freq_candidates_hash_map)
+//     {
+//         if (idx != INVALID32)
+//         {
+//             candidate_patterns.push_back(freq_candidates[idx]);
+//         }
+//     }
+// }
 
 // TODO: use labeling key but not pattern for less memory consumption
 void extend_candidate_patterns_labeling_key(std::vector<Peregrine::SmallGraph> &candidate_patterns,
@@ -451,7 +656,7 @@ void extend_candidate_patterns_backtrack(std::vector<Peregrine::SmallGraph> &can
         return;
     }
 
-    assert(step > 1 && "Backtrack only works for step > 1");
+    assert(freq_patterns[0].num_true_edges() >= 1 && "Backtrack only works for pattern size > 1");
 
     /* generate size - 1 unlabeled patterns*/
     uint32_t prev_step = step - 1;
@@ -496,7 +701,7 @@ void extend_candidate_patterns_backtrack(std::vector<Peregrine::SmallGraph> &can
             batched_freq_patterns.push_back(freq_patterns[freq_process_counter]);
             freq_process_counter++;
         }
-        
+
         printf("batched input freq_patterns size: %lu\n", batched_freq_patterns.size());
 
         std::vector<Peregrine::SmallGraph> extended_freq_patterns = Peregrine::PatternGenerator::extend(batched_freq_patterns, extension_strategy, false, frequent_edges_hash);
@@ -560,7 +765,7 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
         return;
     }
 
-    assert(step > 1 && "Backtrack only works for step > 1");\
+    assert(step > 1 && "Backtrack only works for step > 1");
 
     /* generate size - 1 unlabeled patterns*/
     uint32_t prev_step = step - 1;
@@ -619,7 +824,6 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
 
         std::vector<Peregrine::SmallGraph> extended_freq_patterns = Peregrine::PatternGenerator::extend(batched_freq_patterns, extension_strategy, false, frequent_edges_hash);
 
-
         uint32_t prof_batch_cand_size = 0;
         std::vector<std::vector<uint32_t>> extended_freq_labeling_key;
         for (auto &fp : extended_freq_patterns)
@@ -663,6 +867,16 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
     out_file.close();
 
     printf("Candidate patterns size: %u\n", cand_pattern_size);
+}
+
+void extend_candidate_patterns_backtrack_ooc_sql(sqlite3 *db,
+                                                 const uint32_t step,
+                                                 std::vector<Peregrine::SmallGraph> &unlabeled_patterns,
+                                                 std::vector<Peregrine::AnalyzedPattern> &unlabeled_analyzed_patterns,
+                                                 const bool extension_strategy,
+                                                 const std::unordered_set<uint64_t> &frequent_edges_hash,
+                                                 uint32_t batched_size = 10000)
+{
 }
 
 void gen_all_candidate_labeling(std::unordered_map<std::vector<uint32_t>, std::vector<uint32_t>> &candidate_perm_map, std::unordered_map<std::vector<uint32_t>, Peregrine::AnalyzedPattern> &candidate_pattern_labeling_map, std::vector<Peregrine::SmallGraph> &candidate_patterns, std::vector<Peregrine::SmallGraph> &unlabeled_patterns)

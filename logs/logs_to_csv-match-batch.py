@@ -20,7 +20,6 @@ def parse_log(log):
     for line in log.splitlines():
         m_step = step_start_re.search(line)
         if m_step:
-            # End previous batch if any
             if current_batch is not None and current_step is not None:
                 steps[current_step].append(current_batch)
                 current_batch = None
@@ -30,7 +29,6 @@ def parse_log(log):
 
         m_batch = batch_start_re.search(line)
         if m_batch:
-            # Save the current batch if it exists
             if current_batch is not None and current_step is not None:
                 steps[current_step].append(current_batch)
             current_batch = {}
@@ -56,34 +54,58 @@ def parse_log(log):
         steps[current_step].append(current_batch)
     return steps
 
-def main(log_file):
-    with open(log_file, 'r') as f:
-        log = f.read()
-    steps = parse_log(log)
-    max_batches = max((len(batches) for batches in steps.values()), default=0)
-
-    header = ['step']
-    for i in range(1, max_batches + 1):
-        header.append(f"{i} batched input candidate_patterns size")
-        header.append(f"{i} batched output frequent_patterns size")
-        header.append(f"{i} proc_mem after batched matching - VmRSS")
-
-    base = os.path.splitext(log_file)[0]
-    csv_file = base + ".csv"
+def write_aggregated_csv(steps, csv_file):
+    # Define header as requested.
+    header = [
+        "Step",
+        "Total input candidate pattern size",
+        "Total matching Batch Count",
+        "Batch Input candidate pattern size",
+        "Batch Avg output frequent pattern size",
+        "Batch Max/Min output frequent pattern size",
+        "Avg batch nproc_mem_read matching",
+        "Max/Min batch proc_mem_read matching"
+    ]
+    
     with open(csv_file, 'w', newline='') as csvf:
         writer = csv.writer(csvf)
         writer.writerow(header)
         for step in sorted(steps, key=int):
-            row = [step]
             batches = steps[step]
-            for i in range(max_batches):
-                if i < len(batches):
-                    row.append(batches[i].get('input', ''))
-                    row.append(batches[i].get('output', ''))
-                    row.append(batches[i].get('vmrss', ''))
-                else:
-                    row.extend(['', '', ''])
+            # Convert values to integers if available.
+            input_sizes = [int(b['input']) for b in batches if 'input' in b]
+            output_sizes = [int(b['output']) for b in batches if 'output' in b]
+            vmrss_values = [int(b['vmrss']) for b in batches if 'vmrss' in b]
+            
+            total_input = sum(input_sizes)
+            batch_count = len(batches)
+            avg_input = total_input / batch_count if batch_count else 0
+            avg_output = sum(output_sizes) / len(output_sizes) if output_sizes else 0
+            max_output = max(output_sizes) if output_sizes else 0
+            min_output = min(output_sizes) if output_sizes else 0
+            avg_vmrss = sum(vmrss_values) / len(vmrss_values) if vmrss_values else 0
+            max_vmrss = max(vmrss_values) if vmrss_values else 0
+            min_vmrss = min(vmrss_values) if vmrss_values else 0
+            
+            row = [
+                f"Step {step}",
+                total_input,
+                batch_count,
+                round(avg_input, 2),
+                round(avg_output, 2),
+                f"{max_output}/{min_output}",
+                round(avg_vmrss, 2),
+                f"{max_vmrss}/{min_vmrss}"
+            ]
             writer.writerow(row)
+
+def main(log_file):
+    with open(log_file, 'r') as f:
+        log = f.read()
+    steps = parse_log(log)
+    base = os.path.splitext(log_file)[0]
+    csv_file = base + ".csv"
+    write_aggregated_csv(steps, csv_file)
 
 if __name__ == '__main__':
     if len(sys.argv) != 2:

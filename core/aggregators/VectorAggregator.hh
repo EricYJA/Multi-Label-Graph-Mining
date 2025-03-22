@@ -15,29 +15,34 @@ namespace Peregrine
     std::vector<AggValueT> *v;
     bool fresh;
   };
-  
+
   template <typename AggValueT, OnTheFlyOption onthefly, StoppableOption stoppable, typename ViewFunc, OutputOption Output = NONE>
   struct VecAggHandle;
-  
+
   template <typename AggValueT, OnTheFlyOption onthefly, StoppableOption stoppable, typename ViewFunc, OutputOption Output = NONE>
   struct VecAggregator
   {
     using ViewType = decltype(std::declval<ViewFunc>()(std::declval<AggValueT>()));
     using AggHandle = VecAggHandle<AggValueT, onthefly, stoppable, ViewFunc, Output>;
-  
+
     VecAggregator(uint32_t nworkers, ViewFunc &vf)
-      : VEC_AGG_OFFSET(Context::data_graph->get_label_range().first),
-        VEC_AGG_SIZE(Context::data_graph->get_label_range().second - VEC_AGG_OFFSET + 1),
-        values(nworkers),
-        handles(nworkers),
-        flag({false, false}),
-        viewer(vf),
-        latest_result(VEC_AGG_SIZE)
-    {}
-  
+        : VEC_AGG_OFFSET(Context::data_graph->get_label_range().first),
+          VEC_AGG_SIZE(Context::data_graph->get_label_range().second - VEC_AGG_OFFSET + 1),
+          values(nworkers),
+          handles(nworkers),
+          flag({false, false}),
+          viewer(vf),
+          latest_result(VEC_AGG_SIZE)
+    {
+    }
+
     VecAggregator(VecAggregator &) = delete;
-    ~VecAggregator() { for (auto handle : handles) delete handle; }
-  
+    ~VecAggregator()
+    {
+      for (auto handle : handles)
+        delete handle;
+    }
+
     const uint32_t VEC_AGG_OFFSET;
     const uint32_t VEC_AGG_SIZE;
     std::vector<AggValueT> global;
@@ -46,17 +51,17 @@ namespace Peregrine
     std::atomic<flag_t> flag;
     ViewFunc viewer;
     std::vector<std::atomic<ViewType>> latest_result;
-  
+
     bool stale(uint32_t id) const
     {
       return !values[id].load().fresh;
     }
-  
+
     void set_fresh(uint32_t id)
     {
       values[id].store({values[id].load().v, true});
     }
-  
+
     void update()
     {
       flag_t expected = ON();
@@ -67,7 +72,7 @@ namespace Peregrine
         flag.compare_exchange_strong(e, ON());
       }
     }
-  
+
     void update_unchecked()
     {
       for (auto &val : values)
@@ -84,13 +89,14 @@ namespace Peregrine
         }
       }
     }
-  
+
     void get_result()
     {
       // wait for aggregator thread to stop
       flag_t expected = ON();
-      while (!flag.compare_exchange_weak(expected, OFF()));
-  
+      while (!flag.compare_exchange_weak(expected, OFF()))
+        ;
+
       update_unchecked();
       for (auto &handle : handles)
       {
@@ -98,7 +104,7 @@ namespace Peregrine
       }
       update_unchecked();
     }
-  
+
     void reset()
     {
       global.clear();
@@ -107,19 +113,19 @@ namespace Peregrine
       {
         item.store(ViewType());
       }
-  
+
       // cmp_exchg isn't really necessary but
       flag_t expected = OFF();
       flag.compare_exchange_strong(expected, ON());
     }
-  
+
     void register_handle(uint32_t id, AggHandle *ah)
     {
       values[id] = {&ah->other, false};
       handles[id] = ah;
     }
   };
-  
+
   template <typename AggValueT, OnTheFlyOption onthefly, StoppableOption stoppable, typename ViewFunc, OutputOption Output>
   struct VecAggHandle
   {
@@ -128,10 +134,10 @@ namespace Peregrine
 
     const uint32_t VEC_AGG_OFFSET;
     const uint32_t VEC_AGG_SIZE;
-  
+
     std::vector<AggValueT> curr;
     std::vector<AggValueT> other;
-  
+
     uint32_t id;
     Aggregator *agg;
     uint32_t new_label_idx;
@@ -140,16 +146,17 @@ namespace Peregrine
     OutputManager<Output> bm;
 
     VecAggHandle(uint32_t tid, Aggregator *a, Barrier &b)
-      : VEC_AGG_OFFSET(Context::data_graph->get_label_range().first),
-        VEC_AGG_SIZE(Context::data_graph->get_label_range().second - VEC_AGG_OFFSET + 1),
-        curr(VEC_AGG_SIZE),
-        other(VEC_AGG_SIZE),
-        id(tid),
-        agg(a),
-        new_label_idx(Context::data_graph->new_label),
-        barrier(b)
-    {}
-  
+        : VEC_AGG_OFFSET(Context::data_graph->get_label_range().first),
+          VEC_AGG_SIZE(Context::data_graph->get_label_range().second - VEC_AGG_OFFSET + 1),
+          curr(VEC_AGG_SIZE),
+          other(VEC_AGG_SIZE),
+          id(tid),
+          agg(a),
+          new_label_idx(Context::data_graph->new_label),
+          barrier(b)
+    {
+    }
+
     // Important! Writing AggValueT &v ruins performance.
     // Consider FSM: AggValueT is Domain, but we map vectors, so each call to
     // map constructs a Domain from the vector. Using auto instead means
@@ -158,11 +165,17 @@ namespace Peregrine
     {
       curr[k[new_label_idx] - VEC_AGG_OFFSET] += v;
     }
-    
+
     // Eric: workaround to include the automorphism mapping into the MNI table aggregation
     void map_with_aut(const auto &k, const auto &v, const auto &aut)
     {
       curr[k[new_label_idx] - VEC_AGG_OFFSET].add(v, aut);
+    }
+
+    // Eric: workaround to include the automorphism mapping into the MNI table aggregation
+    void map_with_all(const auto &k, const auto &v, const auto &aut, const uint32_t all_size)
+    {
+      curr[k[new_label_idx] - VEC_AGG_OFFSET].add_all(v, aut, all_size);
     }
 
     void pf_update_match_param(uint32_t match_count, uint32_t valid_match_count, utils::timestamp_t match_time)
@@ -176,12 +189,12 @@ namespace Peregrine
       assert(unlabeled_match_count || match_time || 1);
       printf("pf_update_unlabeled_match_param is not supported in SingleValueAggregator\n");
     }
-  
+
     void reset()
     {
       curr.clear();
       curr.resize(VEC_AGG_SIZE);
-  
+
       other.clear();
       other.resize(VEC_AGG_SIZE);
 
@@ -192,17 +205,17 @@ namespace Peregrine
         bm.reset(id);
       }
     }
-  
+
     ViewType read_value(const std::vector<uint32_t> &k)
     {
       return agg->latest_result[k[new_label_idx] - VEC_AGG_OFFSET].load();
     }
-  
+
     void stop()
     {
       barrier.stopAll();
     }
-  
+
     void submit()
     {
       // if other has been read
@@ -212,7 +225,7 @@ namespace Peregrine
         std::swap(curr, other);
         curr.clear();
         curr.resize(VEC_AGG_SIZE);
-  
+
         // set freshness
         agg->set_fresh(id);
       }
@@ -224,7 +237,8 @@ namespace Peregrine
       }
     }
 
-    template <OutputFormat fmt> requires (Output != NONE)
+    template <OutputFormat fmt>
+      requires(Output != NONE)
     void output(const std::vector<uint32_t> &vertices)
     {
       bm.template output<fmt>(vertices);

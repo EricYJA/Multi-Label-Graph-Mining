@@ -48,14 +48,19 @@ namespace Peregrine
     using AggHandle = MapAggHandle<AggKeyT, AggValueT, onthefly, stoppable, ViewFunc, Output>;
 
     MapAggregator(uint32_t nworkers, ViewFunc &vf)
-      : values(nworkers),
-        handles(nworkers),
-        flag({false, false}),
-        viewer(vf)
-    {}
+        : values(nworkers),
+          handles(nworkers),
+          flag({false, false}),
+          viewer(vf)
+    {
+    }
 
     MapAggregator(MapAggregator &) = delete;
-    ~MapAggregator() { for (auto handle : handles) delete handle; }
+    ~MapAggregator()
+    {
+      for (auto handle : handles)
+        delete handle;
+    }
 
     std::unordered_map<AggKeyT, AggValueT> global;
     std::vector<std::atomic<MapAggItem<AggKeyT, AggValueT>>> values;
@@ -73,13 +78,15 @@ namespace Peregrine
     utils::timestamp_t pf_max_match_time;
     uint64_t pf_local_total_MNI_count;
     uint64_t pf_local_total_MNI_size;
-    uint64_t pf_agg_mem_size; 
-    uint64_t agg_handle_size_sum; 
+    uint64_t pf_agg_mem_size;
+    uint64_t agg_handle_size_sum;
 
-    uint64_t get_mem_usage() {
+    uint64_t get_mem_usage()
+    {
       uint64_t mem_size = 0;
-      mem_size += global.bucket_count() * sizeof(void*);
-      for (const auto& kv : global) {
+      mem_size += global.bucket_count() * sizeof(void *);
+      for (const auto &kv : global)
+      {
         // The pair (key + vector)
         mem_size += sizeof(kv);
         // The memory for the vector's internal array
@@ -87,11 +94,13 @@ namespace Peregrine
         mem_size += kv.second.get_mem_size();
       }
 
-      mem_size += values.size() * sizeof(void*);
-      for (const auto& val : values) {
+      mem_size += values.size() * sizeof(void *);
+      for (const auto &val : values)
+      {
         mem_size += sizeof(val);
-        mem_size += val.load().v->bucket_count() * sizeof(void*);
-        for (const auto& kv : *val.load().v) {
+        mem_size += val.load().v->bucket_count() * sizeof(void *);
+        for (const auto &kv : *val.load().v)
+        {
           // The pair (key + vector)
           mem_size += sizeof(kv);
           // The memory for the vector's internal array
@@ -100,7 +109,8 @@ namespace Peregrine
         }
       }
 
-      for (const auto& handle : handles) {
+      for (const auto &handle : handles)
+      {
         mem_size += handle->pf_hd_agg_handle_size;
       }
 
@@ -121,7 +131,8 @@ namespace Peregrine
     {
       // wait for aggregator thread to stop
       flag_t expected = ON();
-      while (!flag.compare_exchange_weak(expected, OFF()));
+      while (!flag.compare_exchange_weak(expected, OFF()))
+        ;
 
       update_unchecked();
       for (auto &handle : handles)
@@ -137,7 +148,7 @@ namespace Peregrine
         pf_max_match_time = std::max(pf_max_match_time, handle->pf_hd_max_match_time);
         pf_local_total_MNI_count += handle->other.size();
 
-        //TODO: check if it's domain
+        // TODO: check if it's domain
         for (const auto &[k, v] : handle->other)
         {
           pf_local_total_MNI_size += v.get_mem_size();
@@ -166,7 +177,7 @@ namespace Peregrine
         if (val.load().fresh)
         {
           std::unordered_map<AggKeyT, AggValueT> *map = val.load().v;
-          //for (uint32_t i = 0; i < vec->size(); ++i)
+          // for (uint32_t i = 0; i < vec->size(); ++i)
           for (const auto &[i, v] : *map)
           {
             global[i] += v;
@@ -232,12 +243,13 @@ namespace Peregrine
     {
       uint64_t mem_size = 0;
 
-      mem_size += sizeof(Aggregator*);
+      mem_size += sizeof(Aggregator *);
       mem_size += sizeof(Barrier);
       mem_size += sizeof(uint32_t);
 
-      mem_size += curr.bucket_count() * sizeof(void*);
-      for (const auto& kv : curr) {
+      mem_size += curr.bucket_count() * sizeof(void *);
+      for (const auto &kv : curr)
+      {
         // The pair (key + vector)
         mem_size += sizeof(kv);
         // The memory for the vector's internal array
@@ -245,8 +257,9 @@ namespace Peregrine
         mem_size += kv.second.get_mem_size();
       }
 
-      mem_size += other.bucket_count() * sizeof(void*);
-      for (const auto& kv : other) {
+      mem_size += other.bucket_count() * sizeof(void *);
+      for (const auto &kv : other)
+      {
         // The pair (key + vector)
         mem_size += sizeof(kv);
         // The memory for the vector's internal array
@@ -258,10 +271,11 @@ namespace Peregrine
     }
 
     MapAggHandle(uint32_t tid, Aggregator *a, Barrier &b)
-      : id(tid),
-        agg(a),
-        barrier(b)
-    {}
+        : id(tid),
+          agg(a),
+          barrier(b)
+    {
+    }
 
     // Important! Writing AggValueT &v ruins performance.
     // Consider FSM: AggValueT is Domain, but we map vectors, so each call to
@@ -276,6 +290,12 @@ namespace Peregrine
     void map_with_aut(const auto &k, const auto &v, const auto &aut)
     {
       curr[k].add(v, aut);
+    }
+
+    // Eric: test workaround to fill the MNI table
+    void map_with_all(const auto &k, const auto &v, const auto &aut, const uint32_t all_size)
+    {
+      curr[k].add_all(v, aut, all_size);
     }
 
     void pf_update_match_param(uint32_t match_count, uint32_t valid_match_count, utils::timestamp_t match_time)
@@ -352,7 +372,8 @@ namespace Peregrine
       }
     }
 
-    template <OutputFormat fmt> requires (Output != NONE)
+    template <OutputFormat fmt>
+      requires(Output != NONE)
     void output(const std::vector<uint32_t> &vertices)
     {
       bm.template output<fmt>(vertices);

@@ -204,22 +204,22 @@ int main(int argc, char *argv[])
     }
 
     /* ---------- Get Candidate Patterns ---------- */
-    extend_candidate_patterns_labeling_key(candidate_patterns,
-                                           freq_patterns,
-                                           infrequent_patterns,
-                                           unlabeled_patterns,
-                                           unlabeled_analyzed_patterns,
-                                           extension_strategy,
-                                           frequent_edges_hash);
+    // extend_candidate_patterns_labeling_key(candidate_patterns,
+    //                                        freq_patterns,
+    //                                        infrequent_patterns,
+    //                                        unlabeled_patterns,
+    //                                        unlabeled_analyzed_patterns,
+    //                                        extension_strategy,
+    //                                        frequent_edges_hash);
 
-    // extend_candidate_patterns_backtrack(candidate_patterns,
-    //                                     step,
-    //                                     freq_patterns,
-    //                                     unlabeled_patterns,
-    //                                     unlabeled_analyzed_patterns,
-    //                                     extension_strategy,
-    //                                     frequent_edges_hash,
-    //                                     1000000); // set the batching size to a big number so that no batching would happen
+    extend_candidate_patterns_backtrack(candidate_patterns,
+                                        step,
+                                        freq_patterns,
+                                        unlabeled_patterns,
+                                        unlabeled_analyzed_patterns,
+                                        extension_strategy,
+                                        frequent_edges_hash,
+                                        10000000); // set the batching size to a big number so that no batching would happen
 
     printf("Step %u: candidate_patterns size: %lu\n", step, candidate_patterns.size());
 
