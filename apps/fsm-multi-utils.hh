@@ -158,6 +158,50 @@ void read_labeling_keys_to_patterns_db(std::vector<Peregrine::SmallGraph> &patte
     sqlite3_finalize(stmt);
 }
 
+void read_labeling_keys_to_patterns_rid_db(std::vector<Peregrine::SmallGraph> &patterns,
+                                          const std::vector<Peregrine::SmallGraph> &unlabeled_patterns,
+                                          sqlite3 *db,
+                                          const std::string &table,
+                                          int64_t &last_rowid, // set to 0 for first page
+                                          int length)
+{
+    std::string query_sql = "SELECT rowid, label FROM " + table +
+                            " WHERE rowid > ? ORDER BY rowid ASC LIMIT ?;";
+    sqlite3_stmt *stmt;
+    if (sqlite3_prepare_v2(db, query_sql.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
+    {
+        throw std::runtime_error("Error preparing statement: " + std::string(sqlite3_errmsg(db)));
+    }
+
+    sqlite3_bind_int64(stmt, 1, last_rowid);
+    sqlite3_bind_int(stmt, 2, length);
+
+    int64_t new_last_rowid = last_rowid;
+    while (sqlite3_step(stmt) == SQLITE_ROW)
+    {
+        new_last_rowid = sqlite3_column_int64(stmt, 0);
+        const void *blob = sqlite3_column_blob(stmt, 1);
+        int bytes = sqlite3_column_bytes(stmt, 1);
+        if (bytes % sizeof(uint32_t) != 0)
+        {
+            sqlite3_finalize(stmt);
+            throw std::runtime_error("Blob size is not a multiple of uint32_t size");
+        }
+        int num_elements = bytes / sizeof(uint32_t);
+        std::vector<uint32_t> key(num_elements);
+        memcpy(key.data(), blob, bytes);
+
+        // The last element is the index into the unlabeled_patterns vector.
+        uint32_t unlabeled_pattern_idx = key.back();
+        key.pop_back();
+
+        patterns.push_back(Peregrine::SmallGraph(unlabeled_patterns[unlabeled_pattern_idx], key));
+    }
+    sqlite3_finalize(stmt);
+
+    last_rowid = new_last_rowid;
+}
+
 // Function to insert multiple labeling keys into the database in a batch
 void insert_labeling_keys_db(sqlite3 *db, const std::string &table, const std::vector<std::vector<uint32_t>> &keys)
 {

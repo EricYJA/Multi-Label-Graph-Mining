@@ -194,12 +194,9 @@ int main(int argc, char *argv[])
     print_proc_mem("proc_mem after extension - ");
 
     /* ---------- Load Cand Patterns ---------- */
-    uint32_t num_patterns_remaining = read_table_length_db(db, cand_pattern_table_name);
+    uint32_t candidate_pattern_size = read_table_length_db(db, cand_pattern_table_name);
+    printf("Step %u: candidate_patterns size: %u\n", step, candidate_pattern_size);
 
-
-    printf("Step %u: candidate_patterns size: %u\n", step, num_patterns_remaining);
-
-    /* ---------- Store Freq Patterns ---------- */
     uint32_t candidate_pattern_process_counter = 0;
     uint32_t candidate_pattern_process_batch_size = 1000;
 
@@ -209,14 +206,15 @@ int main(int argc, char *argv[])
     {
       candidate_patterns.clear();
 
-      load_frequent_patterns_batched(in_file,
-                                     num_patterns_remaining,
-                                     candidate_patterns,
-                                     unlabeled_patterns,
-                                     unlabeled_analyzed_patterns,
-                                     candidate_pattern_process_batch_size);
+      read_labeling_keys_to_patterns_db(candidate_patterns,
+                                        unlabeled_patterns,
+                                        db,
+                                        cand_pattern_table_name,
+                                        candidate_pattern_process_counter, 
+                                        candidate_pattern_process_batch_size);
+      candidate_pattern_process_counter += candidate_pattern_process_batch_size;
 
-      INFO_PRINT("-------- batch %u starts with candidate_pattern_process_counter: %u, remaining size: %u\n", batch_counter, candidate_pattern_process_counter, num_patterns_remaining);
+      INFO_PRINT("-------- batch %u starts with candidate_pattern_process_counter: %u, total size: %u\n", batch_counter, candidate_pattern_process_counter, candidate_pattern_size);
       batch_counter++;
       
       /* ---------- populate the canonical labeling for candidate patterns ---------- */
@@ -437,7 +435,7 @@ int main(int argc, char *argv[])
 
       // INFO_PRINT("Step %u frequent_MNI_count: %lu\n", step, next_freq_patterns.size());
       // INFO_PRINT("Step %u matched patterns: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
-    } while (num_patterns_remaining > 0); // end of the batched while loop
+    } while (candidate_pattern_process_counter < candidate_pattern_size); // end of the batched while loop
 
     in_file.close();
 
