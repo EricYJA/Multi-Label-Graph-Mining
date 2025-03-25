@@ -181,14 +181,15 @@ int main(int argc, char *argv[])
     }
 
     /* ---------- Get Candidate Patterns ---------- */
-    extend_candidate_patterns_backtrack_ooc(cand_pattern_file_path,
-                                            freq_pattern_file_path,
-                                            step,
-                                            unlabeled_patterns,
-                                            unlabeled_analyzed_patterns,
-                                            extension_strategy,
-                                            frequent_edges_hash,
-                                            100);
+    extend_candidate_patterns_backtrack_ooc_sql(db,
+                                                cand_pattern_table_name,
+                                                freq_pattern_table_name,
+                                                step,
+                                                unlabeled_patterns,
+                                                unlabeled_analyzed_patterns,
+                                                extension_strategy,
+                                                frequent_edges_hash,
+                                                100);
 
     print_params_mem_usage();
     print_proc_mem("proc_mem after extension - ");
@@ -200,23 +201,24 @@ int main(int argc, char *argv[])
     uint32_t candidate_pattern_process_counter = 0;
     uint32_t candidate_pattern_process_batch_size = 1000;
 
+    clear_table_db(db, freq_pattern_table_name);
+
     uint32_t batch_counter = 0;
 
     do
     {
       candidate_patterns.clear();
-
       read_labeling_keys_to_patterns_db(candidate_patterns,
                                         unlabeled_patterns,
                                         db,
                                         cand_pattern_table_name,
-                                        candidate_pattern_process_counter, 
+                                        candidate_pattern_process_counter,
                                         candidate_pattern_process_batch_size);
       candidate_pattern_process_counter += candidate_pattern_process_batch_size;
 
       INFO_PRINT("-------- batch %u starts with candidate_pattern_process_counter: %u, total size: %u\n", batch_counter, candidate_pattern_process_counter, candidate_pattern_size);
       batch_counter++;
-      
+
       /* ---------- populate the canonical labeling for candidate patterns ---------- */
       gen_all_candidate_labeling(candidate_perm_map, candidate_pattern_labeling_map, candidate_patterns, unlabeled_patterns);
 
@@ -403,7 +405,7 @@ int main(int argc, char *argv[])
       INFO_PRINT("Time for Step %u matching: %f s\n", step, (t_match_end - t_match_start) / 1e6);
       INFO_PRINT("Step %u global_MNI_count: %lu\n", step, psupps.size());
 
-      std::vector<Peregrine::SmallGraph> batched_next_freq_patterns;
+      std::vector<std::vector<uint32_t>> batched_next_freq_patterns_labeling_key;
       for (const auto &[p, supp] : psupps)
       {
         if (supp >= threshold)
@@ -413,7 +415,8 @@ int main(int argc, char *argv[])
           // next_freq_patterns.push_back(p);
           // supports.push_back(supp);
 
-          batched_next_freq_patterns.push_back(p);
+          std::vector<uint32_t> fp_labeling_key = Peregrine::gen_unique_labeling_key(p, unlabeled_patterns, unlabeled_analyzed_patterns);
+          batched_next_freq_patterns_labeling_key.push_back(fp_labeling_key);
 
           if (step == 1)
           {
@@ -427,24 +430,16 @@ int main(int argc, char *argv[])
         }
       }
 
-      next_freq_patterns_size += batched_next_freq_patterns.size();
-      store_frequent_patterns_batched(batched_next_freq_patterns, unlabeled_patterns, unlabeled_analyzed_patterns, out_file);
-
-      printf("batched output frequent_patterns size: %lu\n", batched_next_freq_patterns.size());
-      printf("next_freq_patterns_size: %u\n", next_freq_patterns_size);
+      insert_labeling_keys_db(db, freq_pattern_table_name, batched_next_freq_patterns_labeling_key);
 
       // INFO_PRINT("Step %u frequent_MNI_count: %lu\n", step, next_freq_patterns.size());
       // INFO_PRINT("Step %u matched patterns: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
     } while (candidate_pattern_process_counter < candidate_pattern_size); // end of the batched while loop
 
-    in_file.close();
-
-    done_store_frequent_patterns_batched(next_freq_patterns_size, out_file);
-    out_file.close();
-
     print_params_mem_usage();
     print_proc_mem("proc_mem after all matching - ");
 
+    uint32_t next_freq_patterns_size = read_table_length_db(db, freq_pattern_table_name);
     printf("Step %u: frequent_patterns size: %u\n", step, next_freq_patterns_size);
 
     if (next_freq_patterns_size == 0)
@@ -463,23 +458,18 @@ int main(int argc, char *argv[])
   }
 
   printf("========== Matching Done ==========\n");
-  std::ifstream in_file(freq_pattern_file_path);
-  uint32_t freq_patterns_remaining = 0;
-  init_load_frequent_patterns_batched(in_file, freq_patterns_remaining);
 
   auto t_end = utils::get_timestamp();
   INFO_PRINT("Total time: %f s\n", (t_end - t_start) / 1e6);
 
   /* ---------- Print Out Result ---------- */
-  std::cout << freq_patterns_remaining << " frequent patterns: " << std::endl;
+  uint32_t freq_patterns_size = read_table_length_db(db, freq_pattern_table_name);
+  std::cout << freq_patterns_size << " frequent patterns: " << std::endl;
   // for (uint32_t i = 0; i < freq_patterns.size(); ++i)
   // {
   //   std::cout << freq_patterns[i].to_string() << ": " << supports[i] << std::endl;
   // }
   // printf("\n");
-
-  erase_file(cand_pattern_file_path);
-  erase_file(freq_pattern_file_path);
 
   return 0;
 }

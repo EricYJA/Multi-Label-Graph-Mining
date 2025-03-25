@@ -159,11 +159,11 @@ void read_labeling_keys_to_patterns_db(std::vector<Peregrine::SmallGraph> &patte
 }
 
 void read_labeling_keys_to_patterns_rid_db(std::vector<Peregrine::SmallGraph> &patterns,
-                                          const std::vector<Peregrine::SmallGraph> &unlabeled_patterns,
-                                          sqlite3 *db,
-                                          const std::string &table,
-                                          int64_t &last_rowid, // set to 0 for first page
-                                          int length)
+                                           const std::vector<Peregrine::SmallGraph> &unlabeled_patterns,
+                                           sqlite3 *db,
+                                           const std::string &table,
+                                           int64_t &last_rowid, // set to 0 for first page
+                                           int length)
 {
     std::string query_sql = "SELECT rowid, label FROM " + table +
                             " WHERE rowid > ? ORDER BY rowid ASC LIMIT ?;";
@@ -914,6 +914,8 @@ void extend_candidate_patterns_backtrack_ooc(const std::string &candidate_patter
 }
 
 void extend_candidate_patterns_backtrack_ooc_sql(sqlite3 *db,
+                                                 std::string &cand_pattern_table_name,
+                                                 std::string &freq_pattern_table_name,
                                                  const uint32_t step,
                                                  std::vector<Peregrine::SmallGraph> &unlabeled_patterns,
                                                  std::vector<Peregrine::AnalyzedPattern> &unlabeled_analyzed_patterns,
@@ -921,6 +923,82 @@ void extend_candidate_patterns_backtrack_ooc_sql(sqlite3 *db,
                                                  const std::unordered_set<uint64_t> &frequent_edges_hash,
                                                  uint32_t batched_size = 10000)
 {
+    if (step == 1)
+    {
+        return;
+    }
+
+    assert(step > 1 && "Backtrack only works for step > 1");
+
+    clear_table_db(db, cand_pattern_table_name);
+
+    /* generate size - 1 unlabeled patterns*/
+    uint32_t prev_step = step - 1;
+    std::vector<Peregrine::SmallGraph> reduced_unlabeled_patterns = Peregrine::PatternGenerator::all(prev_step, false, false);
+    std::vector<Peregrine::AnalyzedPattern> reduced_analyzed_patterns(reduced_unlabeled_patterns.size());
+    for (size_t i = 0; i < reduced_unlabeled_patterns.size(); i++)
+    {
+        reduced_unlabeled_patterns[i].set_unlabeled_pattern_idx(i);
+        reduced_analyzed_patterns[i] = Peregrine::AnalyzedPattern(reduced_unlabeled_patterns[i]);
+    }
+
+    uint32_t freq_process_counter = 0;
+    uint32_t total_freq_patterns = read_table_length_db(db, freq_pattern_table_name);
+
+    printf("Total frequent patterns: %u\n", total_freq_patterns);
+
+    while (freq_process_counter < total_freq_patterns)
+    {
+        std::vector<Peregrine::SmallGraph> batched_freq_patterns;
+        read_labeling_keys_to_patterns_db(batched_freq_patterns, 
+                                          reduced_unlabeled_patterns,
+                                          db, 
+                                          freq_pattern_table_name, 
+                                          freq_process_counter, 
+                                          batched_size);
+
+        freq_process_counter += batched_freq_patterns.size();
+
+        std::vector<Peregrine::SmallGraph> extended_freq_patterns = Peregrine::PatternGenerator::extend(batched_freq_patterns, extension_strategy, false, frequent_edges_hash);
+
+        uint32_t prof_batch_cand_size = 0;
+
+        for (auto &fp : extended_freq_patterns)
+        {
+            fp.set_labelling(Peregrine::Graph::LABELLED);
+            std::vector<uint32_t> fp_labeling_key = Peregrine::gen_unique_labeling_key(fp, unlabeled_patterns, unlabeled_analyzed_patterns);
+
+            if (!is_labeling_key_present_db(db, cand_pattern_table_name, fp_labeling_key))
+            {
+                // new unique pattern not in the extended_freq_labeling_key
+                bool is_frequent = true;
+
+                std::vector<std::vector<uint32_t>> reduced_labeling_key = fp.gen_componment_subgraph_labeling_keys(reduced_unlabeled_patterns, reduced_analyzed_patterns);
+                for (auto &rlk : reduced_labeling_key)
+                {
+                    if (!is_labeling_key_present_db(db, freq_pattern_table_name, rlk))
+                    {
+                        is_frequent = false;
+                        break;
+                    }
+                }
+
+                if (is_frequent)
+                {
+                    std::vector<std::vector<uint32_t>> labeling_keys;
+                    labeling_keys.push_back(fp_labeling_key);
+                    insert_labeling_keys_db(db, cand_pattern_table_name, labeling_keys);
+                    prof_batch_cand_size++;
+                }
+            }
+        }
+
+        print_proc_mem("proc_mem after batch extension - ");
+        printf("batched output candidate_patterns size: %u\n", prof_batch_cand_size);
+    }
+
+    uint32_t cand_pattern_size = read_table_length_db(db, cand_pattern_table_name);
+    printf("Candidate patterns size: %u\n", cand_pattern_size);
 }
 
 void gen_all_candidate_labeling(std::unordered_map<std::vector<uint32_t>, std::vector<uint32_t>> &candidate_perm_map, std::unordered_map<std::vector<uint32_t>, Peregrine::AnalyzedPattern> &candidate_pattern_labeling_map, std::vector<Peregrine::SmallGraph> &candidate_patterns, std::vector<Peregrine::SmallGraph> &unlabeled_patterns)
