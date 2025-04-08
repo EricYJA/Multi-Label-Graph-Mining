@@ -60,6 +60,9 @@ namespace Peregrine
                              std::vector<Peregrine::AnalyzedPattern> &unlabeled_analyzed_patterns, 
                              std::ifstream &in_file)
     {
+        // dummy check
+        assert(!unlabeled_patterns.empty() && "Unlabeled patterns vector is empty");
+
         // Read the size of the vector.
         uint32_t key_size = 0;
         in_file.read(reinterpret_cast<char *>(&key_size), sizeof(uint32_t));

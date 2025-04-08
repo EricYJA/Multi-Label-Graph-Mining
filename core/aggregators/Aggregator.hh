@@ -10,6 +10,9 @@
 #include "tbb/concurrent_unordered_map.h"
 #include <unordered_map>
 
+#include <mutex>
+#include <cassert>
+
 // Eric fix for unordered_map, moved to ../pattern_hash.hh
 // namespace std
 // {
@@ -33,7 +36,6 @@ namespace Peregrine
   template <typename AggKeyT, typename AggValueT>
   struct MapAggItem
   {
-    // TRACK: the size of the map
     std::unordered_map<AggKeyT, AggValueT> *v;
     bool fresh;
   };
@@ -78,8 +80,12 @@ namespace Peregrine
     utils::timestamp_t pf_max_match_time;
     uint64_t pf_local_total_MNI_count;
     uint64_t pf_local_total_MNI_size;
+    uint64_t pf_local_thread_max_MNI_count;
     uint64_t pf_agg_mem_size;
     uint64_t agg_handle_size_sum;
+
+    // Add a mutex for thread safety when merging to the global map.
+    std::mutex global_mutex;
 
     uint64_t get_mem_usage()
     {
@@ -127,6 +133,17 @@ namespace Peregrine
       values[id].store({values[id].load().v, true});
     }
 
+    // New function to merge a handle's local curr map into the global map safely.
+    void merge_handle(MapAggHandle<AggKeyT, AggValueT, onthefly, stoppable, ViewFunc, Output> *handle)
+    {
+      std::lock_guard<std::mutex> lock(global_mutex);
+      for (const auto &[key, value] : handle->curr)
+      {
+        global[key] += value;
+        latest_result[key] = viewer(global[key]);
+      }
+    }
+
     void get_result()
     {
       // wait for aggregator thread to stop
@@ -135,6 +152,7 @@ namespace Peregrine
         ;
 
       update_unchecked();
+
       for (auto &handle : handles)
       {
         handle->submit();
@@ -147,6 +165,7 @@ namespace Peregrine
         pf_total_match_time += handle->pf_hd_total_match_time;
         pf_max_match_time = std::max(pf_max_match_time, handle->pf_hd_max_match_time);
         pf_local_total_MNI_count += handle->other.size();
+        pf_local_thread_max_MNI_count = std::max(pf_local_thread_max_MNI_count, handle->other.size());
 
         // TODO: check if it's domain
         for (const auto &[k, v] : handle->other)
@@ -198,6 +217,7 @@ namespace Peregrine
       pf_total_match_time = 0;
       pf_max_match_time = 0;
       pf_local_total_MNI_count = 0;
+      pf_local_thread_max_MNI_count = 0;
       pf_local_total_MNI_size = 0;
 
       global.clear();
@@ -220,6 +240,9 @@ namespace Peregrine
   {
     using ViewType = decltype(std::declval<ViewFunc>()(std::declval<AggValueT>()));
     using Aggregator = MapAggregator<AggKeyT, AggValueT, onthefly, stoppable, ViewFunc, Output>;
+
+    // Set a threshold to trigger a merge.
+    static constexpr size_t LOCAL_THRESHOLD = 100000;
 
     std::unordered_map<AggKeyT, AggValueT> curr;
     std::unordered_map<AggKeyT, AggValueT> other;
@@ -284,18 +307,39 @@ namespace Peregrine
     void map(const auto &k, const auto &v)
     {
       curr[k] += v;
+      /* active sync with main map, disabled for now*/
+      // if (curr.size() >= LOCAL_THRESHOLD)
+      // {
+      //   agg->merge_handle(this);
+      //   curr.clear();
+      //   other.clear();
+      // }
     }
 
     // Eric: workaround to include the automorphism mapping into the MNI table aggregation
     void map_with_aut(const auto &k, const auto &v, const auto &aut)
     {
       curr[k].add(v, aut);
+      /* active sync with main map, disabled for now*/
+      // if (curr.size() >= LOCAL_THRESHOLD)
+      // {
+      //   agg->merge_handle(this);
+      //   curr.clear();
+      //   other.clear();
+      // }
     }
 
     // Eric: test workaround to fill the MNI table
     void map_with_all(const auto &k, const auto &v, const auto &aut, const uint32_t all_size)
     {
       curr[k].add_all(v, aut, all_size);
+      /* active sync with main map, disabled for now*/
+      // if (curr.size() >= LOCAL_THRESHOLD)
+      // {
+      //   agg->merge_handle(this);
+      //   curr.clear();
+      //   other.clear();
+      // }
     }
 
     void pf_update_match_param(uint32_t match_count, uint32_t valid_match_count, utils::timestamp_t match_time)

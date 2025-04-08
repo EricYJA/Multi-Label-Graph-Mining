@@ -344,6 +344,8 @@ int main(int argc, char *argv[])
         a.pf_update_match_param(1, 1, (t_mapping_end - t_mapping_start));
 
         a.map_with_aut(labels, v_seq, aut_map_arr);
+
+        // for microbenchmark testing only
         // a.map_with_all(labels, v_seq, aut_map_arr, dg.get_vertex_count());
 
         return true;

@@ -345,13 +345,14 @@ struct IndyDomain
 
   void add_all(const std::vector<uint32_t> &m, const std::vector<uint32_t> &aut_map, const uint32_t all_size)
   {
-    for (uint32_t i = 0; i < m.size(); ++i)
+    assert(m.size() < sets.size());
+    assert(aut_map.size() < sets.size());
+    assert(all_size > 0);
+    for (uint32_t i = 0; i < sets.size(); ++i)
     {
-      uint32_t set = aut_map[i];
-
-      for (uint32_t j = 0; j < all_size; ++j)
+      for (uint32_t j = 0; j < 100; ++j)
       {
-        sets[set].add(j); 
+        sets[i].add(j);
       }
     }
   }

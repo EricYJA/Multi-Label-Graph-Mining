@@ -4,10 +4,174 @@
 #include <fstream>
 #include <iostream>
 #include <sqlite3.h>
+#include <filesystem>
 
 #include "Peregrine.hh"
 
 #include "Domain.hh"
+
+/* ----- Use file name and folder for labeling key storage*/
+void init_pattern_folder(const std::string pattern_folder)
+{
+    // Get the directory from the given path.
+    std::filesystem::path path_obj(pattern_folder);
+    std::filesystem::path dir = path_obj.parent_path();
+
+    // Create parent directory if it doesn't exist
+    if (!dir.empty() && !std::filesystem::exists(dir))
+    {
+        std::filesystem::create_directories(dir);
+    }
+
+    // Check if the pattern_folder already exists
+    if (std::filesystem::exists(pattern_folder))
+    {
+        // Remove all contents of the directory
+        for (const auto &entry : std::filesystem::directory_iterator(pattern_folder))
+        {
+            std::filesystem::remove_all(entry.path());
+        }
+    }
+    else
+    {
+        // Create the directory if it doesn't exist
+        std::filesystem::create_directories(pattern_folder);
+    }
+}
+
+void clear_pattern_folder(const std::string pattern_folder)
+{
+    // Check if the pattern_folder already exists
+    if (std::filesystem::exists(pattern_folder))
+    {
+        // Remove all contents of the directory
+        for (const auto &entry : std::filesystem::directory_iterator(pattern_folder))
+        {
+            std::filesystem::remove_all(entry.path());
+        }
+    }
+    else
+    {
+        throw std::runtime_error("Pattern folder does not exist: " + pattern_folder);
+    }
+}
+
+// use this function to read the labeling keys from the folder
+// the labeling keys are stored in the folder with the file name as the key
+void read_labeling_keys_to_patterns_folder(std::vector<Peregrine::SmallGraph> &patterns,
+                                           const std::vector<Peregrine::SmallGraph> &unlabeled_patterns,
+                                           std::filesystem::directory_iterator &dir_iter, // Pass iterator as a parameter
+                                           const std::filesystem::directory_iterator &end_iter,
+                                           int length)
+{
+    patterns.clear();
+
+    // Process only up to 'length' files
+    int count = 0;
+    while (dir_iter != end_iter && count < length)
+    {
+        if (std::filesystem::is_regular_file(dir_iter->path()))
+        {
+            // Get the file name as the labeling key
+            std::string filename = dir_iter->path().filename().string();
+
+            // Parse the filename to extract the labeling key
+            std::vector<uint32_t> key;
+            std::istringstream iss(filename);
+            std::string token;
+
+            while (std::getline(iss, token, '_'))
+            {
+                if (!token.empty())
+                {
+                    try
+                    {
+                        key.push_back(std::stoul(token));
+                    }
+                    catch (const std::exception &e)
+                    {
+                        // Skip invalid tokens
+                        continue;
+                    }
+                }
+            }
+
+            // Check if we have a valid key (at least one element for the unlabeled pattern index)
+            if (!key.empty())
+            {
+                // The last element is the index into the unlabeled_patterns vector
+                uint32_t unlabeled_pattern_idx = key.back();
+                key.pop_back();
+
+                // Verify the index is valid
+                if (unlabeled_pattern_idx < unlabeled_patterns.size())
+                {
+                    // Reconstruct the pattern using the corresponding unlabeled pattern and the labeling key
+                    patterns.push_back(Peregrine::SmallGraph(unlabeled_patterns[unlabeled_pattern_idx], key));
+                    count++;
+                }
+            }
+        }
+        ++dir_iter; // Increment the iterator
+    }
+}
+
+// create empty file like using touch, and use the file name as the labeling key
+// make it align with read_labeling_keys_to_patterns_folder
+void store_labeling_keys_folder(const std::string &pattern_folder, const std::vector<std::vector<uint32_t>> keys)
+{
+    // Ensure the pattern folder exists
+    std::filesystem::path folder_path(pattern_folder);
+    if (!std::filesystem::exists(folder_path))
+    {
+        std::filesystem::create_directories(folder_path);
+    }
+
+    // Iterate over the keys and create empty files with the key as the file name
+    for (const auto &key : keys)
+    {
+        // Convert the key to a string with elements separated by underscores
+        std::string filename;
+        for (size_t i = 0; i < key.size(); ++i)
+        {
+            filename += std::to_string(key[i]);
+            if (i < key.size() - 1)
+            {
+                filename += "_";
+            }
+        }
+
+        // Create the full file path
+        std::filesystem::path file_path = folder_path / filename;
+
+        // Create an empty file (like "touch" command)
+        std::ofstream file(file_path);
+        if (!file)
+        {
+            throw std::runtime_error("Failed to create file: " + file_path.string());
+        }
+    }
+}
+
+bool is_labeling_key_exists_folder(const std::string &pattern_folder, const std::vector<uint32_t> &key)
+{
+    // Convert the key to a string with elements separated by underscores
+    std::string filename;
+    for (size_t i = 0; i < key.size(); ++i)
+    {
+        filename += std::to_string(key[i]);
+        if (i < key.size() - 1)
+        {
+            filename += "_";
+        }
+    }
+
+    // Create the full file path
+    std::filesystem::path file_path = pattern_folder + "/" + filename;
+
+    // Check if the file exists
+    return std::filesystem::exists(file_path);
+}
 
 /* ----- Use SQLite as DB for labeling set access ----- */
 // Function to initialize SQLite database
@@ -219,17 +383,30 @@ void insert_labeling_keys_db(sqlite3 *db, const std::string &table, const std::v
         throw std::runtime_error("Error beginning transaction: " + std::string(sqlite3_errmsg(db)));
     }
 
+    // printf("Inserting %zu labeling keys into the database\n", keys.size());
+
     for (const auto &key : keys)
     {
         sqlite3_bind_blob(stmt, 1, key.data(), key.size() * sizeof(uint32_t), SQLITE_STATIC);
         if (sqlite3_step(stmt) != SQLITE_DONE)
         {
+            // print key
+            printf("Error inserting key: ");
+            for (const auto &k : key)
+            {
+                printf("%u ", k);
+            }
+            printf("\n");
+
             sqlite3_finalize(stmt);
             sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
-            throw std::runtime_error("Error executing statement: " + std::string(sqlite3_errmsg(db)));
+            exit(1);
+            // throw std::runtime_error("Error executing statement: " + std::string(sqlite3_errmsg(db)));
         }
         sqlite3_reset(stmt);
     }
+
+    // printf("Commit Inserted %zu labeling keys into the database\n", keys.size());
 
     if (sqlite3_exec(db, "COMMIT;", nullptr, nullptr, nullptr) != SQLITE_OK)
     {
@@ -950,11 +1127,11 @@ void extend_candidate_patterns_backtrack_ooc_sql(sqlite3 *db,
     while (freq_process_counter < total_freq_patterns)
     {
         std::vector<Peregrine::SmallGraph> batched_freq_patterns;
-        read_labeling_keys_to_patterns_db(batched_freq_patterns, 
+        read_labeling_keys_to_patterns_db(batched_freq_patterns,
                                           reduced_unlabeled_patterns,
-                                          db, 
-                                          freq_pattern_table_name, 
-                                          freq_process_counter, 
+                                          db,
+                                          freq_pattern_table_name,
+                                          freq_process_counter,
                                           batched_size);
 
         freq_process_counter += batched_freq_patterns.size();

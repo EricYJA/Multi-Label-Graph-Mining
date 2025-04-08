@@ -582,7 +582,7 @@ using SparseGraph = std::unordered_map<LabelID, std::vector<std::pair<LabelID, P
   }
 
   // Hierarchical clustering function
-  std::vector<std::vector<LabelID>> hierarchicalClustering(std::vector<std::vector<Probability>>& similarityMatrix, int numClusters) {
+  std::vector<std::vector<LabelID>> hierarchicalClustering(std::vector<std::vector<Probability>>& similarityMatrix, uint32_t numClusters) {
     int numLabels = similarityMatrix.size();
 
     // Each label starts in its own cluster

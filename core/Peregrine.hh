@@ -77,6 +77,7 @@ namespace Peregrine
     uint64_t pf_local_total_MNI_size;
     uint64_t pf_local_max_MNI_count;
     uint64_t pf_local_max_MNI_size;
+    uint64_t pf_local_thread_max_MNI_count;
     uint64_t pf_agg_mem_size;
   }
 
@@ -97,19 +98,19 @@ namespace Peregrine
 
 void print_proc_mem(std::string log = "")
 {
-    pid_t pid = getpid();
+  pid_t pid = getpid();
 
-    std::string status_file = "/proc/" + std::to_string(pid) + "/status";
-    std::ifstream file(status_file);
-    std::string line;
+  std::string status_file = "/proc/" + std::to_string(pid) + "/status";
+  std::ifstream file(status_file);
+  std::string line;
 
-    while (std::getline(file, line))
+  while (std::getline(file, line))
+  {
+    if (line.find("VmSize:") != std::string::npos || line.find("VmRSS:") != std::string::npos)
     {
-        if (line.find("VmSize:") != std::string::npos || line.find("VmRSS:") != std::string::npos)
-        {
-            std::cout << log << line << std::endl;
-        }
+      std::cout << log << line << std::endl;
     }
+  }
 }
 
 namespace Peregrine
@@ -732,6 +733,7 @@ namespace Peregrine
     Context::pf_local_total_MNI_size = 0;
     Context::pf_local_max_MNI_count = 0;
     Context::pf_local_max_MNI_size = 0;
+    Context::pf_local_thread_max_MNI_count = 0;
     Context::pf_agg_mem_size = 0;
 
     // automatically wrap trivial types so they have .reset() etc
@@ -840,6 +842,7 @@ namespace Peregrine
     std::cout << "local_total_MNI_count: " << Context::pf_local_total_MNI_count << "\n";
     std::cout << "local_total_MNI_size: " << Context::pf_local_total_MNI_size / 1e3 << " KB " << "\n";
     std::cout << "local_max_MNI_count: " << Context::pf_local_max_MNI_count << "\n";
+    std::cout << "local_thread_max_MNI_count: " << Context::pf_local_thread_max_MNI_count << "\n";
     std::cout << "local_max_MNI_size: " << Context::pf_local_max_MNI_size / 1e3 << " KB " << "\n";
     std::cout << "agg_mem_size: " << Context::pf_agg_mem_size / 1e3 << " KB " << "\n";
 
@@ -999,6 +1002,7 @@ namespace Peregrine
       Context::pf_local_total_MNI_count += aggregator.pf_local_total_MNI_count;
       Context::pf_local_total_MNI_size += aggregator.pf_local_total_MNI_size;
       Context::pf_local_max_MNI_count = std::max(Context::pf_local_max_MNI_count, aggregator.pf_local_total_MNI_count);
+      Context::pf_local_thread_max_MNI_count = std::max(Context::pf_local_thread_max_MNI_count, aggregator.pf_local_thread_max_MNI_count);
       Context::pf_local_max_MNI_size = std::max(Context::pf_local_max_MNI_size, aggregator.pf_local_total_MNI_size);
       Context::pf_agg_mem_size += aggregator.pf_agg_mem_size;
     }
@@ -1351,6 +1355,7 @@ namespace Peregrine
       Context::pf_local_total_MNI_count += aggregator.pf_local_total_MNI_count;
       Context::pf_local_total_MNI_size += aggregator.pf_local_total_MNI_size;
       Context::pf_local_max_MNI_count = std::max(Context::pf_local_max_MNI_count, aggregator.pf_local_total_MNI_count);
+      Context::pf_local_thread_max_MNI_count = std::max(Context::pf_local_thread_max_MNI_count, aggregator.pf_local_thread_max_MNI_count);
       Context::pf_local_max_MNI_size = std::max(Context::pf_local_max_MNI_size, aggregator.pf_local_total_MNI_size);
       Context::pf_agg_mem_size += aggregator.pf_agg_mem_size;
     }

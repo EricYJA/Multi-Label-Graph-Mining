@@ -1,0 +1,431 @@
+Command: bin/fsm-multi-batched-OOC data/test-small_v_30_25_uni/ 2 0 8
+2-FSM with threshold 0
+Data graph has 23 vertices and 28 edges
+Data graph file size: 328 B
+Data graph body size: 79 B
+Connectivity data loaded
+Labels loaded
+IDs loaded
+Data graph: data/test-small_v_30_25_uni/ estimate size: 11357 B
+#v: 23
+#e: 28
+Label range: 1 - 30
+========== Step 1 Starts ==========
+Approximate Params memory usage: 0 KB
+proc_mem after extension - VmSize:	   13664 kB
+proc_mem after extension - VmRSS:	    5568 kB
+Step 1: candidate_patterns size: 0
+-------- batch 0 starts with candidate_pattern_process_counter: 0, remaining size: 0
+Approximate Params memory usage: 0 KB
+proc_mem after labeling generation - VmSize:	   13664 kB
+proc_mem after labeling generation - VmRSS:	    5568 kB
+batched input candidate_patterns size: 0
+Step 1: candidate_pattern_labeling_map size: 0
+Pattern matching: [1-2]
+proc_mem after batched matching - VmSize:	  608824 kB
+proc_mem after batched matching - VmRSS:	    8832 kB
+Pattern matching multi finished: [1-2], result: 465
+-------
+ENGINE: match_multi_abstract finished after 0.009719s
+Match multi abstract finished: 465
+total_unlabeled_match_count: 28
+total_match_count: 17500
+valid_match_count: 17500
+local_total_MNI_count: 3642
+local_total_MNI_size: 527.568 KB 
+local_max_MNI_count: 3642
+local_max_MNI_size: 527.568 KB 
+agg_mem_size: 1854.7 KB 
+Time for Step 1 matching: 0.011415 s
+Step 1 global_MNI_count: 465
+batched output frequent_patterns size: 465
+next_freq_patterns_size: 465
+Approximate Params memory usage: 13 KB
+proc_mem after all matching - VmSize:	  576336 kB
+proc_mem after all matching - VmRSS:	    9216 kB
+Step 1: frequent_patterns size: 465
+========== Step 2 Starts ==========
+freq_labeling_key size: 465
+batched input freq_patterns size: 100
+proc_mem after batch extension - VmSize:	  581380 kB
+proc_mem after batch extension - VmRSS:	   13868 kB
+batched output candidate_patterns size: 5281
+batched input freq_patterns size: 100
+proc_mem after batch extension - VmSize:	  581600 kB
+proc_mem after batch extension - VmRSS:	   14188 kB
+batched output candidate_patterns size: 4053
+batched input freq_patterns size: 100
+proc_mem after batch extension - VmSize:	  581824 kB
+proc_mem after batch extension - VmRSS:	   14380 kB
+batched output candidate_patterns size: 2760
+batched input freq_patterns size: 100
+proc_mem after batch extension - VmSize:	  582976 kB
+proc_mem after batch extension - VmRSS:	   15148 kB
+batched output candidate_patterns size: 1519
+batched input freq_patterns size: 65
+proc_mem after batch extension - VmSize:	  582976 kB
+proc_mem after batch extension - VmRSS:	   15340 kB
+batched output candidate_patterns size: 337
+Candidate patterns size: 13950
+Approximate Params memory usage: 13 KB
+proc_mem after extension - VmSize:	  580432 kB
+proc_mem after extension - VmRSS:	   13540 kB
+Step 2: candidate_patterns size: 13950
+-------- batch 0 starts with candidate_pattern_process_counter: 0, remaining size: 12950
+Approximate Params memory usage: 3447 KB
+proc_mem after labeling generation - VmSize:	  580432 kB
+proc_mem after labeling generation - VmRSS:	   13540 kB
+batched input candidate_patterns size: 1000
+Step 2: candidate_pattern_labeling_map size: 1000
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	  613612 kB
+proc_mem after batched matching - VmRSS:	   17956 kB
+Pattern matching multi finished: [1-2][1-3], result: 1000
+-------
+ENGINE: match_multi_abstract finished after 0.16484s
+Match multi abstract finished: 1000
+total_unlabeled_match_count: 47
+total_match_count: 734375
+valid_match_count: 54313
+local_total_MNI_count: 7515
+local_total_MNI_size: 1504.8 KB 
+local_max_MNI_count: 7515
+local_max_MNI_size: 1504.8 KB 
+agg_mem_size: 4693.53 KB 
+Time for Step 2 matching: 0.168222 s
+Step 2 global_MNI_count: 1000
+batched output frequent_patterns size: 1000
+next_freq_patterns_size: 1000
+-------- batch 1 starts with candidate_pattern_process_counter: 0, remaining size: 11950
+Approximate Params memory usage: 3447 KB
+proc_mem after labeling generation - VmSize:	  581364 kB
+proc_mem after labeling generation - VmRSS:	   18532 kB
+batched input candidate_patterns size: 1000
+Step 2: candidate_pattern_labeling_map size: 1000
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	  614148 kB
+proc_mem after batched matching - VmRSS:	   19108 kB
+Pattern matching multi finished: [1-2][1-3], result: 1000
+-------
+ENGINE: match_multi_abstract finished after 0.154472s
+Match multi abstract finished: 1000
+total_unlabeled_match_count: 47
+total_match_count: 734375
+valid_match_count: 53873
+local_total_MNI_count: 7561
+local_total_MNI_size: 1513.12 KB 
+local_max_MNI_count: 7561
+local_max_MNI_size: 1513.12 KB 
+agg_mem_size: 4716.32 KB 
+Time for Step 2 matching: 0.158152 s
+Step 2 global_MNI_count: 1000
+batched output frequent_patterns size: 1000
+next_freq_patterns_size: 2000
+-------- batch 2 starts with candidate_pattern_process_counter: 0, remaining size: 10950
+Approximate Params memory usage: 3447 KB
+proc_mem after labeling generation - VmSize:	  581364 kB
+proc_mem after labeling generation - VmRSS:	   19108 kB
+batched input candidate_patterns size: 1000
+Step 2: candidate_pattern_labeling_map size: 1000
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	  614148 kB
+proc_mem after batched matching - VmRSS:	   19300 kB
+Pattern matching multi finished: [1-2][1-3], result: 1000
+-------
+ENGINE: match_multi_abstract finished after 0.166758s
+Match multi abstract finished: 1000
+total_unlabeled_match_count: 47
+total_match_count: 734375
+valid_match_count: 53885
+local_total_MNI_count: 7413
+local_total_MNI_size: 1482.79 KB 
+local_max_MNI_count: 7413
+local_max_MNI_size: 1482.79 KB 
+agg_mem_size: 4635.43 KB 
+Time for Step 2 matching: 0.170201 s
+Step 2 global_MNI_count: 1000
+batched output frequent_patterns size: 1000
+next_freq_patterns_size: 3000
+-------- batch 3 starts with candidate_pattern_process_counter: 0, remaining size: 9950
+Approximate Params memory usage: 3446 KB
+proc_mem after labeling generation - VmSize:	  581496 kB
+proc_mem after labeling generation - VmRSS:	   19300 kB
+batched input candidate_patterns size: 1000
+Step 2: candidate_pattern_labeling_map size: 1000
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	  614280 kB
+proc_mem after batched matching - VmRSS:	   19492 kB
+Pattern matching multi finished: [1-2][1-3], result: 1000
+-------
+ENGINE: match_multi_abstract finished after 0.153154s
+Match multi abstract finished: 1000
+total_unlabeled_match_count: 47
+total_match_count: 734375
+valid_match_count: 55242
+local_total_MNI_count: 7380
+local_total_MNI_size: 1475.8 KB 
+local_max_MNI_count: 7380
+local_max_MNI_size: 1475.8 KB 
+agg_mem_size: 4616.9 KB 
+Time for Step 2 matching: 0.156704 s
+Step 2 global_MNI_count: 1000
+batched output frequent_patterns size: 1000
+next_freq_patterns_size: 4000
+-------- batch 4 starts with candidate_pattern_process_counter: 0, remaining size: 8950
+Approximate Params memory usage: 3446 KB
+proc_mem after labeling generation - VmSize:	  581496 kB
+proc_mem after labeling generation - VmRSS:	   19492 kB
+batched input candidate_patterns size: 1000
+Step 2: candidate_pattern_labeling_map size: 1000
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	  614280 kB
+proc_mem after batched matching - VmRSS:	   19492 kB
+Pattern matching multi finished: [1-2][1-3], result: 1000
+-------
+ENGINE: match_multi_abstract finished after 0.15218s
+Match multi abstract finished: 1000
+total_unlabeled_match_count: 47
+total_match_count: 734375
+valid_match_count: 52721
+local_total_MNI_count: 7549
+local_total_MNI_size: 1509.18 KB 
+local_max_MNI_count: 7549
+local_max_MNI_size: 1509.18 KB 
+agg_mem_size: 4706.6 KB 
+Time for Step 2 matching: 0.155814 s
+Step 2 global_MNI_count: 1000
+batched output frequent_patterns size: 1000
+next_freq_patterns_size: 5000
+-------- batch 5 starts with candidate_pattern_process_counter: 0, remaining size: 7950
+Approximate Params memory usage: 3446 KB
+proc_mem after labeling generation - VmSize:	  581496 kB
+proc_mem after labeling generation - VmRSS:	   19492 kB
+batched input candidate_patterns size: 1000
+Step 2: candidate_pattern_labeling_map size: 1000
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	  614280 kB
+proc_mem after batched matching - VmRSS:	   19492 kB
+Pattern matching multi finished: [1-2][1-3], result: 1000
+-------
+ENGINE: match_multi_abstract finished after 0.170999s
+Match multi abstract finished: 1000
+total_unlabeled_match_count: 47
+total_match_count: 734375
+valid_match_count: 52259
+local_total_MNI_count: 7422
+local_total_MNI_size: 1482.18 KB 
+local_max_MNI_count: 7422
+local_max_MNI_size: 1482.18 KB 
+agg_mem_size: 4635.1 KB 
+Time for Step 2 matching: 0.174570 s
+Step 2 global_MNI_count: 1000
+batched output frequent_patterns size: 1000
+next_freq_patterns_size: 6000
+-------- batch 6 starts with candidate_pattern_process_counter: 0, remaining size: 6950
+Approximate Params memory usage: 3446 KB
+proc_mem after labeling generation - VmSize:	  581496 kB
+proc_mem after labeling generation - VmRSS:	   19492 kB
+batched input candidate_patterns size: 1000
+Step 2: candidate_pattern_labeling_map size: 1000
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	  614280 kB
+proc_mem after batched matching - VmRSS:	   19684 kB
+Pattern matching multi finished: [1-2][1-3], result: 1000
+-------
+ENGINE: match_multi_abstract finished after 0.152813s
+Match multi abstract finished: 1000
+total_unlabeled_match_count: 47
+total_match_count: 734375
+valid_match_count: 53958
+local_total_MNI_count: 7489
+local_total_MNI_size: 1494.9 KB 
+local_max_MNI_count: 7489
+local_max_MNI_size: 1494.9 KB 
+agg_mem_size: 4669.55 KB 
+Time for Step 2 matching: 0.156271 s
+Step 2 global_MNI_count: 1000
+batched output frequent_patterns size: 1000
+next_freq_patterns_size: 7000
+-------- batch 7 starts with candidate_pattern_process_counter: 0, remaining size: 5950
+Approximate Params memory usage: 3446 KB
+proc_mem after labeling generation - VmSize:	  581496 kB
+proc_mem after labeling generation - VmRSS:	   19684 kB
+batched input candidate_patterns size: 1000
+Step 2: candidate_pattern_labeling_map size: 1000
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	  614280 kB
+proc_mem after batched matching - VmRSS:	   19684 kB
+Pattern matching multi finished: [1-2][1-3], result: 1000
+-------
+ENGINE: match_multi_abstract finished after 0.152944s
+Match multi abstract finished: 1000
+total_unlabeled_match_count: 47
+total_match_count: 734375
+valid_match_count: 52504
+local_total_MNI_count: 7419
+local_total_MNI_size: 1479.41 KB 
+local_max_MNI_count: 7419
+local_max_MNI_size: 1479.41 KB 
+agg_mem_size: 4628.89 KB 
+Time for Step 2 matching: 0.156806 s
+Step 2 global_MNI_count: 1000
+batched output frequent_patterns size: 1000
+next_freq_patterns_size: 8000
+-------- batch 8 starts with candidate_pattern_process_counter: 0, remaining size: 4950
+Approximate Params memory usage: 3446 KB
+proc_mem after labeling generation - VmSize:	  581496 kB
+proc_mem after labeling generation - VmRSS:	   19684 kB
+batched input candidate_patterns size: 1000
+Step 2: candidate_pattern_labeling_map size: 1000
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	  614280 kB
+proc_mem after batched matching - VmRSS:	   19684 kB
+Pattern matching multi finished: [1-2][1-3], result: 1000
+-------
+ENGINE: match_multi_abstract finished after 0.153149s
+Match multi abstract finished: 1000
+total_unlabeled_match_count: 47
+total_match_count: 734375
+valid_match_count: 53873
+local_total_MNI_count: 7431
+local_total_MNI_size: 1479.89 KB 
+local_max_MNI_count: 7431
+local_max_MNI_size: 1479.89 KB 
+agg_mem_size: 4631.21 KB 
+Time for Step 2 matching: 0.156772 s
+Step 2 global_MNI_count: 1000
+batched output frequent_patterns size: 1000
+next_freq_patterns_size: 9000
+-------- batch 9 starts with candidate_pattern_process_counter: 0, remaining size: 3950
+Approximate Params memory usage: 3446 KB
+proc_mem after labeling generation - VmSize:	  581496 kB
+proc_mem after labeling generation - VmRSS:	   19488 kB
+batched input candidate_patterns size: 1000
+Step 2: candidate_pattern_labeling_map size: 1000
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	  614280 kB
+proc_mem after batched matching - VmRSS:	   19488 kB
+Pattern matching multi finished: [1-2][1-3], result: 1000
+-------
+ENGINE: match_multi_abstract finished after 0.150154s
+Match multi abstract finished: 1000
+total_unlabeled_match_count: 47
+total_match_count: 734375
+valid_match_count: 50655
+local_total_MNI_count: 7405
+local_total_MNI_size: 1473.35 KB 
+local_max_MNI_count: 7405
+local_max_MNI_size: 1473.35 KB 
+agg_mem_size: 4614.37 KB 
+Time for Step 2 matching: 0.153871 s
+Step 2 global_MNI_count: 1000
+batched output frequent_patterns size: 1000
+next_freq_patterns_size: 10000
+-------- batch 10 starts with candidate_pattern_process_counter: 0, remaining size: 2950
+Approximate Params memory usage: 3445 KB
+proc_mem after labeling generation - VmSize:	  581496 kB
+proc_mem after labeling generation - VmRSS:	   19488 kB
+batched input candidate_patterns size: 1000
+Step 2: candidate_pattern_labeling_map size: 1000
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	  614280 kB
+proc_mem after batched matching - VmRSS:	   19488 kB
+Pattern matching multi finished: [1-2][1-3], result: 1000
+-------
+ENGINE: match_multi_abstract finished after 0.15108s
+Match multi abstract finished: 1000
+total_unlabeled_match_count: 47
+total_match_count: 734375
+valid_match_count: 52652
+local_total_MNI_count: 7467
+local_total_MNI_size: 1481.55 KB 
+local_max_MNI_count: 7467
+local_max_MNI_size: 1481.55 KB 
+agg_mem_size: 4638.67 KB 
+Time for Step 2 matching: 0.154947 s
+Step 2 global_MNI_count: 1000
+batched output frequent_patterns size: 1000
+next_freq_patterns_size: 11000
+-------- batch 11 starts with candidate_pattern_process_counter: 0, remaining size: 1950
+Approximate Params memory usage: 3444 KB
+proc_mem after labeling generation - VmSize:	  581496 kB
+proc_mem after labeling generation - VmRSS:	   19488 kB
+batched input candidate_patterns size: 1000
+Step 2: candidate_pattern_labeling_map size: 1000
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	  614280 kB
+proc_mem after batched matching - VmRSS:	   19488 kB
+Pattern matching multi finished: [1-2][1-3], result: 1000
+-------
+ENGINE: match_multi_abstract finished after 0.178122s
+Match multi abstract finished: 1000
+total_unlabeled_match_count: 47
+total_match_count: 734375
+valid_match_count: 53109
+local_total_MNI_count: 7532
+local_total_MNI_size: 1489.55 KB 
+local_max_MNI_count: 7532
+local_max_MNI_size: 1489.55 KB 
+agg_mem_size: 4662.86 KB 
+Time for Step 2 matching: 0.181967 s
+Step 2 global_MNI_count: 1000
+batched output frequent_patterns size: 1000
+next_freq_patterns_size: 12000
+-------- batch 12 starts with candidate_pattern_process_counter: 0, remaining size: 950
+Approximate Params memory usage: 3443 KB
+proc_mem after labeling generation - VmSize:	  581496 kB
+proc_mem after labeling generation - VmRSS:	   19488 kB
+batched input candidate_patterns size: 1000
+Step 2: candidate_pattern_labeling_map size: 1000
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	  614280 kB
+proc_mem after batched matching - VmRSS:	   19680 kB
+Pattern matching multi finished: [1-2][1-3], result: 1000
+-------
+ENGINE: match_multi_abstract finished after 0.157111s
+Match multi abstract finished: 1000
+total_unlabeled_match_count: 47
+total_match_count: 734375
+valid_match_count: 50361
+local_total_MNI_count: 7363
+local_total_MNI_size: 1446.93 KB 
+local_max_MNI_count: 7363
+local_max_MNI_size: 1446.93 KB 
+agg_mem_size: 4553.35 KB 
+Time for Step 2 matching: 0.160546 s
+Step 2 global_MNI_count: 1000
+batched output frequent_patterns size: 1000
+next_freq_patterns_size: 13000
+-------- batch 13 starts with candidate_pattern_process_counter: 0, remaining size: 0
+Approximate Params memory usage: 3278 KB
+proc_mem after labeling generation - VmSize:	  581496 kB
+proc_mem after labeling generation - VmRSS:	   19680 kB
+batched input candidate_patterns size: 950
+Step 2: candidate_pattern_labeling_map size: 950
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	  614280 kB
+proc_mem after batched matching - VmRSS:	   19872 kB
+Pattern matching multi finished: [1-2][1-3], result: 950
+-------
+ENGINE: match_multi_abstract finished after 0.150922s
+Match multi abstract finished: 950
+total_unlabeled_match_count: 47
+total_match_count: 734375
+valid_match_count: 44970
+local_total_MNI_count: 7003
+local_total_MNI_size: 1326.69 KB 
+local_max_MNI_count: 7003
+local_max_MNI_size: 1326.69 KB 
+agg_mem_size: 4243.93 KB 
+Time for Step 2 matching: 0.154637 s
+Step 2 global_MNI_count: 950
+batched output frequent_patterns size: 950
+next_freq_patterns_size: 13950
+Approximate Params memory usage: 265 KB
+proc_mem after all matching - VmSize:	  581496 kB
+proc_mem after all matching - VmRSS:	   19872 kB
+Step 2: frequent_patterns size: 13950
+Reach the maximum size: 2 
+========== Matching Done ==========
+Total time: 8.687587 s
+13950 frequent patterns: 
