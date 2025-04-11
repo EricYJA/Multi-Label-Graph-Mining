@@ -350,7 +350,7 @@ struct IndyDomain
     assert(all_size > 0);
     for (uint32_t i = 0; i < sets.size(); ++i)
     {
-      for (uint32_t j = 0; j < 100; ++j)
+      for (uint32_t j = 0; j < all_size; ++j)
       {
         sets[i].add(j);
       }

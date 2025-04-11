@@ -37,6 +37,8 @@ void init_pattern_folder(const std::string pattern_folder)
         // Create the directory if it doesn't exist
         std::filesystem::create_directories(pattern_folder);
     }
+
+    printf("Pattern folder initialized at: %s\n", dir.string().c_str());
 }
 
 void clear_pattern_folder(const std::string pattern_folder)
@@ -54,6 +56,28 @@ void clear_pattern_folder(const std::string pattern_folder)
     {
         throw std::runtime_error("Pattern folder does not exist: " + pattern_folder);
     }
+}
+
+int count_pattern_folder(const std::string &pattern_folder)
+{
+    namespace fs = std::filesystem;
+    int count = 0;
+
+    fs::path folder_path(pattern_folder);
+    if (!fs::exists(folder_path) || !fs::is_directory(folder_path))
+    {
+        return 0; // Folder does not exist or is not a directory
+    }
+
+    for (const auto &entry : fs::directory_iterator(folder_path))
+    {
+        if (fs::is_regular_file(entry.path()))
+        {
+            count++;
+        }
+    }
+
+    return count;
 }
 
 // use this function to read the labeling keys from the folder
@@ -1175,6 +1199,95 @@ void extend_candidate_patterns_backtrack_ooc_sql(sqlite3 *db,
     }
 
     uint32_t cand_pattern_size = read_table_length_db(db, cand_pattern_table_name);
+    printf("Candidate patterns size: %u\n", cand_pattern_size);
+}
+
+void extend_candidate_patterns_backtrack_ooc_folder(std::string cand_pattern_folder,
+                                                    std::string freq_pattern_folder,
+                                                    const uint32_t step,
+                                                    std::vector<Peregrine::SmallGraph> &unlabeled_patterns,
+                                                    std::vector<Peregrine::AnalyzedPattern> &unlabeled_analyzed_patterns,
+                                                    const bool extension_strategy,
+                                                    const std::unordered_set<uint64_t> &frequent_edges_hash,
+                                                    uint32_t batched_size = 10000)
+{
+    if (step == 1)
+    {
+        return;
+    }
+
+    assert(step > 1 && "Backtrack only works for step > 1");
+
+    clear_pattern_folder(cand_pattern_folder);
+
+    /* generate size - 1 unlabeled patterns*/
+    uint32_t prev_step = step - 1;
+    std::vector<Peregrine::SmallGraph> reduced_unlabeled_patterns = Peregrine::PatternGenerator::all(prev_step, false, false);
+    std::vector<Peregrine::AnalyzedPattern> reduced_analyzed_patterns(reduced_unlabeled_patterns.size());
+    for (size_t i = 0; i < reduced_unlabeled_patterns.size(); i++)
+    {
+        reduced_unlabeled_patterns[i].set_unlabeled_pattern_idx(i);
+        reduced_analyzed_patterns[i] = Peregrine::AnalyzedPattern(reduced_unlabeled_patterns[i]);
+    }
+
+    uint32_t freq_process_counter = 0;
+    uint32_t total_freq_patterns = count_pattern_folder(freq_pattern_folder);
+
+    printf("Total frequent patterns: %u\n", total_freq_patterns);
+
+    std::filesystem::directory_iterator dir_iter(freq_pattern_folder);
+    std::filesystem::directory_iterator end_iter;
+
+    while (freq_process_counter < total_freq_patterns)
+    {
+        std::vector<Peregrine::SmallGraph> batched_freq_patterns;
+        read_labeling_keys_to_patterns_folder(batched_freq_patterns,
+                                              reduced_unlabeled_patterns,
+                                              dir_iter,
+                                              end_iter,
+                                              batched_size);
+
+        freq_process_counter += batched_freq_patterns.size();
+
+        std::vector<Peregrine::SmallGraph> extended_freq_patterns = Peregrine::PatternGenerator::extend(batched_freq_patterns, extension_strategy, false, frequent_edges_hash);
+
+        uint32_t prof_batch_cand_size = 0;
+
+        for (auto &fp : extended_freq_patterns)
+        {
+            fp.set_labelling(Peregrine::Graph::LABELLED);
+            std::vector<uint32_t> fp_labeling_key = Peregrine::gen_unique_labeling_key(fp, unlabeled_patterns, unlabeled_analyzed_patterns);
+
+            if (!is_labeling_key_exists_folder(cand_pattern_folder, fp_labeling_key))
+            {
+                // new unique pattern not in the extended_freq_labeling_key
+                bool is_frequent = true;
+
+                std::vector<std::vector<uint32_t>> reduced_labeling_key = fp.gen_componment_subgraph_labeling_keys(reduced_unlabeled_patterns, reduced_analyzed_patterns);
+                for (auto &rlk : reduced_labeling_key)
+                {
+                    if (!is_labeling_key_exists_folder(freq_pattern_folder, rlk))
+                    {
+                        is_frequent = false;
+                        break;
+                    }
+                }
+
+                if (is_frequent)
+                {
+                    std::vector<std::vector<uint32_t>> labeling_keys;
+                    labeling_keys.push_back(fp_labeling_key);
+                    store_labeling_keys_folder(cand_pattern_folder, labeling_keys);
+                    prof_batch_cand_size++;
+                }
+            }
+        }
+
+        print_proc_mem("proc_mem after batch extension - ");
+        printf("batched output candidate_patterns size: %u\n", prof_batch_cand_size);
+    }
+
+    uint32_t cand_pattern_size = count_pattern_folder(cand_pattern_folder);
     printf("Candidate patterns size: %u\n", cand_pattern_size);
 }
 
