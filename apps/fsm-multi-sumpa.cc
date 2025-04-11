@@ -350,9 +350,9 @@ int main(int argc, char *argv[])
 
       auto t_mapping_end = utils::get_timestamp();
       a.pf_update_match_param(1, 1, (t_mapping_end - t_mapping_start));
-      labels.pop_back();
       labels.push_back(pattern_id);
       a.map_with_aut(labels, v_seq, aut_map_arr);
+      labels.pop_back();
 
       return true;
     };
@@ -578,7 +578,7 @@ int main(int argc, char *argv[])
                       ++perm_idxs[i];
 
                       if (perm_idxs[i] >= dg.all_labels_span(complete_match[i]).size()) {
-//                        perm_idxs[i] = 0;
+                          perm_idxs[i] = 0;
                       } else {
                           break;
                       }
