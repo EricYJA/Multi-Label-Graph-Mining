@@ -849,6 +849,157 @@ namespace Peregrine
     return result;
   }
 
+    template <
+            typename AggKeyT,
+            typename GivenAggValueT,
+            OnTheFlyOption OnTheFly,
+            StoppableOption Stoppable,
+            typename DataGraphT,
+            typename PF,
+            typename VF = decltype(default_viewer<GivenAggValueT>),
+            OutputOption Output = NONE>
+    ResultType<Output, VF, AggKeyT, GivenAggValueT>
+    match_abstract_sumpa(DataGraphT &&data_graph,
+                   const std::vector<SmallGraph> &patterns,
+                   const std::vector<SmallGraph> &original_patterns,
+                   uint32_t nworkers,
+                   PF &&process,
+                   std::vector<SmallGraph> &expanding_patterns,
+                   std::vector<uint32_t> &expanding_patterns_max_sup,
+                   VF viewer = default_viewer<GivenAggValueT>)
+    {
+        if (patterns.empty())
+        {
+            return {};
+        }
+
+        Context::pf_total_unlabeled_match_count = 0;
+        Context::pf_total_match_count = 0;
+        Context::pf_valid_match_count = 0;
+        Context::pf_total_unlabeled_match_time = 0;
+        Context::pf_max_unlabeled_match_time = 0;
+        Context::pf_total_match_time = 0;
+        Context::pf_max_match_time = 0;
+        Context::pf_local_total_MNI_count = 0;
+        Context::pf_local_total_MNI_size = 0;
+        Context::pf_local_max_MNI_count = 0;
+        Context::pf_local_max_MNI_size = 0;
+        Context::pf_local_thread_max_MNI_count = 0;
+        Context::pf_agg_mem_size = 0;
+
+        // automatically wrap trivial types so they have .reset() etc
+        constexpr bool should_be_wrapped = std::is_trivial<GivenAggValueT>::value;
+        using AggValueT = typename std::conditional<should_be_wrapped,
+                trivial_wrapper<GivenAggValueT>, GivenAggValueT>::type;
+        auto view = [&viewer](auto &&v)
+        {
+            if constexpr (should_be_wrapped)
+            {
+                return viewer(std::move(v.val));
+            }
+            else
+            {
+                return viewer(v);
+            }
+        };
+
+        if constexpr (std::is_same_v<std::decay_t<DataGraphT>, DataGraph>)
+        {
+            Context::data_graph = &data_graph;
+        }
+        else if constexpr (std::is_same_v<std::decay_t<DataGraphT>, DataGraph *>)
+        {
+            Context::data_graph = data_graph;
+        }
+        else
+        {
+            Context::data_graph = new DataGraph(data_graph);
+            utils::Log{} << "Finished reading datagraph: |V| = " << Context::data_graph->get_vertex_count()
+                         << " |E| = " << Context::data_graph->get_edge_count()
+                         << "\n";
+        }
+
+        ResultType<Output, VF, AggKeyT, GivenAggValueT> result;
+
+        // optimize AggKeyT == Pattern
+        if constexpr (std::is_same_v<AggKeyT, Pattern>)
+        {
+            Context::data_graph->set_known_labels(patterns);
+
+            std::vector<SmallGraph> single;
+            std::vector<SmallGraph> vector;
+            std::vector<SmallGraph> multi;
+
+            for (const auto &p : patterns)
+            {
+                Graph::Labelling l = p.get_labelling();
+                switch (l)
+                {
+                    case Graph::LABELLED:
+                    case Graph::UNLABELLED:
+                        // Eric: temporary fix for the multi
+                        // Always use multi as it would add new entries to the MNI table map
+                        multi.emplace_back(p);
+                        break;
+                    case Graph::PARTIALLY_LABELLED:
+                        vector.emplace_back(p);
+                        break;
+                    case Graph::DISCOVER_LABELS:
+                        multi.emplace_back(p);
+                        break;
+                }
+            }
+
+            DEBUG_PRINT("Single: %ld, Vector: %ld, Multi: %ld\n", single.size(), vector.size(), multi.size());
+
+            if (!single.empty() && std::is_integral_v<GivenAggValueT> && Stoppable == UNSTOPPABLE && OnTheFly == AT_THE_END)
+            {
+                utils::Log{}
+                        << "WARNING: If you are counting, Peregrine::count() is much faster!\n";
+            }
+
+            result = match_single<AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, single);
+            auto vector_result = match_vector<AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, vector);
+            auto multi_result = match_multi_abstract_sumpa<AggKeyT, AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, multi, expanding_patterns, expanding_patterns_max_sup, original_patterns);
+
+            assert(result.empty());
+            assert(vector_result.empty());
+            assert(!multi_result.empty());
+
+            INFO_PRINT("Match multi abstract finished: %ld\n", multi_result.size());
+
+            result.insert(result.end(), vector_result.begin(), vector_result.end());
+            result.insert(result.end(), multi_result.begin(), multi_result.end());
+
+            // return result;
+        }
+        else
+        {
+            result = match_multi_sumpa<AggKeyT, AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, patterns, original_patterns);
+        }
+
+        if constexpr (!std::is_same_v<std::decay_t<DataGraphT>, DataGraph> && !std::is_same_v<std::decay_t<DataGraphT>, DataGraph *>)
+        {
+            delete Context::data_graph;
+        }
+
+        std::cout << "total_unlabeled_match_count: " << Context::pf_total_unlabeled_match_count << "\n";
+        std::cout << "total_match_count: " << Context::pf_total_match_count << "\n";
+        std::cout << "valid_match_count: " << Context::pf_valid_match_count << "\n";
+        // std::cout << "total_unlabeled_match_time: " << Context::pf_total_unlabeled_match_time / 1e6 << "s " << "\n";
+        // std::cout << "max_unlabeled_match_time: " << Context::pf_max_unlabeled_match_time / 1e6 << "s " << "\n";
+        // std::cout << "total_match_time: " << Context::pf_total_match_time / 1e6 << "s " << "\n";
+        // std::cout << "max_match_time: " << Context::pf_max_match_time / 1e6 << "s " << "\n";
+        std::cout << "local_total_MNI_count: " << Context::pf_local_total_MNI_count << "\n";
+        std::cout << "local_total_MNI_size: " << Context::pf_local_total_MNI_size / 1e3 << " KB " << "\n";
+        std::cout << "local_max_MNI_count: " << Context::pf_local_max_MNI_count << "\n";
+        std::cout << "local_thread_max_MNI_count: " << Context::pf_local_thread_max_MNI_count << "\n";
+        std::cout << "local_max_MNI_size: " << Context::pf_local_max_MNI_size / 1e3 << " KB " << "\n";
+        std::cout << "agg_mem_size: " << Context::pf_agg_mem_size / 1e3 << " KB " << "\n";
+
+        return result;
+    }
+
   template <typename AggKeyT, typename AggValueT, OnTheFlyOption OnTheFly, StoppableOption Stoppable, OutputOption Output, typename PF, typename VF>
   ResultType<Output, VF, AggKeyT, AggValueT>
   match_multi(PF &&process, VF &&viewer, uint32_t nworkers, const std::vector<SmallGraph> &patterns)
@@ -1377,6 +1528,198 @@ namespace Peregrine
 
     return results;
   }
+
+  template <typename AggKeyT, typename AggValueT, OnTheFlyOption OnTheFly, StoppableOption Stoppable, OutputOption Output, typename PF, typename VF>
+  ResultType<Output, VF, AggKeyT, AggValueT>
+  match_multi_abstract_sumpa(PF &&process, VF &&viewer, uint32_t nworkers, const std::vector<SmallGraph> &patterns, std::vector<SmallGraph> &expanding_patterns, std::vector<uint32_t> &expanding_patterns_max_sup, const std::vector<SmallGraph> &original_patterns)
+    {
+        ResultType<Output, VF, AggKeyT, AggValueT> results;
+
+        if (patterns.empty())
+            return results;
+
+        // initialize
+        Barrier barrier(nworkers);
+        std::vector<std::jthread> pool;
+        DataGraph *dg(Context::data_graph);
+        dg->set_rbi(patterns.front());
+
+        Context::current_pattern = std::make_shared<AnalyzedPattern>(AnalyzedPattern(dg->rbi));
+
+        DEBUG_PRINT("Check automorphism mapping: %s, size: %d\n", utils::vec_to_string(Context::current_pattern->aut_map).c_str(), Context::current_pattern->nautsets);
+
+        MapAggregator<AggKeyT, AggValueT, OnTheFly, Stoppable, decltype(viewer), Output> aggregator(nworkers, viewer);
+
+        for (uint32_t i = 0; i < nworkers; ++i)
+        {
+            pool.emplace_back(map_worker<
+                                      AggKeyT,
+                                      AggValueT,
+                                      OnTheFly,
+                                      Stoppable,
+                                      decltype(aggregator),
+                                      PF,
+                                      Output>,
+                              i,
+                              dg,
+                              std::ref(barrier),
+                              std::ref(aggregator),
+                              std::ref(process));
+        }
+
+        std::thread agg_thread;
+        if constexpr (OnTheFly == ON_THE_FLY)
+        {
+            agg_thread = std::thread(aggregator_thread<decltype(aggregator)>, std::ref(barrier), std::ref(aggregator));
+        }
+
+        // make sure the threads are all running
+        barrier.join();
+
+        auto t1 = utils::get_timestamp();
+        for (const auto &p : patterns)
+        {
+
+            INFO_PRINT("Pattern matching: %s\n", p.to_string().c_str());
+            // reset state
+            Context::task_ctr = 0;
+
+            // set new pattern
+            dg->set_rbi(p);
+            Context::current_pattern = std::make_shared<AnalyzedPattern>(AnalyzedPattern(dg->rbi));
+            // prepare handles for the next pattern
+            aggregator.reset();
+
+            // begin matching
+            barrier.release();
+
+            // sleep until matching finished
+            bool called_stop = barrier.join();
+
+
+            if (called_stop)
+            {
+                // cancel
+                barrier.finish();
+                for (auto &th : pool)
+                {
+                    // pthread_cancel(th.native_handle());
+                    th.request_stop();
+                }
+
+                // wait for them all to end
+                for (auto &th : pool)
+                {
+                    th.join();
+                }
+
+                pool.clear();
+                barrier.reset();
+
+                // don't need to get thread-local values before killing threads, since
+                // their lifetime is separate from the threads;
+                // however we do need to extract results before restarting the workers,
+                // which will register new handles.
+                aggregator.get_result();
+
+                // before restarting workers, delete old handles
+                for (auto handle : aggregator.handles)
+                    delete handle;
+
+                // restart workers
+                for (uint32_t i = 0; i < nworkers; ++i)
+                {
+                    pool.emplace_back(map_worker<
+                                              AggKeyT,
+                                              AggValueT,
+                                              OnTheFly,
+                                              Stoppable,
+                                              decltype(aggregator),
+                                              PF,
+                                              Output>,
+                                      i,
+                                      dg,
+                                      std::ref(barrier),
+                                      std::ref(aggregator),
+                                      std::ref(process));
+                }
+
+                barrier.join();
+            }
+            else
+            {
+                aggregator.get_result();
+            }
+
+            print_proc_mem("proc_mem after batched matching - ");
+
+            INFO_PRINT("Pattern matching multi finished: %s, result: %ld\n", p.to_string().c_str(), aggregator.latest_result.size());
+
+            uint32_t max_sup = 0;
+            for (auto &[k, v] : aggregator.latest_result)
+            {
+                std::vector<uint32_t> new_k = k;
+                uint32_t pattern_index = new_k.back();
+                new_k.pop_back();
+                if constexpr (std::is_same_v<AggKeyT, Pattern>)
+                {
+                    if constexpr (Output == DISK)
+                    {
+                        results.emplace_back(SmallGraph(original_patterns[pattern_index], new_k), v, OutputManager<DISK>::get_path());
+                    }
+                    else
+                    {
+                        results.emplace_back(SmallGraph(original_patterns[pattern_index], new_k), v);
+                    }
+                }
+                else
+                {
+                    results.emplace_back(new_k, v);
+                }
+
+                uint32_t curr_sup = v;
+                max_sup = std::max(max_sup, curr_sup);
+            }
+
+            // record the unlabeled patterns we need to expand from abstract labels to real labels
+            if (aggregator.latest_result.size() > 0)
+            {
+                expanding_patterns.push_back(p);
+                expanding_patterns_max_sup.push_back(max_sup);
+            }
+
+            Context::pf_total_unlabeled_match_count += aggregator.pf_total_unlabeled_match_count;
+            Context::pf_total_match_count += aggregator.pf_total_match_count;
+            Context::pf_valid_match_count += aggregator.pf_valid_match_count;
+            Context::pf_total_unlabeled_match_time += aggregator.pf_total_unlabeled_match_time;
+            Context::pf_max_unlabeled_match_time = std::max(Context::pf_max_unlabeled_match_time, aggregator.pf_max_unlabeled_match_time);
+            Context::pf_total_match_time += aggregator.pf_total_match_time;
+            Context::pf_max_match_time = std::max(Context::pf_max_match_time, aggregator.pf_max_match_time);
+            Context::pf_local_total_MNI_count += aggregator.pf_local_total_MNI_count;
+            Context::pf_local_total_MNI_size += aggregator.pf_local_total_MNI_size;
+            Context::pf_local_max_MNI_count = std::max(Context::pf_local_max_MNI_count, aggregator.pf_local_total_MNI_count);
+            Context::pf_local_thread_max_MNI_count = std::max(Context::pf_local_thread_max_MNI_count, aggregator.pf_local_thread_max_MNI_count);
+            Context::pf_local_max_MNI_size = std::max(Context::pf_local_max_MNI_size, aggregator.pf_local_total_MNI_size);
+            Context::pf_agg_mem_size += aggregator.pf_agg_mem_size;
+        }
+        auto t2 = utils::get_timestamp();
+
+        barrier.finish();
+        for (auto &th : pool)
+        {
+            th.join();
+        }
+
+        if constexpr (OnTheFly == ON_THE_FLY)
+        {
+            agg_thread.join();
+        }
+
+        utils::Log{} << "-------" << "\n";
+        utils::Log{} << "ENGINE: match_multi_abstract finished after " << (t2 - t1) / 1e6 << "s" << "\n";
+
+        return results;
+    }
 
   template <typename AggValueT, OnTheFlyOption OnTheFly, StoppableOption Stoppable, OutputOption Output, typename PF, typename VF>
   ResultType<Output, VF, Pattern, AggValueT>
