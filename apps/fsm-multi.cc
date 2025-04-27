@@ -344,6 +344,7 @@ int main(int argc, char *argv[])
       auto t_mapping_end = utils::get_timestamp();
       a.pf_update_match_param(1, 1, (t_mapping_end - t_mapping_start));
 
+      labels.push_back(0);
       a.map_with_aut(labels, v_seq, aut_map_arr);
 
       return true;

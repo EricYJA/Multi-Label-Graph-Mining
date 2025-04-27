@@ -83,6 +83,7 @@ int count_pattern_folder(const std::string &pattern_folder)
 // use this function to read the labeling keys from the folder
 // the labeling keys are stored in the folder with the file name as the key
 void read_labeling_keys_to_patterns_folder(std::vector<Peregrine::SmallGraph> &patterns,
+                                           std::vector<std::vector<uint32_t>> &pattern_labeling_keys,
                                            const std::vector<Peregrine::SmallGraph> &unlabeled_patterns,
                                            std::filesystem::directory_iterator &dir_iter, // Pass iterator as a parameter
                                            const std::filesystem::directory_iterator &end_iter,
@@ -125,12 +126,14 @@ void read_labeling_keys_to_patterns_folder(std::vector<Peregrine::SmallGraph> &p
             {
                 // The last element is the index into the unlabeled_patterns vector
                 uint32_t unlabeled_pattern_idx = key.back();
-                key.pop_back();
 
                 // Verify the index is valid
                 if (unlabeled_pattern_idx < unlabeled_patterns.size())
                 {
+                    pattern_labeling_keys.push_back(key);
+
                     // Reconstruct the pattern using the corresponding unlabeled pattern and the labeling key
+                    key.pop_back();
                     patterns.push_back(Peregrine::SmallGraph(unlabeled_patterns[unlabeled_pattern_idx], key));
                     count++;
                 }
@@ -1241,7 +1244,9 @@ void extend_candidate_patterns_backtrack_ooc_folder(std::string cand_pattern_fol
     while (freq_process_counter < total_freq_patterns)
     {
         std::vector<Peregrine::SmallGraph> batched_freq_patterns;
+        std::vector<std::vector<uint32_t>> batched_freq_labeling_keys;
         read_labeling_keys_to_patterns_folder(batched_freq_patterns,
+                                              batched_freq_labeling_keys,
                                               reduced_unlabeled_patterns,
                                               dir_iter,
                                               end_iter,

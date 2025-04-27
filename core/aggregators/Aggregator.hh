@@ -65,6 +65,7 @@ namespace Peregrine
     }
 
     std::unordered_map<AggKeyT, AggValueT> global;
+    std::unordered_map<AggKeyT, AggValueT> mtx_global;
     std::vector<std::atomic<MapAggItem<AggKeyT, AggValueT>>> values;
     std::vector<AggHandle *> handles;
     std::atomic<flag_t> flag;
@@ -84,8 +85,19 @@ namespace Peregrine
     uint64_t pf_agg_mem_size;
     uint64_t agg_handle_size_sum;
 
-    // Add a mutex for thread safety when merging to the global map.
-    std::mutex global_mutex;
+    // Per-key mutex map
+    std::unordered_map<AggKeyT, std::unique_ptr<std::mutex>> key_mutexes;
+
+    // Initialize both the global map and the per-key mutexes
+    void mtx_init_global_map(std::vector<AggKeyT> &keys)
+    {
+      printf("========== Initializing mtx_global map with %lu keys\n", keys.size());
+      for (const auto &key : keys)
+      {
+        mtx_global.emplace(key, AggValueT());
+        key_mutexes.emplace(key, std::make_unique<std::mutex>());
+      }
+    }
 
     uint64_t get_mem_usage()
     {
@@ -131,17 +143,6 @@ namespace Peregrine
     void set_fresh(uint32_t id)
     {
       values[id].store({values[id].load().v, true});
-    }
-
-    // New function to merge a handle's local curr map into the global map safely.
-    void merge_handle(MapAggHandle<AggKeyT, AggValueT, onthefly, stoppable, ViewFunc, Output> *handle)
-    {
-      std::lock_guard<std::mutex> lock(global_mutex);
-      for (const auto &[key, value] : handle->curr)
-      {
-        global[key] += value;
-        latest_result[key] = viewer(global[key]);
-      }
     }
 
     void get_result()
@@ -204,6 +205,14 @@ namespace Peregrine
           }
           val.store({map, false});
         }
+      }
+    }
+
+    void update_latest_result_from_mtx_global()
+    {
+      for (auto &[i, v] : mtx_global)
+      {
+        latest_result[i] = viewer(v);
       }
     }
 
@@ -307,39 +316,53 @@ namespace Peregrine
     void map(const auto &k, const auto &v)
     {
       curr[k] += v;
-      /* active sync with main map, disabled for now*/
-      // if (curr.size() >= LOCAL_THRESHOLD)
-      // {
-      //   agg->merge_handle(this);
-      //   curr.clear();
-      //   other.clear();
-      // }
     }
 
     // Eric: workaround to include the automorphism mapping into the MNI table aggregation
     void map_with_aut(const auto &k, const auto &v, const auto &aut)
     {
       curr[k].add(v, aut);
-      /* active sync with main map, disabled for now*/
-      // if (curr.size() >= LOCAL_THRESHOLD)
-      // {
-      //   agg->merge_handle(this);
-      //   curr.clear();
-      //   other.clear();
-      // }
     }
 
     // Eric: test workaround to fill the MNI table
     void map_with_all(const auto &k, const auto &v, const auto &aut, const uint32_t all_size)
     {
       curr[k].add_all(v, aut, all_size);
-      /* active sync with main map, disabled for now*/
-      // if (curr.size() >= LOCAL_THRESHOLD)
-      // {
-      //   agg->merge_handle(this);
-      //   curr.clear();
-      //   other.clear();
-      // }
+    }
+
+    // Thread-safe update into mtx_global with per-key locking
+    void mtx_global_map_with_aut(const auto &k,
+                                 const auto &v,
+                                 const auto &aut)
+    {
+      auto it = agg->mtx_global.find(k);
+      if (it == agg->mtx_global.end()){
+        printf("mtx_global map size: %lu\n", agg->mtx_global.size());
+        printf("k: %s\n", utils::vec_to_string(k).c_str());
+        throw std::runtime_error("Error: key not found in mtx_global map");
+        // return;
+      }
+        
+      auto &global_val = it->second;
+      assert(v.size() == aut.size());
+
+      // Obtain the mutex for this key
+      auto it_m = agg->key_mutexes.find(k);
+      if (it_m == agg->key_mutexes.end())
+        throw std::runtime_error("Key missing in key_mutexes");
+      auto &mtx_ptr = it_m->second;
+
+      for (uint32_t i = 0; i < v.size(); ++i)
+      {
+        // optimistic check without locking
+        if (global_val.peek_col(aut[i], v[i]))
+          continue;
+
+        // only lock around the add_col call
+        std::lock_guard<std::mutex> guard(*mtx_ptr);
+        if (!global_val.peek_col(aut[i], v[i]))
+          global_val.add_col(aut[i], v[i]);
+      }
     }
 
     void pf_update_match_param(uint32_t match_count, uint32_t valid_match_count, utils::timestamp_t match_time)

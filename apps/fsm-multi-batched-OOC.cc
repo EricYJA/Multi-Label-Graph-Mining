@@ -251,51 +251,42 @@ int main(int argc, char *argv[])
         std::vector<uint32_t> labels_copy = labels;
         std::vector<uint32_t> v_seq_copy = v_seq;
 
-        if (Peregrine::Context::current_pattern->is_clique() || step == 1)
+        if (step == 1)
         {
-          // handle one edge case and clique(#v > 2) case
+          uint32_t max_edge_labels = std::max(labels[0], labels[1]);
+          uint32_t min_edge_labels = std::min(labels[0], labels[1]);
+          uint32_t min_label_v = INVALID32;
+          uint32_t max_label_v = INVALID32;
 
-          std::vector<std::pair<uint32_t, uint32_t>> paired(labels.size());
-          for (size_t i = 0; i < labels.size(); ++i)
+          if (min_edge_labels != labels[0] || max_edge_labels != labels[1])
           {
-            paired[i] = {labels[i], v_seq_copy[i]};
-          }
-          std::sort(paired.begin(), paired.end());
-          for (size_t i = 0; i < paired.size(); ++i)
-          {
-            labels[i] = paired[i].first;
-            v_seq[i] = paired[i].second;
-          }
-
-          std::vector<uint32_t> candidate_pattern_key = labels;
-          candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
-
-          if (step != 1 && candidate_pattern_labeling_map.find(candidate_pattern_key) == candidate_pattern_labeling_map.end())
-          {
-            auto t_mapping_end = utils::get_timestamp();
-            a.pf_update_match_param(1, 0, (t_mapping_end - t_mapping_start));
-            return false;
-          }
-
-          if (step == 1)
-          {
-            // handle oen edge case with no candidate checking
-            assert(labels[0] <= labels[1]);
-            if (labels[0] == labels[1])
-            {
-              aut_map_arr = {0, 0};
-            }
-            else
-            {
-              aut_map_arr = {0, 1};
-            }
-
-            assert(aut_map_arr.size() == 2);
+            // min label is not index 0 meanning a swap is needed
+            min_label_v = v_seq[1];
+            max_label_v = v_seq[0];
           }
           else
           {
-            aut_map_arr = candidate_pattern_labeling_map[candidate_pattern_key].aut_map;
+            // min label is index 0
+            min_label_v = v_seq[0];
+            max_label_v = v_seq[1];
           }
+
+          v_seq[0] = min_label_v;
+          v_seq[1] = max_label_v;
+
+          labels[0] = min_edge_labels;
+          labels[1] = max_edge_labels;
+
+          if (labels[0] == labels[1])
+          {
+            aut_map_arr = {0, 0};
+          }
+          else
+          {
+            aut_map_arr = {0, 1};
+          }
+
+          assert(aut_map_arr.size() == 2);
         }
         else
         {
@@ -344,9 +335,6 @@ int main(int argc, char *argv[])
         a.pf_update_match_param(1, 1, (t_mapping_end - t_mapping_start));
 
         a.map_with_aut(labels, v_seq, aut_map_arr);
-
-        // for microbenchmark testing only
-        // a.map_with_all(labels, v_seq, aut_map_arr, dg.get_vertex_count());
 
         return true;
       };

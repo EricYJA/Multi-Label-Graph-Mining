@@ -1732,7 +1732,36 @@ namespace Peregrine
           // if (labelling_type() == Graph::UNLABELLED) {
             // only the unlabeled case need to do canonical labeling generation
           auto aut_label_mappings = PO::getAutomorphisms(bliss_qg);
-          DEBUG_PRINT("Integrate Automorphism group size: %lu\n", aut_label_mappings.size());
+          
+          if (is_clique() && aut_label_mappings.size() == 0)
+          {
+            printf("current graph: %s\n", query_graph.to_string().c_str());
+            printf("aut_label_mappings size: %lu\n", aut_label_mappings.size());
+
+            // populate all possible automorphisms for cliques
+            for (uint32_t i = 0; i < query_graph.num_vertices(); ++i)
+            {
+              std::vector<uint32_t> aut_mapping(query_graph.num_vertices());
+              for (uint32_t j = 0; j < query_graph.num_vertices(); ++j)
+              {
+                aut_mapping[j] = (i + j) % query_graph.num_vertices();
+              }
+              aut_label_mappings.push_back(aut_mapping);
+            }
+
+            //print all aut_mappings
+            printf("All automorphisms for clique:\n");
+            for (const auto &mapping : aut_label_mappings)
+            {
+              for (const auto &v : mapping)
+              {
+                printf("%u ", v);
+              }
+              printf("\n");
+            }
+            printf("\n");
+            
+          }
 
           aut_unlabeled_mappings = aut_label_mappings;
           aut_sorted_v = sorted_v;

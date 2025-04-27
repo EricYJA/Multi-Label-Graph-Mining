@@ -167,6 +167,41 @@
 # sleep 2
 # bash run.sh bin/fsm-multi-batched-OOC-db data/fb-3980_v_30_15_uni/ 3 0 16
 # sleep 2
-bash run.sh bin/fsm-multi-batched-OOC-db data/fb-3980_v_30_20_uni/ 2 0 16
-sleep 2
-bash run.sh bin/fsm-multi-batched-OOC-db data/fb-3980_v_30_25_uni/ 2 0 16
+# bash run.sh bin/fsm-multi-batched-OOC-db data/fb-3980_v_30_20_uni/ 2 0 16
+# sleep 2
+# bash run.sh bin/fsm-multi-batched-OOC-db data/fb-3980_v_30_25_uni/ 2 0 16
+
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/test-small_v_30_15_uni/ 3 0 16 100 1000 
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/test-small_v_30_15_uni/ 3 0 16 200 2000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/test-small_v_30_15_uni/ 3 0 16 300 3000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/test-small_v_30_15_uni/ 3 0 16 400 4000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/test-small_v_30_15_uni/ 3 0 16 500 5000
+
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_10_uni/ 3 0 16 100 1000 
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_10_uni/ 3 0 16 200 2000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_10_uni/ 3 0 16 300 3000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_10_uni/ 3 0 16 400 4000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_10_uni/ 3 0 16 500 5000
+
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/test-small_v_30_5_uni/ 3 0 1 100 1000 
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/test-small_v_30_10_uni/ 3 0 1 100 1000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/test-small_v_30_15_uni/ 3 0 1 100 1000
+
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_5_uni/ 3 3 16 100 1000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_10_uni/ 3 0 1 100 1000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_15_uni/ 3 0 1 100 1000
+
+
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_e_normalized.txt /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_v_30_5_uni_normalized.txt data/citeseer_v_30_5_uni is_multi
+
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_e_normalized.txt /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_v_30_10_uni_normalized.txt data/citeseer_v_30_10_uni is_multi
+
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_e_normalized.txt /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_v_30_15_uni_normalized.txt data/citeseer_v_30_15_uni is_multi
+
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/citeseer_v_30_5_uni/ 3 0 16 100 1000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/citeseer_v_30_10_uni/ 3 0 16 100 1000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/citeseer_v_30_15_uni/ 3 0 16 100 1000
+
+
+bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_5_uni/ 4 10 16 100 1000
+bash run.sh bin/fsm-multi-sumpa data/fb-3980_v_30_5_uni/ 4 10 16

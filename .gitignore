@@ -5,7 +5,7 @@ bin/*
 !bin/.gitkeep
 
 data/*
-!data/citeseer/
+!data/citeseer*
 !data/tests/
 !data/selected-multi/
 !data/fb-3980*

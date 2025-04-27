@@ -203,6 +203,12 @@ int main(int argc, char *argv[])
       unlabeled_analyzed_patterns[i] = Peregrine::AnalyzedPattern(p);
     }
 
+    Peregrine::PatternAnalyzer pa(unlabeled_patterns);
+    pa.extract_scs();
+    pa.calculate_cost();
+    pa.group_scs_patterns();
+    Peregrine::PatternsMatchingScheme ps_m_scheme = pa.create_patterns_matching_scheme();
+
     /* ---------- Get Candidate Patterns ---------- */
     // extend_candidate_patterns_labeling_key(candidate_patterns,
     //                                        freq_patterns,
@@ -241,62 +247,53 @@ int main(int argc, char *argv[])
     ul_expanding_patterns_max_sup.clear();
 
     // for filtering the labeling permutation
-    const auto multi_label_opt_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
+    const auto multi_label_opt_mapping = [&](auto &&a, auto &&cm_mapping, uint32_t pattern_id, std::vector<uint32_t> &labels)
     {
       auto t_mapping_start = utils::get_timestamp();
 
-      std::vector v_seq = std::move(cm.mapping);
+      std::vector v_seq = std::move(cm_mapping);
 
       std::vector<uint32_t> aut_map_arr;
 
       std::vector<uint32_t> labels_copy = labels;
       std::vector<uint32_t> v_seq_copy = v_seq;
 
-      if (Peregrine::Context::current_pattern->is_clique() || step == 1)
+      if (step == 1)
       {
-        // handle one edge case and clique(#v > 2) case
+        uint32_t max_edge_labels = std::max(labels[0], labels[1]);
+        uint32_t min_edge_labels = std::min(labels[0], labels[1]);
+        uint32_t min_label_v = INVALID32;
+        uint32_t max_label_v = INVALID32;
 
-        std::vector<std::pair<uint32_t, uint32_t>> paired(labels.size());
-        for (size_t i = 0; i < labels.size(); ++i)
+        if (min_edge_labels != labels[0] || max_edge_labels != labels[1])
         {
-          paired[i] = {labels[i], v_seq_copy[i]};
-        }
-        std::sort(paired.begin(), paired.end());
-        for (size_t i = 0; i < paired.size(); ++i)
-        {
-          labels[i] = paired[i].first;
-          v_seq[i] = paired[i].second;
-        }
-
-        std::vector<uint32_t> candidate_pattern_key = labels;
-        candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
-
-        if (step != 1 && candidate_pattern_labeling_map.find(candidate_pattern_key) == candidate_pattern_labeling_map.end())
-        {
-          auto t_mapping_end = utils::get_timestamp();
-          a.pf_update_match_param(1, 0, (t_mapping_end - t_mapping_start));
-          return false;
-        }
-
-        if (step == 1)
-        {
-          // handle oen edge case with no candidate checking
-          assert(labels[0] <= labels[1]);
-          if (labels[0] == labels[1])
-          {
-            aut_map_arr = {0, 0};
-          }
-          else
-          {
-            aut_map_arr = {0, 1};
-          }
-
-          assert(aut_map_arr.size() == 2);
+          // min label is not index 0 meanning a swap is needed
+          min_label_v = v_seq[1];
+          max_label_v = v_seq[0];
         }
         else
         {
-          aut_map_arr = candidate_pattern_labeling_map[candidate_pattern_key].aut_map;
+          // min label is index 0
+          min_label_v = v_seq[0];
+          max_label_v = v_seq[1];
         }
+
+        v_seq[0] = min_label_v;
+        v_seq[1] = max_label_v;
+
+        labels[0] = min_edge_labels;
+        labels[1] = max_edge_labels;
+
+        if (labels[0] == labels[1])
+        {
+          aut_map_arr = {0, 0};
+        }
+        else
+        {
+          aut_map_arr = {0, 1};
+        }
+
+        assert(aut_map_arr.size() == 2);
       }
       else
       {
@@ -304,7 +301,7 @@ int main(int argc, char *argv[])
         assert(step != 1);
 
         std::vector<uint32_t> raw_candidate_pattern_key = labels;
-        raw_candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
+        raw_candidate_pattern_key.push_back(pattern_id);
 
         // INFO_PRINT("raw_candidate_pattern_key: %s\n", utils::vec_to_string(raw_candidate_pattern_key).c_str());
 
@@ -324,7 +321,7 @@ int main(int argc, char *argv[])
         }
 
         std::vector<uint32_t> candidate_pattern_key = labels;
-        candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
+        candidate_pattern_key.push_back(pattern_id);
 
         // INFO_PRINT("candidate_pattern_key: %s\n", utils::vec_to_string(candidate_pattern_key).c_str());
 
@@ -339,14 +336,235 @@ int main(int argc, char *argv[])
         aut_map_arr = candidate_pattern_labeling_map[candidate_pattern_key].aut_map;
       }
 
-      assert(aut_map_arr.size() == cm.mapping.size());
+      assert(aut_map_arr.size() == cm_mapping.size());
 
       auto t_mapping_end = utils::get_timestamp();
       a.pf_update_match_param(1, 1, (t_mapping_end - t_mapping_start));
-
+      labels.push_back(pattern_id);
       a.map_with_aut(labels, v_seq, aut_map_arr);
+      labels.pop_back();
 
       return true;
+    };
+
+    // extend reduced pattern match to original pattern match
+    const auto sumpa_complete_match_extension = [&](auto &&cm)
+    {
+      std::unordered_map<uint32_t, std::unordered_set<std::vector<uint32_t>>> cms_mapping;
+
+      // SumPA scheme driven matching TODO: better way to get hash? (by reusing?)
+      uint64_t current_hash = Peregrine::Context::current_pattern->query_graph.bliss_hash();
+
+      if (ps_m_scheme.schemes.find(current_hash) == ps_m_scheme.schemes.end())
+      {
+        DEBUG_PRINT("-----------------WARNING: hash not found in schemes: ------------------\n");
+        return cms_mapping;
+      }
+
+      // check if the pattern is a reduced pattern or not
+      if (!ps_m_scheme.schemes[current_hash].patterns_properties.begin()->second.nscs_bitmap.empty())
+      {
+
+        std::unordered_set<uint32_t> n_cs;
+        std::unordered_map<uint32_t, uint32_t> cs;
+        for (uint32_t i = 0; i < cm.mapping.size(); i++)
+        {
+          cs[cm.mapping[i]] = i;
+        }
+        for (uint32_t i = 0; i < cm.mapping.size(); i++)
+        {
+          auto adj = dg.get_adj(cm.mapping[i]);
+          for (uint32_t j = 0; j < adj.length; ++j)
+          {
+            if (cs.find(adj.ptr[j]) == cs.end())
+            {
+              n_cs.insert(adj.ptr[j]);
+            }
+          }
+        }
+        std::string original_cs_str;
+        for (auto v : cs)
+        {
+          original_cs_str += std::to_string(dg.original_id(v.first)) + ":" + std::to_string(v.second) + " ";
+        }
+
+        std::string original_ncs_str;
+        for (auto v : n_cs)
+        {
+          original_ncs_str += std::to_string(dg.original_id(v)) + " ";
+        }
+
+        std::unordered_map<std::string, std::vector<uint32_t>> dg_nscs_bitmap;
+        for (uint32_t n_cs_v : n_cs)
+        {
+          std::string bits(cm.mapping.size(), '0');
+          auto adj = dg.get_adj(n_cs_v);
+          for (uint32_t j = 0; j < adj.length; ++j)
+          {
+            if (cs.find(adj.ptr[j]) != cs.end())
+            {
+              bits[cs[adj.ptr[j]]] = '1';
+            }
+          }
+
+          // Function to generate all combinations where we flip '1' to '0' and exclude '000'
+          auto generateBitsCombinations = [&](const std::string &bs)
+          {
+            std::vector<std::string> cbs;
+            cbs.push_back(bs);
+            int n = bs.size();
+
+            for (int mask = 0; mask < (1 << n); ++mask)
+            {
+              std::string combination = bs;
+
+              for (int i = 0; i < n; ++i)
+              {
+                if (mask & (1 << i))
+                {
+                  combination[i] = '0';
+                }
+              }
+
+              if (combination != std::string(n, '0') && combination != bs)
+              {
+                cbs.push_back(combination);
+              }
+            }
+            return cbs;
+          };
+
+          std::vector<std::string> cbs = generateBitsCombinations(bits);
+          for (std::string bs : cbs)
+          {
+            dg_nscs_bitmap[bs].push_back(n_cs_v);
+          }
+        }
+        for (auto &[pattern_id, pattern_properties] : ps_m_scheme.schemes[current_hash].patterns_properties)
+        {
+          bool pattern_exists = true;
+          for (auto &[bits, count] : pattern_properties.nscs_bitmap)
+          {
+            if (dg_nscs_bitmap.find(bits) != dg_nscs_bitmap.end())
+            {
+              if (count.size() > dg_nscs_bitmap[bits].size())
+              {
+                pattern_exists = false;
+                break;
+              }
+            }
+            else
+            {
+              pattern_exists = false;
+              break;
+            }
+          }
+          if (pattern_exists)
+          {
+            std::function<void(const std::vector<uint32_t> &, uint32_t, uint32_t, std::vector<uint32_t> &, std::vector<std::vector<uint32_t>> &)> combine;
+            combine = [&](const std::vector<uint32_t> &vec, uint32_t r, uint32_t start, std::vector<uint32_t> &current, std::vector<std::vector<uint32_t>> &results)
+            {
+              if (current.size() == r)
+              {
+                results.push_back(current);
+                return;
+              }
+              for (uint32_t i = start; i <= vec.size() - (r - current.size()); ++i)
+              {
+                current.push_back(vec[i]);
+                combine(vec, r, i + 1, current, results);
+                current.pop_back();
+              }
+            };
+
+            std::function<void(const std::vector<std::vector<uint32_t>> &, const std::vector<uint32_t> &, std::vector<std::vector<uint32_t>> &, std::vector<uint32_t> &, std::unordered_set<uint32_t> &, uint32_t)> generateCombinations;
+            generateCombinations = [&](const std::vector<std::vector<uint32_t>> &A, const std::vector<uint32_t> &R, std::vector<std::vector<uint32_t>> &result, std::vector<uint32_t> &current, std::unordered_set<uint32_t> &used, uint32_t index)
+            {
+              if (index == A.size())
+              {
+                result.push_back(current);
+                return;
+              }
+
+              std::vector<std::vector<uint32_t>> combinations;
+              std::vector<uint32_t> temp;
+              combine(A[index], R[index], 0, temp, combinations);
+
+              for (const auto &comb : combinations)
+              {
+                bool valid = true;
+                for (int num : comb)
+                {
+                  if (used.find(num) != used.end())
+                  {
+                    valid = false;
+                    break;
+                  }
+                }
+                if (valid)
+                {
+                  for (int num : comb)
+                  {
+                    current.push_back(num);
+                    used.insert(num);
+                  }
+                  generateCombinations(A, R, result, current, used, index + 1);
+                  for (int num : comb)
+                  {
+                    current.pop_back();
+                    used.erase(num);
+                  }
+                }
+              }
+            };
+
+            std::vector<std::vector<uint32_t>> A;
+            std::vector<std::vector<uint32_t>> R;
+            std::vector<uint32_t> R_sizes;
+            for (auto &[bits, n_cs_vs] : pattern_properties.nscs_bitmap)
+            {
+              A.push_back(dg_nscs_bitmap[bits]);
+              R.push_back(n_cs_vs);
+              R_sizes.push_back(n_cs_vs.size());
+            }
+
+            std::vector<std::vector<uint32_t>> combinations;
+            std::vector<uint32_t> current;
+            std::unordered_set<uint32_t> used;
+            generateCombinations(A, R_sizes, combinations, current, used, 0);
+
+            std::vector<uint32_t> cm_mapping(unlabeled_patterns[pattern_id].num_vertices());
+            for (auto &[canon_index, original_index] : pattern_properties.original_indexes)
+            {
+              cm_mapping[original_index - 1] = cm.mapping[canon_index - 1];
+            }
+            for (auto &comb : combinations)
+            {
+              std::vector<uint32_t> c_cm_mapping = cm_mapping;
+              for (uint32_t i = 0; i < R.size(); i++)
+              {
+                for (uint32_t j = 0; j < R[i].size(); j++)
+                {
+                  if (i == 0)
+                  {
+                    c_cm_mapping[R[i][j] - 1] = comb[j];
+                  }
+                  else
+                  {
+                    c_cm_mapping[R[i][j] - 1] = comb[R[i - 1].size() + j];
+                  }
+                }
+              }
+              cms_mapping[pattern_id].insert(c_cm_mapping);
+            }
+          }
+        }
+      }
+      else
+      {
+        cms_mapping[ps_m_scheme.schemes[current_hash].patterns_properties.begin()->first].insert(cm.mapping);
+      }
+      return cms_mapping;
     };
 
     // generation the permutaions for the multi-labels
@@ -354,54 +572,64 @@ int main(int argc, char *argv[])
     {
       auto t_process_start = utils::get_timestamp();
 
-      const uint32_t n = static_cast<uint32_t>(cm.mapping.size());
+      std::unordered_map<uint32_t, std::unordered_set<std::vector<uint32_t>>> cms_mapping = sumpa_complete_match_extension(cm);
 
-      uint32_t num_perm = 1;
-      for (uint32_t i = 0; i < n; ++i)
-      {
-        num_perm *= dg.all_labels_span(cm.mapping[i]).size();
-      }
-
-      std::string mapping_str = "";
-      for (uint32_t i = 0; i < n; ++i)
-      {
-        mapping_str += std::to_string(cm.mapping[i]) + " ";
-      }
-
-      // printf("===== Unlabeled Match: %s =====\n", mapping_str.c_str());
-      // printf("num_perm: %u\n", num_perm);
-
-      std::vector<uint32_t> perm_idxs(n, 0);
-      std::vector<uint32_t> current_labels(n, 0);
-
-      uint32_t num_perm_count = 0;
-
-      while (num_perm_count < num_perm)
+      for (auto &[pattern_id, cms] : cms_mapping)
       {
 
-        // 3a. Build the current label assignment
-        for (uint32_t i = 0; i < n; ++i)
+        for (auto &complete_match : cms)
         {
-          current_labels[i] = dg.all_labels_span(cm.mapping[i])[perm_idxs[i]];
-        }
 
-        multi_label_opt_mapping(a, cm, current_labels);
+          const uint32_t n = static_cast<uint32_t>(complete_match.size());
 
-        for (int32_t i = static_cast<int32_t>(n) - 1; i >= 0; --i)
-        {
-          ++perm_idxs[i];
-
-          if (perm_idxs[i] >= dg.all_labels_span(cm.mapping[i]).size())
+          uint32_t num_perm = 1;
+          for (uint32_t i = 0; i < n; ++i)
           {
-            perm_idxs[i] = 0;
+            num_perm *= dg.all_labels_span(complete_match[i]).size();
           }
-          else
+
+          std::string mapping_str = "";
+          for (uint32_t i = 0; i < n; ++i)
           {
-            break;
+            mapping_str += std::to_string(complete_match[i]) + " ";
+          }
+
+          // printf("===== Unlabeled Match: %s =====\n", mapping_str.c_str());
+          // printf("num_perm: %u\n", num_perm);
+
+          std::vector<uint32_t> perm_idxs(n, 0);
+          std::vector<uint32_t> current_labels(n, 0);
+
+          uint32_t num_perm_count = 0;
+
+          while (num_perm_count < num_perm)
+          {
+
+            // 3a. Build the current label assignment
+
+            for (uint32_t i = 0; i < n; ++i)
+            {
+              current_labels[i] = dg.all_labels_span(complete_match[i])[perm_idxs[i]];
+            }
+            multi_label_opt_mapping(a, complete_match, pattern_id, current_labels);
+
+            for (int32_t i = static_cast<int32_t>(n) - 1; i >= 0; --i)
+            {
+              ++perm_idxs[i];
+
+              if (perm_idxs[i] >= dg.all_labels_span(complete_match[i]).size())
+              {
+                perm_idxs[i] = 0;
+              }
+              else
+              {
+                break;
+              }
+            }
+
+            ++num_perm_count;
           }
         }
-
-        ++num_perm_count;
       }
 
       auto t_process_end = utils::get_timestamp();
@@ -409,8 +637,9 @@ int main(int argc, char *argv[])
     };
 
     /* ---------- Matching and Filtering Result ---------- */
+    std::vector<Peregrine::SmallGraph> reduced_patterns = ps_m_scheme.get_reduced_patterns();
     auto t_match_start = utils::get_timestamp();
-    auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, unlabeled_patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
+    auto psupps = Peregrine::match_abstract_sumpa<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, reduced_patterns, unlabeled_patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
     auto t_match_end = utils::get_timestamp();
     INFO_PRINT("Time for Step %u matching: %f s\n", step, (t_match_end - t_match_start) / 1e6);
 

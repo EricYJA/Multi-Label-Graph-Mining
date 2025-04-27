@@ -331,14 +331,21 @@ struct IndyDomain
     return *this;
   }
 
+  void add_col(uint32_t set_id, uint32_t u) {
+    sets[set_id].add(u);
+  }
+
+  bool peek_col(uint32_t set_id, uint32_t u) {
+    return sets[set_id].contains(u);
+  }
+    
+
   void add(const std::vector<uint32_t> &m, const std::vector<uint32_t> &aut_map)
   {
     for (uint32_t i = 0; i < m.size(); ++i)
     {
       uint32_t u = m[i];
       uint32_t set = aut_map[i];
-      // DEBUG_PRINT("Simple Check setsize: %lu, curset %u, u:%u\n", sets.size(), set, u);
-      // DEBUG_PRINT("get_support: %ld\n", get_support());
       sets[set].add(u);
     }
   }

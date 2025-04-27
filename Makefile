@@ -16,9 +16,6 @@ core/roaring.o: core/roaring/roaring.c
 %.o: %.cc
 	$(CC) -c $? -o $@ $(CFLAGS) $(LDFLAGS)
 
-fsm: apps/fsm.cc $(OBJ) core/roaring.o bliss
-	$(CC) apps/fsm.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
-
 fsm-multi: apps/fsm-multi.cc $(OBJ) core/roaring.o bliss
 	$(CC) apps/fsm-multi.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 

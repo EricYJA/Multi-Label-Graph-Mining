@@ -19,12 +19,12 @@ int main(int argc, char *argv[])
   const bool is_multi_valued = true;
 
   const std::string data_graph_name(argv[1]);
-  uint32_t k = std::stoi(argv[2]);                         // max size
+  uint32_t k = std::stoi(argv[2]);                     // max size
   uint32_t step = 1;                                   // current step
-  uint64_t threshold = std::stoull(argv[3]);               // support threshold
-  size_t nthreads = std::stoul(argv[4]);                   // number of threads
-  uint32_t extension_batch_size = std::stoul(argv[5]);     // extension batch size
-  uint32_t matching_batch_size = std::stoul(argv[6]);      // matching batch size
+  uint64_t threshold = std::stoull(argv[3]);           // support threshold
+  size_t nthreads = std::stoul(argv[4]);               // number of threads
+  uint32_t extension_batch_size = std::stoul(argv[5]); // extension batch size
+  uint32_t matching_batch_size = std::stoul(argv[6]);  // matching batch size
   bool extension_strategy = Peregrine::PatternGenerator::EDGE_BASED;
 
   const auto view = [](auto &&v)
@@ -33,6 +33,7 @@ int main(int argc, char *argv[])
   std::vector<uint64_t> supports;
   std::vector<Peregrine::SmallGraph> ul_expanding_patterns;
   std::vector<Peregrine::SmallGraph> candidate_patterns;
+  std::vector<std::vector<uint32_t>> candidate_patterns_labeling_keys;
 
   std::vector<uint32_t> ul_expanding_patterns_max_sup;
 
@@ -179,7 +180,9 @@ int main(int argc, char *argv[])
     do
     {
       candidate_patterns.clear();
+      candidate_patterns_labeling_keys.clear();
       read_labeling_keys_to_patterns_folder(candidate_patterns,
+                                            candidate_patterns_labeling_keys,
                                             unlabeled_patterns,
                                             dir_iter,
                                             end_iter,
@@ -203,6 +206,8 @@ int main(int argc, char *argv[])
       ul_expanding_patterns.clear();
       ul_expanding_patterns_max_sup.clear();
 
+      print_params_mem_usage();
+
       // auto total_mapping_time = 0;
       // auto total_process_time = 0;
 
@@ -218,57 +223,49 @@ int main(int argc, char *argv[])
         std::vector<uint32_t> labels_copy = labels;
         std::vector<uint32_t> v_seq_copy = v_seq;
 
-        if (Peregrine::Context::current_pattern->is_clique() || step == 1)
+        if (step == 1)
         {
-          // handle one edge case and clique(#v > 2) case
+          uint32_t max_edge_labels = std::max(labels[0], labels[1]);
+          uint32_t min_edge_labels = std::min(labels[0], labels[1]);
+          uint32_t min_label_v = INVALID32;
+          uint32_t max_label_v = INVALID32;
 
-          std::vector<std::pair<uint32_t, uint32_t>> paired(labels.size());
-          for (size_t i = 0; i < labels.size(); ++i)
+          if (min_edge_labels != labels[0] || max_edge_labels != labels[1])
           {
-            paired[i] = {labels[i], v_seq_copy[i]};
-          }
-          std::sort(paired.begin(), paired.end());
-          for (size_t i = 0; i < paired.size(); ++i)
-          {
-            labels[i] = paired[i].first;
-            v_seq[i] = paired[i].second;
-          }
-
-          std::vector<uint32_t> candidate_pattern_key = labels;
-          candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
-
-          if (step != 1 && candidate_pattern_labeling_map.find(candidate_pattern_key) == candidate_pattern_labeling_map.end())
-          {
-            auto t_mapping_end = utils::get_timestamp();
-            a.pf_update_match_param(1, 0, (t_mapping_end - t_mapping_start));
-            return false;
-          }
-
-          if (step == 1)
-          {
-            // handle oen edge case with no candidate checking
-            assert(labels[0] <= labels[1]);
-            if (labels[0] == labels[1])
-            {
-              aut_map_arr = {0, 0};
-            }
-            else
-            {
-              aut_map_arr = {0, 1};
-            }
-
-            assert(aut_map_arr.size() == 2);
+            // min label is not index 0 meanning a swap is needed
+            min_label_v = v_seq[1];
+            max_label_v = v_seq[0];
           }
           else
           {
-            aut_map_arr = candidate_pattern_labeling_map[candidate_pattern_key].aut_map;
+            // min label is index 0
+            min_label_v = v_seq[0];
+            max_label_v = v_seq[1];
           }
+
+          v_seq[0] = min_label_v;
+          v_seq[1] = max_label_v;
+
+          labels[0] = min_edge_labels;
+          labels[1] = max_edge_labels;
+
+          if (labels[0] == labels[1])
+          {
+            aut_map_arr = {0, 0};
+          }
+          else
+          {
+            aut_map_arr = {0, 1};
+          }
+
+          assert(aut_map_arr.size() == 2);
+
+          std::vector<uint32_t> candidate_pattern_key = labels;
+          candidate_pattern_key.push_back(0);
+          a.map_with_aut(candidate_pattern_key, v_seq, aut_map_arr);
         }
         else
         {
-
-          assert(step != 1);
-
           std::vector<uint32_t> raw_candidate_pattern_key = labels;
           raw_candidate_pattern_key.push_back(Peregrine::Context::current_pattern->query_graph.get_unlabeled_pattern_idx());
 
@@ -303,14 +300,14 @@ int main(int argc, char *argv[])
           assert(candidate_pattern_labeling_map.find(candidate_pattern_key) != candidate_pattern_labeling_map.end());
 
           aut_map_arr = candidate_pattern_labeling_map[candidate_pattern_key].aut_map;
+
+          a.mtx_global_map_with_aut(candidate_pattern_key, v_seq, aut_map_arr);
         }
 
         assert(aut_map_arr.size() == cm.mapping.size());
 
         auto t_mapping_end = utils::get_timestamp();
         a.pf_update_match_param(1, 1, (t_mapping_end - t_mapping_start));
-
-        a.map_with_aut(labels, v_seq, aut_map_arr);
 
         /*BM-MEM: problem is from this line*/
         // if (step == 1)
@@ -396,7 +393,15 @@ int main(int argc, char *argv[])
 
       /* ---------- Matching and Filtering Result ---------- */
       auto t_match_start = utils::get_timestamp();
-      auto psupps = Peregrine::match_abstract<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, unlabeled_patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
+
+      // print candidate_patterns_labeling_keys
+      printf("---- candidate_patterns_labeling_keys size: %lu\n", candidate_patterns_labeling_keys.size());
+      for (auto &k : candidate_patterns_labeling_keys)
+      {
+        printf("candidate_patterns_labeling_keys: %s\n", utils::vec_to_string(k).c_str());
+      }
+
+      auto psupps = Peregrine::match_cand_mtx<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, unlabeled_patterns, nthreads, multi_label_process, candidate_patterns_labeling_keys, view);
       auto t_match_end = utils::get_timestamp();
 
       candidate_pattern_labeling_map.clear();
@@ -419,13 +424,6 @@ int main(int argc, char *argv[])
 
           /*BM-MEM: test code*/
           // check whether batched_next_freq_patterns_labeling_key has duplicates
-          // std::vector<uint32_t> tgt_vec = {6, 16, 24, 0};
-
-          // if (fp_labeling_key == tgt_vec)
-          // {
-          //   printf("tgt pattern: %s\n", utils::vec_to_string(p.get_labels()).c_str());
-          // }
-
           // if (std::find(batched_next_freq_patterns_labeling_key.begin(), batched_next_freq_patterns_labeling_key.end(), fp_labeling_key) != batched_next_freq_patterns_labeling_key.end())
           // {
           //   printf("Duplicate labeling key: %s\n", utils::vec_to_string(fp_labeling_key).c_str());
@@ -448,8 +446,6 @@ int main(int argc, char *argv[])
 
       store_labeling_keys_folder(freq_pattern_folder_name, batched_next_freq_patterns_labeling_key);
 
-      // INFO_PRINT("Step %u frequent_MNI_count: %lu\n", step, next_freq_patterns.size());
-      // INFO_PRINT("Step %u matched patterns: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
     } while (dir_iter != end_iter); // end of the batched while loop
 
     print_params_mem_usage();
