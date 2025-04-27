@@ -308,11 +308,6 @@ int main(int argc, char *argv[])
 
         auto t_mapping_end = utils::get_timestamp();
         a.pf_update_match_param(1, 1, (t_mapping_end - t_mapping_start));
-
-        /*BM-MEM: problem is from this line*/
-        // if (step == 1)
-        //   a.map_with_all(labels, v_seq, aut_map_arr, dg.get_vertex_count());
-
         return true;
       };
 
@@ -359,33 +354,7 @@ int main(int argc, char *argv[])
           }
 
           ++num_perm_count;
-        }
-
-        /*BM-MEM: test code*/
-        // map all the candidate patterns
-        // uint32_t unlabeled_pattern_idx = INVALID32;
-
-        // for (auto &p : unlabeled_patterns)
-        // {
-        //   if (p.bliss_hash() == Peregrine::Context::current_pattern->query_graph.bliss_hash())
-        //   {
-        //     unlabeled_pattern_idx = p.get_unlabeled_pattern_idx();
-        //     break;
-        //   }
-        // }
-        // assert(unlabeled_pattern_idx != INVALID32);
-
-        // for (auto &[k, v] : candidate_pattern_labeling_map) {
-        //   std::vector<uint32_t> tmp_mapped_labels(k);
-        //   tmp_mapped_labels.pop_back();
-
-        //   if (k.back() != unlabeled_pattern_idx)
-        //   {
-        //     continue;
-        //   }
-
-        //   a.map_with_all(tmp_mapped_labels, cm.mapping, cm.mapping, dg.get_vertex_count());
-        // }
+        }    
 
         auto t_process_end = utils::get_timestamp();
         a.pf_update_unlabeled_match_param(1, (t_process_end - t_process_start));

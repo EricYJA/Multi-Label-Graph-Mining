@@ -1541,8 +1541,7 @@ namespace Peregrine
     {
       uint32_t pattern_index = k.back();
       results.emplace_back(SmallGraph(patterns[pattern_index], k), v);
-
-      INFO_PRINT("Latest Result after mtx: %s, %ld\n", SmallGraph(patterns[pattern_index], k).to_string().c_str(), v);
+      // INFO_PRINT("Latest Result after mtx: %s, %ld\n", SmallGraph(patterns[pattern_index], k).to_string().c_str(), v);
     }
 
     auto t2 = utils::get_timestamp();
