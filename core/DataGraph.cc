@@ -401,7 +401,7 @@ namespace Peregrine
   {
     assert(m_labels_size[dv] <= MAX_LABELS);
     uint32_t *start = labels.get() + dv * MAX_LABELS;
-    size_t count = m_labels_size[dv];
+    uint64_t count = m_labels_size[dv];
     return std::span<uint32_t>(start, count);
   }
 
@@ -418,7 +418,7 @@ namespace Peregrine
   {
     assert(m_labels_size[dv] <= MAX_LABELS);
     uint32_t *start = m_labels_valid.get() + dv * MAX_LABELS;
-    size_t count = m_labels_size[dv];
+    uint64_t count = m_labels_size[dv];
     return std::span<uint32_t>(start, count);
   }
 
@@ -431,7 +431,7 @@ namespace Peregrine
     return result;
   }
 
-  std::pair<uint32_t *, size_t> DataGraph::all_label_sets_ptr(uint32_t dv)
+  std::pair<uint32_t *, uint64_t> DataGraph::all_label_sets_ptr(uint32_t dv)
   {
     assert(m_label_set_ids_size[dv] <= MAX_LABELS);
 
@@ -447,7 +447,7 @@ namespace Peregrine
   {
     assert(m_label_set_ids_size[dv] <= MAX_LABELS);
     uint32_t *start = m_label_set_ids.get() + dv * MAX_LABELS;
-    size_t count = m_label_set_ids_size[dv];
+    uint64_t count = m_label_set_ids_size[dv];
     return std::span<uint32_t>(start, count);
   }
 
@@ -469,7 +469,7 @@ namespace Peregrine
   {
     assert(m_label_set_ids_size[dv] <= MAX_LABELS);
     uint32_t *start = m_label_set_ids_valid.get() + dv * MAX_LABELS;
-    size_t count = m_label_set_ids_size[dv];
+    uint64_t count = m_label_set_ids_size[dv];
     return std::span<uint32_t>(start, count);
   }
 
@@ -532,79 +532,119 @@ namespace Peregrine
     return edge_count;
   }
 
-  uint32_t DataGraph::get_estimate_memory_usage() const
+  uint64_t DataGraph::get_estimate_memory_usage() const
   {
-    uint32_t memory_usage = 0;
+    // helper to model glibc’s alignment and header per allocation
+    auto round_alloc = [](uint64_t req)
+    {
+      uint64_t ALIGN = 16;  // glibc rounds up to 16 bytes
+      uint64_t HEADER = 16; // per-allocation metadata
+      uint64_t aligned = ((req + ALIGN - 1) / ALIGN) * ALIGN;
+      return aligned + HEADER;
+    };
 
-    // Direct data members
-    memory_usage += sizeof(vertex_count);
-    memory_usage += sizeof(edge_count);
-    memory_usage += sizeof(forest_count);
-    memory_usage += sizeof(labelled_graph);
-    memory_usage += sizeof(label_range);
-    memory_usage += sizeof(known_labels);
-    memory_usage += sizeof(rbi);
-    memory_usage += sizeof(new_label);
+    uint64_t memory_usage = 0;
 
-    // Labels and ids arrays, accounting for dynamic memory
+    // 1. the DataGraph object itself (all direct members, padding, bool flags, etc.)
+    memory_usage += sizeof(DataGraph);
+
+    printf("====0 memopry usage %lu\n", memory_usage);
+
+    // 2. dynamic arrays owned by unique_ptrs
+
+    // labels array: vertex_count+1 entries
     if (labels)
     {
-      memory_usage += sizeof(uint32_t) * (vertex_count + 1); // Dynamic memory for labels array
+      memory_usage += (vertex_count + 1) * sizeof(uint32_t);
     }
+
+    // actual label sizes: same length
+    if (m_labels_size)
+    {
+      memory_usage += (vertex_count + 1) * sizeof(uint32_t);
+    }
+
+    // original ids
     if (ids)
     {
-      memory_usage += sizeof(uint32_t) * (vertex_count + 1); // Dynamic memory for ids array
+      memory_usage += (vertex_count + 1) * sizeof(uint32_t);
     }
 
-    // data_graph array
+    printf("====0 memopry usage %lu\n", memory_usage);
+
+    // adjacency lists: array of adjlist + each neighbor buffer
     if (data_graph)
     {
-      memory_usage += sizeof(adjlist) * (vertex_count + 1); // Dynamic memory for data_graph array
+      uint64_t structs_bytes = (vertex_count + 1) * sizeof(adjlist);
+      memory_usage += round_alloc(structs_bytes);
+
+      // 2. For each adjlist, `ptr` points to one contiguous uint32_t[] of length `length`
+      for (uint32_t i = 0; i < vertex_count; ++i)
+      {
+        uint64_t neighbor_bytes = data_graph[i].length * sizeof(uint32_t);
+        memory_usage += round_alloc(neighbor_bytes);
+      }
     }
 
-    // graph_in_memory array
+    printf("====1 memopry usage %lu\n", memory_usage);
+
+    // flat edge storage
     if (graph_in_memory)
     {
-      memory_usage += sizeof(uint32_t) * 2 * edge_count; // Dynamic memory for graph_in_memory
+      memory_usage += 2 * edge_count * sizeof(uint32_t);
     }
 
-    // std::unique_ptr<uint32_t[]> m_label_set_ids;
-    // std::unique_ptr<uint32_t[]> m_label_set_ids_size;
-    // std::vector<std::unordered_set<uint32_t>> m_label_sets;
-    // std::vector<uint32_t> m_labels_mapping;
-
-    // std::unique_ptr<uint32_t[]> m_labels_valid;
-    // std::unique_ptr<uint32_t[]> m_label_set_ids_valid;
-
+    // label‐set ids
     if (m_label_set_ids)
     {
-      memory_usage += sizeof(uint32_t) * (vertex_count + 1) * (MAX_LABELS + 1); // Dynamic memory for m_label_set_ids
+      memory_usage += (vertex_count + 1) * (MAX_LABELS + 1) * sizeof(uint32_t);
     }
-
+    // sizes of those label‐set ids
     if (m_label_set_ids_size)
     {
-      memory_usage += sizeof(uint32_t) * (vertex_count + 1); // Dynamic memory for m_label_set_ids_size
+      memory_usage += (vertex_count + 1) * sizeof(uint32_t);
     }
 
-    for (const auto &label_set : m_label_sets)
-    {
-      memory_usage += sizeof(std::unordered_set<uint32_t>) + label_set.size() * sizeof(uint32_t); // Estimate for unordered_set
-    }
-
-    memory_usage += sizeof(uint32_t) * m_labels_mapping.size(); // m_labels_mapping
-
+    // valid-label arrays
     if (m_labels_valid)
     {
-      memory_usage += sizeof(uint32_t) * (vertex_count + 1) * (MAX_LABELS + 1); // Dynamic memory for m_labels_valid
+      memory_usage += (vertex_count + 1) * (MAX_LABELS + 1) * sizeof(uint32_t);
     }
-
     if (m_label_set_ids_valid)
     {
-      memory_usage += sizeof(uint32_t) * (vertex_count + 1) * (MAX_LABELS + 1); // Dynamic memory for m_label_set_ids_valid
+      memory_usage += (vertex_count + 1) * (MAX_LABELS + 1) * sizeof(uint32_t);
     }
 
-    // Size of known_labels unordered_set
-    memory_usage += sizeof(uint32_t) * known_labels.size();
+    // 3. known_labels unordered_set: buckets + nodes
+    {
+      auto &s = known_labels;
+      memory_usage += s.bucket_count() * sizeof(void *);                  // bucket array
+      memory_usage += s.size() * (sizeof(uint32_t) + 2 * sizeof(void *)); // each node: key + 2 pointers
+    }
+
+    printf("====2 memopry usage %lu\n", memory_usage);
+
+    // 4. vector of unordered_sets: the vector object + its buffer + each set inside
+    // the vector object itself is sizeof(vector)
+    memory_usage += sizeof(m_label_sets);
+    // its buffer of unordered_set objects
+    memory_usage += m_label_sets.capacity() * sizeof(std::unordered_set<uint32_t>);
+    // now each unordered_set inside
+    for (const auto &set : m_label_sets)
+    {
+      memory_usage += set.bucket_count() * sizeof(void *);
+      memory_usage += set.size() * (sizeof(uint32_t) + 2 * sizeof(void *));
+    }
+
+    printf("====3 memopry usage %lu\n", memory_usage);
+
+    // 5. m_labels_mapping vector: object + buffer
+    memory_usage += sizeof(m_labels_mapping);
+    memory_usage += m_labels_mapping.capacity() * sizeof(uint32_t);
+
+    memory_usage = memory_usage * 1.3; // add 30% for the binary files loaded 
+
+    memory_usage = memory_usage + 5 * 1024 * 1024; // add 5MB for the allocator overhead
 
     return memory_usage;
   }

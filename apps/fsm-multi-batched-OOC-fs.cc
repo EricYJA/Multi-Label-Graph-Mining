@@ -27,25 +27,27 @@ int main(int argc, char *argv[])
   uint32_t matching_batch_size = std::stoul(argv[6]);  // matching batch size
   bool extension_strategy = Peregrine::PatternGenerator::EDGE_BASED;
 
+  std::string freq_pattern_folder_name = "bin/freq_patterns";
+  std::string cand_pattern_folder_name = "bin/cand_patterns";
+
+  init_pattern_folder(freq_pattern_folder_name);
+  init_pattern_folder(cand_pattern_folder_name);
+
+  print_proc_mem("proc_mem BASE - ");
+
+  Peregrine::DataGraph dg(data_graph_name, is_multi_valued);
+
+  INFO_PRINT("Data graph: %s estimate size: %d KB\n", data_graph_name.c_str(), dg.get_estimate_memory_usage() / 1024);
+  INFO_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
+  INFO_PRINT("Label range: %u - %u\n", dg.get_label_range().first, dg.get_label_range().second);
+
   const auto view = [](auto &&v)
   { return v.get_support(); };
 
   std::vector<uint64_t> supports;
-  std::vector<Peregrine::SmallGraph> ul_expanding_patterns;
-  std::vector<Peregrine::SmallGraph> candidate_patterns;
   std::vector<std::vector<uint32_t>> candidate_patterns_labeling_keys;
 
-  std::vector<uint32_t> ul_expanding_patterns_max_sup;
-
-  DEBUG_PRINT("Modified unlabeled based matching\n");
-
   std::cout << k << "-FSM with threshold " << threshold << std::endl;
-
-  Peregrine::DataGraph dg(data_graph_name, is_multi_valued);
-
-  INFO_PRINT("Data graph: %s estimate size: %d B\n", data_graph_name.c_str(), dg.get_estimate_memory_usage());
-  INFO_PRINT("#v: %u\n#e: %lu\n", dg.get_vertex_count(), dg.get_edge_count());
-  INFO_PRINT("Label range: %u - %u\n", dg.get_label_range().first, dg.get_label_range().second);
 
   /*----- Params for pruning ----- */
   std::unordered_set<uint64_t> frequent_edges_hash;
@@ -57,83 +59,12 @@ int main(int argc, char *argv[])
   // perm map for storing the automorphism permutation
   std::unordered_map<std::vector<uint32_t>, std::vector<uint32_t>> candidate_perm_map;
 
-  auto print_params_mem_usage = [&]()
-  {
-    uint64_t mem_usage = 0;
-
-    // supports
-    mem_usage += sizeof(supports);
-    mem_usage += supports.capacity() * sizeof(uint64_t);
-
-    // ul_expanding_patterns
-    mem_usage += sizeof(ul_expanding_patterns);
-    mem_usage += ul_expanding_patterns.capacity() * sizeof(Peregrine::SmallGraph);
-    for (auto &g : ul_expanding_patterns)
-    {
-      mem_usage += g.get_mem_usage();
-    }
-
-    // candidate_patterns
-    mem_usage += sizeof(candidate_patterns);
-    mem_usage += candidate_patterns.capacity() * sizeof(Peregrine::SmallGraph);
-    for (auto &g : candidate_patterns)
-    {
-      mem_usage += g.get_mem_usage();
-    }
-
-    // ul_expanding_patterns_max_sup
-    mem_usage += sizeof(ul_expanding_patterns_max_sup);
-    mem_usage += ul_expanding_patterns_max_sup.capacity() * sizeof(uint32_t);
-
-    // frequent_edges_hash
-    {
-      mem_usage += sizeof(frequent_edges_hash);
-      mem_usage += frequent_edges_hash.bucket_count() * (sizeof(uint64_t) + sizeof(void *));
-      mem_usage += frequent_edges_hash.size() * sizeof(uint64_t);
-    }
-
-    // candidate_pattern_labeling_map
-    {
-      mem_usage += sizeof(candidate_pattern_labeling_map);
-      mem_usage += candidate_pattern_labeling_map.bucket_count() * (sizeof(std::vector<uint32_t>) + sizeof(void *));
-      for (auto &kv : candidate_pattern_labeling_map)
-      {
-        // key (std::vector<uint32_t>)
-        mem_usage += sizeof(kv.first);
-        mem_usage += kv.first.capacity() * sizeof(uint32_t);
-        // value (Peregrine::AnalyzedPattern)
-        mem_usage += kv.second.get_mem_usage();
-      }
-    }
-
-    // candidate_perm_map
-    {
-      mem_usage += sizeof(candidate_perm_map);
-      mem_usage += candidate_perm_map.bucket_count() * (sizeof(std::vector<uint32_t>) + sizeof(void *));
-      for (auto &kv : candidate_perm_map)
-      {
-        // key (std::vector<uint32_t>)
-        mem_usage += sizeof(kv.first);
-        mem_usage += kv.first.capacity() * sizeof(uint32_t);
-        // value (std::vector<uint32_t>)
-        mem_usage += sizeof(kv.second);
-        mem_usage += kv.second.capacity() * sizeof(uint32_t);
-      }
-    }
-
-    INFO_PRINT("Approximate Params memory usage: %lu KB\n", mem_usage / 1024);
-  };
-
   // step should be 1 at this point
   assert(step == 1);
 
   auto t_start = utils::get_timestamp();
 
-  std::string freq_pattern_folder_name = "bin/freq_patterns";
-  std::string cand_pattern_folder_name = "bin/cand_patterns";
-
-  init_pattern_folder(freq_pattern_folder_name);
-  init_pattern_folder(cand_pattern_folder_name);
+  print_proc_mem("proc_mem before main loop - ");
 
   while (step <= k)
   {
@@ -152,6 +83,9 @@ int main(int argc, char *argv[])
     }
 
     /* ---------- Get Candidate Patterns ---------- */
+    uint64_t extension_estimate_mem_bytes = estimate_extension_mem_consumption(step, extension_batch_size, dg);
+    printf("========== Estimated extension memory consumption: %lu KB\n", extension_estimate_mem_bytes / 1024);
+
     extend_candidate_patterns_backtrack_ooc_folder(cand_pattern_folder_name,
                                                    freq_pattern_folder_name,
                                                    step,
@@ -163,7 +97,6 @@ int main(int argc, char *argv[])
 
     clear_pattern_folder(freq_pattern_folder_name);
 
-    print_params_mem_usage();
     print_proc_mem("proc_mem after extension - ");
 
     /* ---------- Load Cand Patterns ---------- */
@@ -175,14 +108,18 @@ int main(int argc, char *argv[])
     uint32_t candidate_pattern_process_counter = 0;
     uint32_t candidate_pattern_process_batch_size = matching_batch_size;
 
+    uint64_t matching_mem_bytes = estimate_matching_mem_consumption(step, matching_batch_size, dg);
+    printf("========== Estimated matching memory consumption: %lu KB\n", matching_mem_bytes / 1024);
+
     uint32_t batch_counter = 0;
 
     do
     {
-      candidate_patterns.clear();
-      candidate_patterns_labeling_keys.clear();
-      read_labeling_keys_to_patterns_folder(candidate_patterns,
-                                            candidate_patterns_labeling_keys,
+      supports.clear();
+      candidate_pattern_labeling_map.clear();
+      candidate_perm_map.clear();
+      candidate_patterns_labeling_keys.clear(); 
+      read_labeling_keys_folder(candidate_patterns_labeling_keys,
                                             unlabeled_patterns,
                                             dir_iter,
                                             end_iter,
@@ -193,23 +130,11 @@ int main(int argc, char *argv[])
       batch_counter++;
 
       /* ---------- populate the canonical labeling for candidate patterns ---------- */
-      gen_all_candidate_labeling(candidate_perm_map, candidate_pattern_labeling_map, candidate_patterns, unlabeled_patterns);
+      // gen_all_candidate_labeling_from_keys(candidate_perm_map, candidate_pattern_labeling_map, candidate_patterns_labeling_keys, unlabeled_patterns);
 
-      print_params_mem_usage();
       print_proc_mem("proc_mem after labeling generation - ");
 
-      INFO_PRINT("batched input candidate_patterns size: %lu\n", candidate_patterns.size());
       INFO_PRINT("Step %u: candidate_pattern_labeling_map size: %lu\n", step, candidate_pattern_labeling_map.size());
-
-      candidate_patterns.clear();
-      supports.clear();
-      ul_expanding_patterns.clear();
-      ul_expanding_patterns_max_sup.clear();
-
-      print_params_mem_usage();
-
-      // auto total_mapping_time = 0;
-      // auto total_process_time = 0;
 
       // for filtering the labeling permutation
       const auto multi_label_opt_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
@@ -365,48 +290,53 @@ int main(int argc, char *argv[])
 
       // print candidate_patterns_labeling_keys
       printf("---- candidate_patterns_labeling_keys size: %lu\n", candidate_patterns_labeling_keys.size());
+      // for (auto &k : candidate_patterns_labeling_keys)
+      // {
+      //   printf("candidate_patterns_labeling_keys: %s\n", utils::vec_to_string(k).c_str());
+      // }
+
+      // auto psupps = Peregrine::match_cand_mtx<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, unlabeled_patterns, nthreads, multi_label_process, candidate_patterns_labeling_keys, view);
+
+      //Eric: dummy psupps code for memory consumption estimation testing
+      if (step == 1) {
+        for (uint32_t i = 0; i < 30; i++)
+        {
+          for (uint32_t j = i; j < 30; j++)
+          {
+            std::vector<uint32_t> edge_labeling_key = {i, j, 0};
+            candidate_patterns_labeling_keys.push_back(edge_labeling_key);
+          }
+        }
+
+        // printf("Step 1 candidate_patterns_labeling_keys size: %lu\n", candidate_patterns_labeling_keys.size());
+      }
+      std::unordered_map<std::vector<uint32_t>, uint64_t> psupps;
       for (auto &k : candidate_patterns_labeling_keys)
       {
-        printf("candidate_patterns_labeling_keys: %s\n", utils::vec_to_string(k).c_str());
+        uint64_t supp = 99; // dummy support
+        psupps[k] = supp;
+
+        // printf("Step %u candidate_patterns_labeling_keys: %s, supp: %lu\n", step, utils::vec_to_string(k).c_str(), supp);
       }
 
-      auto psupps = Peregrine::match_cand_mtx<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, unlabeled_patterns, nthreads, multi_label_process, candidate_patterns_labeling_keys, view);
-      auto t_match_end = utils::get_timestamp();
-
-      candidate_pattern_labeling_map.clear();
-      candidate_perm_map.clear();
+      auto t_match_end = utils::get_timestamp();     
 
       INFO_PRINT("Time for Step %u matching: %f s\n", step, (t_match_end - t_match_start) / 1e6);
       INFO_PRINT("Step %u global_MNI_count: %lu\n", step, psupps.size());
 
       std::vector<std::vector<uint32_t>> batched_next_freq_patterns_labeling_key;
-      for (const auto &[p, supp] : psupps)
+      for (const auto &[k, supp] : psupps)
       {
         if (supp >= threshold)
         {
-          // INFO_PRINT("Step %u frequent pattern: %s, sup: %lu\n", step, p.to_string().c_str(), supp);
-
-          // next_freq_patterns.push_back(p);
-          // supports.push_back(supp);
-
-          std::vector<uint32_t> fp_labeling_key = Peregrine::gen_unique_labeling_key(p, unlabeled_patterns, unlabeled_analyzed_patterns);
-
-          /*BM-MEM: test code*/
-          // check whether batched_next_freq_patterns_labeling_key has duplicates
-          // if (std::find(batched_next_freq_patterns_labeling_key.begin(), batched_next_freq_patterns_labeling_key.end(), fp_labeling_key) != batched_next_freq_patterns_labeling_key.end())
-          // {
-          //   printf("Duplicate labeling key: %s\n", utils::vec_to_string(fp_labeling_key).c_str());
-          //   exit(1);
-          // }
-
-          batched_next_freq_patterns_labeling_key.push_back(fp_labeling_key);
+          batched_next_freq_patterns_labeling_key.push_back(k);
 
           if (step == 1)
           {
             // default edge induced, step 1 means one edge
             // use our own hash for edge but not bliss hash
-            uint32_t head = std::min(p.get_labels()[0], p.get_labels()[1]);
-            uint32_t tail = std::max(p.get_labels()[0], p.get_labels()[1]);
+            uint32_t head = std::min(k[0], k[1]);
+            uint32_t tail = std::max(k[0], k[1]);
             uint64_t edge_hash = (static_cast<uint64_t>(head) << 32) | static_cast<uint64_t>(tail);
             frequent_edges_hash.insert(edge_hash);
           }
@@ -417,7 +347,6 @@ int main(int argc, char *argv[])
 
     } while (dir_iter != end_iter); // end of the batched while loop
 
-    print_params_mem_usage();
     print_proc_mem("proc_mem after all matching - ");
 
     uint32_t next_freq_patterns_size = count_pattern_folder(freq_pattern_folder_name);

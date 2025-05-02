@@ -1298,10 +1298,10 @@ namespace Peregrine
       INFO_PRINT("Pattern matching multi finished: %s, result: %ld\n", p.to_string().c_str(), aggregator.latest_result.size());
 
       // print all the keys
-      for (auto &[k, v] : aggregator.latest_result)
-      {
-        INFO_PRINT("Latest Result: %s, %ld\n", utils::vec_to_string(k).c_str(), v);
-      }
+      // for (auto &[k, v] : aggregator.latest_result)
+      // {
+      //   INFO_PRINT("Latest Result: %s, %ld\n", utils::vec_to_string(k).c_str(), v);
+      // }
 
       uint32_t max_sup = 0;
       for (auto &[k, v] : aggregator.latest_result)
@@ -1535,8 +1535,10 @@ namespace Peregrine
       Context::pf_agg_mem_size += aggregator.pf_agg_mem_size;
     }
 
+    // load data from mtx global map instead of regular global map
     aggregator.update_latest_result_from_mtx_global();
 
+    // we only keep one copy of the pattern in aggregator and none in handle from local threads
     for (auto &[k, v] : aggregator.latest_result)
     {
       uint32_t pattern_index = k.back();

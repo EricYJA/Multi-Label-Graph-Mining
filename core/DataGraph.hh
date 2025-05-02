@@ -60,7 +60,7 @@ namespace Peregrine
     const std::vector<uint32_t> &get_qo(uint32_t fi) const;
     uint32_t original_id(uint32_t v) const;
     const std::pair<uint32_t, uint32_t> &get_label_range() const;
-    uint32_t get_estimate_memory_usage() const;
+    uint64_t get_estimate_memory_usage() const;
 
     void update_label_partition_info()
     {

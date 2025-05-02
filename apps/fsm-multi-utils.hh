@@ -10,6 +10,200 @@
 
 #include "Domain.hh"
 
+/* util function*/
+std::vector<uint32_t> get_inverse_permutation(std::vector<uint32_t> &perm)
+{
+    std::vector<uint32_t> inverse_perm(perm.size());
+
+    // printf("perm size: %lu\n", perm.size());
+    for (uint32_t i = 0; i < perm.size(); i++)
+    {
+        assert(perm[i] < perm.size());
+
+        // printf("perm[%d]: %d\n", i, perm[i]);
+        inverse_perm[perm[i]] = i;
+    }
+    return inverse_perm;
+}
+
+uint32_t estimate_vector_memory(uint32_t num_elements,
+                                uint32_t byte_element)
+{
+    // Overhead of vector object: three pointers (begin, end, end_of_storage)
+    uint32_t pointer_size = static_cast<uint32_t>(sizeof(void *));
+    uint32_t object_overhead = pointer_size * 3;
+
+    // Approximate allocator overhead (metadata + alignment)
+    uint32_t allocator_overhead = 32;
+
+    // Compute capacity under a doubling policy
+    uint32_t capacity = 0;
+    if (num_elements > 0)
+    {
+        capacity = 1;
+        while (capacity < num_elements)
+        {
+            capacity *= 2;
+        }
+    }
+
+    // Total bytes for element buffer
+    uint32_t buffer_bytes = capacity * byte_element;
+
+    return object_overhead + allocator_overhead + buffer_bytes;
+}
+
+uint32_t estimate_unordered_map_memory(uint32_t num_elements,
+                                       uint32_t byte_key,
+                                       uint32_t byte_value)
+{
+    // size of a pointer on this platform
+    uint32_t pointer_size = static_cast<uint32_t>(sizeof(void *));
+
+    // Approximate object overhead: four pointers
+    uint32_t object_overhead = pointer_size * 4;
+
+    // Approximate allocator overhead (metadata + alignment)
+    uint32_t allocator_overhead = 32;
+
+    // Compute bucket count under a doubling policy
+    uint32_t bucket_count = 0;
+    if (num_elements > 0)
+    {
+        bucket_count = 1;
+        while (bucket_count < num_elements)
+        {
+            bucket_count *= 2;
+        }
+    }
+
+    // Memory for the bucket array
+    uint32_t buckets_bytes = bucket_count * pointer_size;
+
+    // Memory for all nodes:
+    // each node holds key + value + one pointer for the chain
+    uint32_t node_overhead = pointer_size;
+    uint32_t node_bytes = num_elements * (byte_key + byte_value + node_overhead);
+
+    return object_overhead + allocator_overhead + buckets_bytes + node_bytes;
+}
+
+uint64_t estimate_extension_mem_consumption(uint32_t step, uint32_t batch_size, Peregrine::DataGraph &dg)
+{
+    if (step <= 1)
+        return 0;
+
+    uint32_t prev_step = step - 1;
+    // all size-(step-1) patterns and size-step patterns
+    auto prev_patterns = Peregrine::PatternGenerator::all(prev_step, false, false);
+    auto cur_patterns = Peregrine::PatternGenerator::all(step, false, false);
+
+    // find the worst-case memory per pattern
+    uint64_t max_prev_size = 0, max_prev_ap = 0;
+    for (auto &p : prev_patterns)
+    {
+        uint64_t sz = p.get_mem_usage();
+        if (sz > max_prev_size)
+            max_prev_size = sz;
+        uint64_t asz = Peregrine::AnalyzedPattern(p).get_mem_usage();
+        if (asz > max_prev_ap)
+            max_prev_ap = asz;
+    }
+
+    uint64_t max_cur_size = 0;
+    for (auto &p : cur_patterns)
+    {
+        uint64_t sz = p.get_mem_usage();
+        if (sz > max_cur_size)
+            max_cur_size = sz;
+    }
+
+    // compute how many extensions per input pattern
+    auto lr = dg.get_label_range();
+    uint32_t label_range_size = lr.second - lr.first + 1;
+    uint64_t extensions_per = uint64_t(prev_step) * label_range_size;
+
+    // size of one labeling key (step+1 entries)
+    uint64_t one_key_bytes = estimate_vector_memory(step + 1, sizeof(uint32_t));
+
+    uint64_t mem = 0;
+
+    // — static storage for the reduced-pattern buffers
+    mem += estimate_vector_memory(prev_patterns.size(), max_prev_size);
+    mem += estimate_vector_memory(prev_patterns.size(), max_prev_ap);
+
+    // — the batch you load in each iteration
+    mem += estimate_vector_memory(batch_size, max_prev_size);
+    // include the memory for the input labeling-key vectors
+    mem += estimate_vector_memory(batch_size, step * sizeof(uint32_t));
+
+    // — the batch of all possible extensions
+    mem += estimate_vector_memory(batch_size * extensions_per, max_cur_size);
+    // — the memory for each output candidate-labeling-key vector
+    mem += estimate_vector_memory(batch_size * extensions_per, one_key_bytes);
+
+    return mem;
+}
+
+uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, Peregrine::DataGraph &dg)
+{
+    std::vector<Peregrine::SmallGraph> unlabeled_patterns = Peregrine::PatternGenerator::all(step, false, false);
+
+    // get max unlabeled patterns size in bytes
+    uint64_t max_patterns_size = 0;
+    uint64_t max_ap_size = 0;
+    uint64_t max_num_aut = 0;
+    for (const auto &pattern : unlabeled_patterns)
+    {
+        std::vector<uint32_t> pattern_labels = pattern.get_labels();
+        pattern_labels = std::vector<uint32_t>(pattern.num_vertices(), 1);
+        uint64_t pattern_size = pattern.get_mem_usage();
+        if (pattern_size > max_patterns_size)
+        {
+            max_patterns_size = pattern_size;
+        }
+
+        Peregrine::AnalyzedPattern ap(pattern);
+        uint64_t ap_size = ap.get_mem_usage();
+        if (ap_size > max_ap_size)
+        {
+            max_ap_size = ap_size;
+            max_num_aut = std::max(ap.get_aut_unlabeled_mappings().size(), max_num_aut);
+        }
+    }
+
+    uint64_t labeling_key_size = estimate_vector_memory(step + 1, sizeof(uint32_t));
+
+    uint64_t candidate_pattern_mem_bytes = dg.get_estimate_memory_usage() * 2;
+
+    uint64_t max_roaring_bitmap_size = 0;
+    Roaring rbm;
+    for (uint32_t i = 0; i < dg.get_vertex_count(); i++)
+    {
+        rbm.add(i);
+    }
+    max_roaring_bitmap_size = rbm.getSizeInBytes();
+
+    uint64_t max_mni_size = max_roaring_bitmap_size * (step + 1);
+
+    printf("max_patterns_size: %lu\n", max_patterns_size);
+    printf("max_ap_size: %lu\n", max_ap_size);
+    printf("max_num_aut: %lu\n", max_num_aut);
+    printf("labeling_key_size: %lu\n", labeling_key_size);
+
+    candidate_pattern_mem_bytes += estimate_vector_memory(unlabeled_patterns.size(), max_patterns_size);
+    candidate_pattern_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, max_ap_size);
+    candidate_pattern_mem_bytes += estimate_unordered_map_memory(batch_size * max_num_aut, labeling_key_size, labeling_key_size);
+    candidate_pattern_mem_bytes += estimate_vector_memory(batch_size, labeling_key_size);
+
+    uint64_t matcher_mem_bytes = 0;
+
+    matcher_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, max_mni_size);
+    matcher_mem_bytes += estimate_vector_memory(step + 1, dg.get_vertex_count() * sizeof(uint32_t));
+
+    return candidate_pattern_mem_bytes + matcher_mem_bytes;
+}
+
 /* ----- Use file name and folder for labeling key storage*/
 void init_pattern_folder(const std::string pattern_folder)
 {
@@ -83,7 +277,6 @@ int count_pattern_folder(const std::string &pattern_folder)
 // use this function to read the labeling keys from the folder
 // the labeling keys are stored in the folder with the file name as the key
 void read_labeling_keys_to_patterns_folder(std::vector<Peregrine::SmallGraph> &patterns,
-                                           std::vector<std::vector<uint32_t>> &pattern_labeling_keys,
                                            const std::vector<Peregrine::SmallGraph> &unlabeled_patterns,
                                            std::filesystem::directory_iterator &dir_iter, // Pass iterator as a parameter
                                            const std::filesystem::directory_iterator &end_iter,
@@ -126,17 +319,64 @@ void read_labeling_keys_to_patterns_folder(std::vector<Peregrine::SmallGraph> &p
             {
                 // The last element is the index into the unlabeled_patterns vector
                 uint32_t unlabeled_pattern_idx = key.back();
+                assert(unlabeled_pattern_idx < unlabeled_patterns.size());
 
-                // Verify the index is valid
-                if (unlabeled_pattern_idx < unlabeled_patterns.size())
+                // Reconstruct the pattern using the corresponding unlabeled pattern and the labeling key
+                key.pop_back();
+                patterns.push_back(Peregrine::SmallGraph(unlabeled_patterns[unlabeled_pattern_idx], key));
+                count++;
+            }
+        }
+        ++dir_iter; // Increment the iterator
+    }
+}
+
+void read_labeling_keys_folder(std::vector<std::vector<uint32_t>> &pattern_labeling_keys,
+                               const std::vector<Peregrine::SmallGraph> &unlabeled_patterns,
+                               std::filesystem::directory_iterator &dir_iter, // Pass iterator as a parameter
+                               const std::filesystem::directory_iterator &end_iter,
+                               int length)
+{
+    pattern_labeling_keys.clear();
+    // Process only up to 'length' files
+    int count = 0;
+    while (dir_iter != end_iter && count < length)
+    {
+        if (std::filesystem::is_regular_file(dir_iter->path()))
+        {
+            // Get the file name as the labeling key
+            std::string filename = dir_iter->path().filename().string();
+
+            // Parse the filename to extract the labeling key
+            std::vector<uint32_t> key;
+            std::istringstream iss(filename);
+            std::string token;
+
+            while (std::getline(iss, token, '_'))
+            {
+                if (!token.empty())
                 {
-                    pattern_labeling_keys.push_back(key);
-
-                    // Reconstruct the pattern using the corresponding unlabeled pattern and the labeling key
-                    key.pop_back();
-                    patterns.push_back(Peregrine::SmallGraph(unlabeled_patterns[unlabeled_pattern_idx], key));
-                    count++;
+                    try
+                    {
+                        key.push_back(std::stoul(token));
+                    }
+                    catch (const std::exception &e)
+                    {
+                        // Skip invalid tokens
+                        continue;
+                    }
                 }
+            }
+
+            // Check if we have a valid key (at least one element for the unlabeled pattern index)
+            if (!key.empty())
+            {
+                // The last element is the index into the unlabeled_patterns vector
+                uint32_t unlabeled_pattern_idx = key.back();
+                assert(unlabeled_pattern_idx < unlabeled_patterns.size());
+
+                pattern_labeling_keys.push_back(key);
+                count++;
             }
         }
         ++dir_iter; // Increment the iterator
@@ -1246,7 +1486,6 @@ void extend_candidate_patterns_backtrack_ooc_folder(std::string cand_pattern_fol
         std::vector<Peregrine::SmallGraph> batched_freq_patterns;
         std::vector<std::vector<uint32_t>> batched_freq_labeling_keys;
         read_labeling_keys_to_patterns_folder(batched_freq_patterns,
-                                              batched_freq_labeling_keys,
                                               reduced_unlabeled_patterns,
                                               dir_iter,
                                               end_iter,
@@ -1368,5 +1607,46 @@ void gen_all_candidate_labeling(std::unordered_map<std::vector<uint32_t>, std::v
 
         // generate the analyzed pattern from canonical labeling
         candidate_pattern_labeling_map[labeling_key] = Peregrine::AnalyzedPattern(Peregrine::SmallGraph(template_pattern, result.first));
+    }
+}
+
+void gen_all_candidate_labeling_from_keys(std::unordered_map<std::vector<uint32_t>, std::vector<uint32_t>> &candidate_perm_map, std::unordered_map<std::vector<uint32_t>, Peregrine::AnalyzedPattern> &candidate_pattern_labeling_map, std::vector<std::vector<uint32_t>> &candidate_patterns_labeling_keys, std::vector<Peregrine::SmallGraph> &unlabeled_patterns)
+{
+    candidate_perm_map.clear();
+    candidate_pattern_labeling_map.clear();
+
+    // populate the canonical labeling for candidate patterns
+    for (uint32_t i = 0; i < candidate_patterns_labeling_keys.size(); ++i)
+    {
+        auto &cp_labeling_key = candidate_patterns_labeling_keys[i];
+        uint32_t unlabeled_pattern_idx = cp_labeling_key.back();
+
+        Peregrine::SmallGraph &template_pattern = unlabeled_patterns[unlabeled_pattern_idx];
+
+        std::vector<uint32_t> canonical_labeling = cp_labeling_key;
+        canonical_labeling.pop_back();
+
+        // get all the automorphism mappings
+        Peregrine::AnalyzedPattern ap_tp(template_pattern);
+        std::vector<std::vector<uint32_t>> ap_tp_aut_unlabeled_mappings = ap_tp.get_aut_unlabeled_mappings();
+        std::vector<uint32_t> ap_tp_aut_sorted_v = ap_tp.get_aut_sorted_v();
+
+        // get all possible isomorphic labeling mapping and store the val as the inverse permutation to get back to canonical labeling
+        for (std::vector<uint32_t> mapping : ap_tp_aut_unlabeled_mappings)
+        {
+            std::vector<uint32_t> tmp_mapped_labels(template_pattern.num_vertices());
+            std::vector<uint32_t> perm(template_pattern.num_vertices());
+            for (size_t i = 0; i < template_pattern.num_vertices(); i++)
+            {
+                perm[i] = ap_tp_aut_sorted_v[mapping[i]];
+                tmp_mapped_labels[i] = canonical_labeling[perm[i]];
+            }
+
+            tmp_mapped_labels.push_back(unlabeled_pattern_idx);
+            candidate_perm_map[tmp_mapped_labels] = get_inverse_permutation(perm);
+        }
+
+        // generate the analyzed pattern from canonical labeling
+        candidate_pattern_labeling_map[cp_labeling_key] = Peregrine::AnalyzedPattern(Peregrine::SmallGraph(template_pattern, canonical_labeling));
     }
 }
