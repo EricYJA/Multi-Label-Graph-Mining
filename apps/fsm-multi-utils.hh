@@ -124,7 +124,7 @@ uint64_t estimate_extension_mem_consumption(uint32_t step, uint32_t batch_size, 
     // compute how many extensions per input pattern
     auto lr = dg.get_label_range();
     uint32_t label_range_size = lr.second - lr.first + 1;
-    uint64_t extensions_per = uint64_t(prev_step) * label_range_size;
+    uint64_t extensions_per = uint64_t(step - 1) * label_range_size + step * (step + 1) * 0.5;
 
     // size of one labeling key (step+1 entries)
     uint64_t one_key_bytes = estimate_vector_memory(step + 2, sizeof(uint32_t));
@@ -132,10 +132,10 @@ uint64_t estimate_extension_mem_consumption(uint32_t step, uint32_t batch_size, 
     uint64_t mem = 0;
 
     // — static storage for the reduced-pattern buffers
-    mem += estimate_vector_memory(prev_patterns.size(), max_prev_size);
+    mem += estimate_vector_memory(prev_patterns.size(), max_prev_size + one_key_bytes);
     mem += estimate_vector_memory(prev_patterns.size(), max_prev_ap);
 
-    mem += estimate_vector_memory(cur_patterns.size(), max_cur_size);
+    mem += estimate_vector_memory(cur_patterns.size(), max_cur_size + one_key_bytes);
     mem += estimate_vector_memory(cur_patterns.size(), max_cur_ap);
 
     // — the batch you load in each iteration
