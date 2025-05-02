@@ -110,12 +110,15 @@ uint64_t estimate_extension_mem_consumption(uint32_t step, uint32_t batch_size, 
             max_prev_ap = asz;
     }
 
-    uint64_t max_cur_size = 0;
+    uint64_t max_cur_size = 0, max_cur_ap = 0;
     for (auto &p : cur_patterns)
     {
         uint64_t sz = p.get_mem_usage();
         if (sz > max_cur_size)
             max_cur_size = sz;
+        uint64_t asz = Peregrine::AnalyzedPattern(p).get_mem_usage();
+        if (asz > max_cur_ap)
+            max_cur_ap = asz;
     }
 
     // compute how many extensions per input pattern
@@ -124,7 +127,7 @@ uint64_t estimate_extension_mem_consumption(uint32_t step, uint32_t batch_size, 
     uint64_t extensions_per = uint64_t(prev_step) * label_range_size;
 
     // size of one labeling key (step+1 entries)
-    uint64_t one_key_bytes = estimate_vector_memory(step + 1, sizeof(uint32_t));
+    uint64_t one_key_bytes = estimate_vector_memory(step + 2, sizeof(uint32_t));
 
     uint64_t mem = 0;
 
@@ -132,13 +135,17 @@ uint64_t estimate_extension_mem_consumption(uint32_t step, uint32_t batch_size, 
     mem += estimate_vector_memory(prev_patterns.size(), max_prev_size);
     mem += estimate_vector_memory(prev_patterns.size(), max_prev_ap);
 
+    mem += estimate_vector_memory(cur_patterns.size(), max_cur_size);
+    mem += estimate_vector_memory(cur_patterns.size(), max_cur_ap);
+
     // — the batch you load in each iteration
     mem += estimate_vector_memory(batch_size, max_prev_size);
+    mem += estimate_vector_memory(batch_size, max_prev_ap);
     // include the memory for the input labeling-key vectors
-    mem += estimate_vector_memory(batch_size, step * sizeof(uint32_t));
+    mem += estimate_vector_memory(batch_size, one_key_bytes);
 
     // — the batch of all possible extensions
-    mem += estimate_vector_memory(batch_size * extensions_per, max_cur_size);
+    mem += estimate_vector_memory(batch_size * extensions_per, max_cur_size + one_key_bytes);
     // — the memory for each output candidate-labeling-key vector
     mem += estimate_vector_memory(batch_size * extensions_per, one_key_bytes);
 
@@ -1452,6 +1459,7 @@ void extend_candidate_patterns_backtrack_ooc_folder(std::string cand_pattern_fol
                                                     std::vector<Peregrine::AnalyzedPattern> &unlabeled_analyzed_patterns,
                                                     const bool extension_strategy,
                                                     const std::unordered_set<uint64_t> &frequent_edges_hash,
+                                                    Peregrine::DataGraph& data_graph,
                                                     uint32_t batched_size = 10000)
 {
     if (step == 1)
@@ -1528,6 +1536,9 @@ void extend_candidate_patterns_backtrack_ooc_folder(std::string cand_pattern_fol
         }
 
         print_proc_mem("proc_mem after batch extension - ");
+        printf("VMRSS KB: %lu\n", get_proc_vmrss_kb());
+        printf("dg KB: %lu\n", data_graph.get_estimate_memory_usage() / 1024);
+        printf("VMRSS without base: %lu\n", get_proc_vmrss_kb() - data_graph.get_estimate_memory_usage() / 1024);
         printf("batched output candidate_patterns size: %u\n", prof_batch_cand_size);
     }
 

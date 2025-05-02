@@ -93,6 +93,7 @@ int main(int argc, char *argv[])
                                                    unlabeled_analyzed_patterns,
                                                    extension_strategy,
                                                    frequent_edges_hash,
+                                                   dg,
                                                    extension_batch_size);
 
     clear_pattern_folder(freq_pattern_folder_name);
@@ -118,12 +119,12 @@ int main(int argc, char *argv[])
       supports.clear();
       candidate_pattern_labeling_map.clear();
       candidate_perm_map.clear();
-      candidate_patterns_labeling_keys.clear(); 
+      candidate_patterns_labeling_keys.clear();
       read_labeling_keys_folder(candidate_patterns_labeling_keys,
-                                            unlabeled_patterns,
-                                            dir_iter,
-                                            end_iter,
-                                            candidate_pattern_process_batch_size);
+                                unlabeled_patterns,
+                                dir_iter,
+                                end_iter,
+                                candidate_pattern_process_batch_size);
       candidate_pattern_process_counter += candidate_pattern_process_batch_size;
 
       INFO_PRINT("-------- batch %u starts with candidate_pattern_process_counter: %u, total size: %u\n", batch_counter, candidate_pattern_process_counter, candidate_pattern_size);
@@ -279,7 +280,7 @@ int main(int argc, char *argv[])
           }
 
           ++num_perm_count;
-        }    
+        }
 
         auto t_process_end = utils::get_timestamp();
         a.pf_update_unlabeled_match_param(1, (t_process_end - t_process_start));
@@ -297,8 +298,9 @@ int main(int argc, char *argv[])
 
       // auto psupps = Peregrine::match_cand_mtx<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, unlabeled_patterns, nthreads, multi_label_process, candidate_patterns_labeling_keys, view);
 
-      //Eric: dummy psupps code for memory consumption estimation testing
-      if (step == 1) {
+      // Eric: dummy psupps code for memory consumption estimation testing
+      if (step == 1)
+      {
         for (uint32_t i = 0; i < 30; i++)
         {
           for (uint32_t j = i; j < 30; j++)
@@ -319,7 +321,7 @@ int main(int argc, char *argv[])
         // printf("Step %u candidate_patterns_labeling_keys: %s, supp: %lu\n", step, utils::vec_to_string(k).c_str(), supp);
       }
 
-      auto t_match_end = utils::get_timestamp();     
+      auto t_match_end = utils::get_timestamp();
 
       INFO_PRINT("Time for Step %u matching: %f s\n", step, (t_match_end - t_match_start) / 1e6);
       INFO_PRINT("Step %u global_MNI_count: %lu\n", step, psupps.size());

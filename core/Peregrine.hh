@@ -113,6 +113,36 @@ void print_proc_mem(std::string log = "")
   }
 }
 
+uint64_t get_proc_vmrss_kb()
+{
+  pid_t pid = getpid();
+  std::string status_path = "/proc/" + std::to_string(pid) + "/status";
+  std::ifstream status_file(status_path);
+  if (!status_file.is_open())
+  {
+    return 0;
+  }
+
+  std::string line;
+  while (std::getline(status_file, line))
+  {
+    // line starts with "VmRSS:"
+    if (line.rfind("VmRSS:", 0) == 0)
+    {
+      std::istringstream iss(line);
+      std::string label;
+      uint64_t value_kb;
+      std::string unit;
+      if (iss >> label >> value_kb >> unit)
+      {
+        return value_kb;
+      }
+    }
+  }
+
+  return 0;
+}
+
 namespace Peregrine
 {
   template <Graph::Labelling L,
