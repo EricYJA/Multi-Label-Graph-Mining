@@ -772,7 +772,7 @@ namespace Peregrine
       typename PF,
       typename VF = decltype(default_viewer<GivenAggValueT>),
       OutputOption Output = NONE>
-  ResultType<Output, VF, AggKeyT, GivenAggValueT>
+  std::vector<std::pair<Peregrine::Pattern, uint32_t>>
   match_cand_mtx(DataGraphT &&data_graph,
                  const std::vector<SmallGraph> &patterns,
                  uint32_t nworkers,
@@ -831,7 +831,7 @@ namespace Peregrine
                    << "\n";
     }
 
-    ResultType<Output, VF, AggKeyT, GivenAggValueT> result;
+    std::vector<std::pair<Peregrine::Pattern, uint32_t>> result;
 
     // optimize AggKeyT == Pattern
     if constexpr (std::is_same_v<AggKeyT, Pattern>)
@@ -1397,10 +1397,10 @@ namespace Peregrine
   }
 
   template <typename AggKeyT, typename AggValueT, OnTheFlyOption OnTheFly, StoppableOption Stoppable, OutputOption Output, typename PF, typename VF>
-  ResultType<Output, VF, AggKeyT, AggValueT>
+  std::vector<std::pair<Peregrine::Pattern, uint32_t>>
   match_multi_cand_mtx(PF &&process, VF &&viewer, uint32_t nworkers, const std::vector<SmallGraph> &patterns, std::vector<std::vector<uint32_t>> &cand_pattern_labeling_keys)
   {
-    ResultType<Output, VF, AggKeyT, AggValueT> results;
+    std::vector<std::pair<Peregrine::Pattern, uint32_t>> results;
 
     if (patterns.empty())
       return results;
@@ -1572,7 +1572,7 @@ namespace Peregrine
     for (auto &[k, v] : aggregator.latest_result)
     {
       uint32_t pattern_index = k.back();
-      results.emplace_back(SmallGraph(patterns[pattern_index], k), v);
+      results.emplace_back(k, v);
       // INFO_PRINT("Latest Result after mtx: %s, %ld\n", SmallGraph(patterns[pattern_index], k).to_string().c_str(), v);
     }
 

@@ -53,39 +53,35 @@ uint32_t estimate_vector_memory(uint32_t num_elements,
     return object_overhead + allocator_overhead + buffer_bytes;
 }
 
-uint32_t estimate_unordered_map_memory(uint32_t num_elements,
-                                       uint32_t byte_key,
-                                       uint32_t byte_value)
+uint64_t estimate_unordered_map_memory(uint64_t num_elements,
+                                       uint64_t byte_key,
+                                       uint64_t byte_value)
 {
     // size of a pointer on this platform
-    uint32_t pointer_size = static_cast<uint32_t>(sizeof(void *));
+    uint64_t pointer_size = sizeof(void *);
 
-    // Approximate object overhead: four pointers
-    uint32_t object_overhead = pointer_size * 4;
+    // get the container's default max load factor
+    float max_load = std::unordered_map<uint64_t, uint64_t>().max_load_factor();
 
-    // Approximate allocator overhead (metadata + alignment)
-    uint32_t allocator_overhead = 32;
+    // approximate per-node size: key + value + internal pointers (e.g. 4 ptrs overhead)
+    uint64_t node_size = byte_key + byte_value + pointer_size * 4;
 
-    // Compute bucket count under a doubling policy
-    uint32_t bucket_count = 0;
+    // find bucket count = smallest power of two >= num_elements / max_load
+    uint64_t bucket_count = 1;
     if (num_elements > 0)
     {
-        bucket_count = 1;
-        while (bucket_count < num_elements)
+        uint64_t needed = (uint64_t)std::ceil(num_elements / max_load);
+        while (bucket_count < needed)
         {
-            bucket_count *= 2;
+            bucket_count <<= 1;
         }
     }
 
-    // Memory for the bucket array
-    uint32_t buckets_bytes = bucket_count * pointer_size;
+    // memory for the bucket array
+    uint64_t buckets_bytes = bucket_count * pointer_size;
 
-    // Memory for all nodes:
-    // each node holds key + value + one pointer for the chain
-    uint32_t node_overhead = pointer_size;
-    uint32_t node_bytes = num_elements * (byte_key + byte_value + node_overhead);
-
-    return object_overhead + allocator_overhead + buckets_bytes + node_bytes;
+    // total estimate: buckets + all nodes
+    return buckets_bytes + num_elements * node_size;
 }
 
 uint64_t estimate_extension_mem_consumption(uint32_t step, uint32_t batch_size, Peregrine::DataGraph &dg)
@@ -165,23 +161,29 @@ uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, P
         std::vector<uint32_t> pattern_labels = pattern.get_labels();
         pattern_labels = std::vector<uint32_t>(pattern.num_vertices(), 1);
         uint64_t pattern_size = pattern.get_mem_usage();
-        if (pattern_size > max_patterns_size)
-        {
-            max_patterns_size = pattern_size;
-        }
+
+        max_patterns_size = std::max(pattern_size, max_patterns_size);
 
         Peregrine::AnalyzedPattern ap(pattern);
         uint64_t ap_size = ap.get_mem_usage();
-        if (ap_size > max_ap_size)
-        {
-            max_ap_size = ap_size;
-            max_num_aut = std::max(ap.get_aut_unlabeled_mappings().size(), max_num_aut);
-        }
+
+        max_ap_size = std::max(ap_size, max_ap_size);
+        max_num_aut = std::max(ap.get_aut_unlabeled_mappings().size(), max_num_aut);
     }
 
-    uint64_t labeling_key_size = estimate_vector_memory(step + 1, sizeof(uint32_t));
+    uint64_t labeling_key_size = estimate_vector_memory(step + 2, sizeof(uint32_t));
 
-    uint64_t candidate_pattern_mem_bytes = dg.get_estimate_memory_usage() * 2;
+    uint64_t candidate_pattern_mem_bytes = 0;
+
+    candidate_pattern_mem_bytes += estimate_vector_memory(unlabeled_patterns.size(), max_patterns_size + labeling_key_size);
+    candidate_pattern_mem_bytes += estimate_vector_memory(unlabeled_patterns.size(), max_ap_size);
+
+    candidate_pattern_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, max_ap_size);
+    candidate_pattern_mem_bytes += estimate_unordered_map_memory(batch_size * max_num_aut, labeling_key_size, labeling_key_size);
+    candidate_pattern_mem_bytes += estimate_vector_memory(batch_size, labeling_key_size * 2);
+    candidate_pattern_mem_bytes += estimate_vector_memory(batch_size, labeling_key_size * 2);
+
+    uint64_t matching_mem_bytes = 0;
 
     uint64_t max_roaring_bitmap_size = 0;
     Roaring rbm;
@@ -191,24 +193,18 @@ uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, P
     }
     max_roaring_bitmap_size = rbm.getSizeInBytes();
 
-    uint64_t max_mni_size = max_roaring_bitmap_size * (step + 1);
+    uint64_t max_mni_size = estimate_vector_memory(step + 1, max_roaring_bitmap_size);
 
-    printf("max_patterns_size: %lu\n", max_patterns_size);
-    printf("max_ap_size: %lu\n", max_ap_size);
-    printf("max_num_aut: %lu\n", max_num_aut);
-    printf("labeling_key_size: %lu\n", labeling_key_size);
+    matching_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, max_mni_size);
+    matching_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, sizeof(uint32_t));
 
-    candidate_pattern_mem_bytes += estimate_vector_memory(unlabeled_patterns.size(), max_patterns_size);
-    candidate_pattern_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, max_ap_size);
-    candidate_pattern_mem_bytes += estimate_unordered_map_memory(batch_size * max_num_aut, labeling_key_size, labeling_key_size);
-    candidate_pattern_mem_bytes += estimate_vector_memory(batch_size, labeling_key_size);
+    uint64_t mutex_size = 64;
+    matching_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, mutex_size);
 
-    uint64_t matcher_mem_bytes = 0;
+    uint64_t cand_vector_size = estimate_vector_memory(dg.get_vertex_count(), sizeof(uint32_t));
+    matching_mem_bytes += estimate_vector_memory(step, cand_vector_size);
 
-    matcher_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, max_mni_size);
-    matcher_mem_bytes += estimate_vector_memory(step + 1, dg.get_vertex_count() * sizeof(uint32_t));
-
-    return candidate_pattern_mem_bytes + matcher_mem_bytes;
+    return candidate_pattern_mem_bytes + matching_mem_bytes;
 }
 
 /* ----- Use file name and folder for labeling key storage*/
@@ -1459,7 +1455,7 @@ void extend_candidate_patterns_backtrack_ooc_folder(std::string cand_pattern_fol
                                                     std::vector<Peregrine::AnalyzedPattern> &unlabeled_analyzed_patterns,
                                                     const bool extension_strategy,
                                                     const std::unordered_set<uint64_t> &frequent_edges_hash,
-                                                    Peregrine::DataGraph& data_graph,
+                                                    Peregrine::DataGraph &data_graph,
                                                     uint32_t batched_size = 10000)
 {
     if (step == 1)

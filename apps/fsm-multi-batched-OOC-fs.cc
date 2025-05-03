@@ -131,7 +131,7 @@ int main(int argc, char *argv[])
       batch_counter++;
 
       /* ---------- populate the canonical labeling for candidate patterns ---------- */
-      // gen_all_candidate_labeling_from_keys(candidate_perm_map, candidate_pattern_labeling_map, candidate_patterns_labeling_keys, unlabeled_patterns);
+      gen_all_candidate_labeling_from_keys(candidate_perm_map, candidate_pattern_labeling_map, candidate_patterns_labeling_keys, unlabeled_patterns);
 
       print_proc_mem("proc_mem after labeling generation - ");
 
@@ -296,30 +296,33 @@ int main(int argc, char *argv[])
       //   printf("candidate_patterns_labeling_keys: %s\n", utils::vec_to_string(k).c_str());
       // }
 
-      // auto psupps = Peregrine::match_cand_mtx<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, unlabeled_patterns, nthreads, multi_label_process, candidate_patterns_labeling_keys, view);
+      auto psupps = Peregrine::match_cand_mtx<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, unlabeled_patterns, nthreads, multi_label_process, candidate_patterns_labeling_keys, view);
+
+      print_proc_mem("proc_mem after matching - ");
+      printf("VMRSS without base: %lu\n", get_proc_vmrss_kb() - dg.get_estimate_memory_usage() / 1024);
 
       // Eric: dummy psupps code for memory consumption estimation testing
-      if (step == 1)
-      {
-        for (uint32_t i = 0; i < 30; i++)
-        {
-          for (uint32_t j = i; j < 30; j++)
-          {
-            std::vector<uint32_t> edge_labeling_key = {i, j, 0};
-            candidate_patterns_labeling_keys.push_back(edge_labeling_key);
-          }
-        }
+      // if (step == 1)
+      // {
+      //   for (uint32_t i = 0; i < 30; i++)
+      //   {
+      //     for (uint32_t j = i; j < 30; j++)
+      //     {
+      //       std::vector<uint32_t> edge_labeling_key = {i, j, 0};
+      //       candidate_patterns_labeling_keys.push_back(edge_labeling_key);
+      //     }
+      //   }
 
-        // printf("Step 1 candidate_patterns_labeling_keys size: %lu\n", candidate_patterns_labeling_keys.size());
-      }
-      std::unordered_map<std::vector<uint32_t>, uint64_t> psupps;
-      for (auto &k : candidate_patterns_labeling_keys)
-      {
-        uint64_t supp = 99; // dummy support
-        psupps[k] = supp;
+      //   // printf("Step 1 candidate_patterns_labeling_keys size: %lu\n", candidate_patterns_labeling_keys.size());
+      // }
+      // std::unordered_map<std::vector<uint32_t>, uint64_t> psupps;
+      // for (auto &k : candidate_patterns_labeling_keys)
+      // {
+      //   uint64_t supp = 99; // dummy support
+      //   psupps[k] = supp;
 
-        // printf("Step %u candidate_patterns_labeling_keys: %s, supp: %lu\n", step, utils::vec_to_string(k).c_str(), supp);
-      }
+      //   // printf("Step %u candidate_patterns_labeling_keys: %s, supp: %lu\n", step, utils::vec_to_string(k).c_str(), supp);
+      // }
 
       auto t_match_end = utils::get_timestamp();
 

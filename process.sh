@@ -233,13 +233,13 @@
 
 
 
-# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_1_v_labeled 3 0 1 100 1000
-# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_2_v_labeled 3 0 1 100 1000
-# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_3_v_labeled 3 0 1 100 1000
-# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_4_v_labeled 3 0 1 100 1000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_1_v_labeled 3 0 1 100 3000
+bash run.sh bin/fsm-multi-batched-OOC-fs data/example_2_v_labeled 3 0 16 100 5000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_3_v_labeled 3 0 16 50 5000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_4_v_labeled 3 0 1 100 5000
 # bash run.sh bin/fsm-multi-batched-OOC-fs data/example_5_v_labeled 3 0 1 100 1000
-# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_6_v_labeled 3 0 1 100 1000
-bash run.sh bin/fsm-multi-batched-OOC-fs data/example_7_v_labeled 3 0 1 400 1000000
-# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_8_v_labeled 2 0 1 300 100000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_6_v_labeled 3 0 1 100 6000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_7_v_labeled 3 0 1 400 1000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_8_v_labeled 2 0 1 300 1000
 # bash run.sh bin/fsm-multi-batched-OOC-fs data/example_9_v_labeled 4 0 1 100 1000
 
