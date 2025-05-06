@@ -158,6 +158,7 @@ namespace Peregrine
     }
   }
 
+  // Main constructor for building multi-labeled data graphs
   DataGraph::DataGraph(const std::string &path_str, bool is_multi_valued)
   {
     if (!is_multi_valued)
@@ -218,7 +219,8 @@ namespace Peregrine
       m_labels_valid = std::make_unique<uint32_t[]>((vertex_count + 1) * (MAX_LABELS + 1)); // Allocate space for MAX_LABELS per vertex
       std::fill(m_labels_valid.get(), m_labels_valid.get() + (vertex_count + 1) * (MAX_LABELS + 1), INVALID32);
 
-      m_labels_size = std::make_unique<uint32_t[]>(vertex_count + 1); // Allocate space for MAX_LABELS per vertex
+      m_labels_size = std::make_unique<uint32_t[]>(vertex_count + 1); // Allocate space for 
+      m_max_label_per_vertex = 0;
 
       std::ifstream labels_file(data_graph_path / "labels.bin", std::ios::binary);
       if (labels_file)
@@ -254,6 +256,7 @@ namespace Peregrine
           }
 
           // Store the number of valid labels for the vertex
+          m_max_label_per_vertex = std::max(m_max_label_per_vertex, label_count);
           m_labels_size[v] = label_count;
         }
         label_range = std::make_pair(min_label, max_label);
@@ -289,6 +292,16 @@ namespace Peregrine
       std::cerr << "ERROR: Data graph could not be opened:" << data_graph_path << std::endl;
       exit(1);
     }
+
+    m_max_label_freq = gen_max_label_freq();
+    printf("Max label frequency: %u\n", m_max_label_freq);
+    
+    m_max_degree = 0;
+    for (uint32_t i = 0; i < vertex_count; ++i)
+    {
+      m_max_degree = std::max(m_max_degree, data_graph[i].length);
+    }
+    printf("Max degree: %u\n", m_max_degree);
   }
 
   DataGraph::DataGraph(DataGraph &&other)
@@ -532,6 +545,11 @@ namespace Peregrine
     return edge_count;
   }
 
+  uint32_t DataGraph::get_max_label_freq() const
+  {
+    return m_max_label_freq;
+  }
+
   uint64_t DataGraph::get_estimate_memory_usage() const
   {
     // helper to model glibc’s alignment and header per allocation
@@ -647,6 +665,24 @@ namespace Peregrine
     memory_usage = memory_usage + 5 * 1024 * 1024; // add 5MB for the allocator overhead
 
     return memory_usage;
+  }
+
+  uint32_t DataGraph::gen_max_label_freq() {
+    std::vector<uint32_t> label_frequency(label_range.second + 1, 0);
+    for (uint32_t v = 1; v <= vertex_count; ++v)
+    {
+      for (uint32_t i = 0; i < MAX_LABELS; ++i)
+      {
+        uint32_t label = labels[v * MAX_LABELS + i];
+        if (label != INVALID32)
+        {
+          label_frequency[label]++;
+        }
+      }
+    }
+
+    uint32_t max_label_freq = *std::max_element(label_frequency.cbegin(), label_frequency.cend());
+    return max_label_freq;
   }
 
   void DataGraph::generate_label_sets(uint32_t support_threshold, uint32_t num_label_sets)

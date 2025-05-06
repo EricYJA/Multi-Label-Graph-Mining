@@ -153,6 +153,18 @@ namespace Peregrine
 
     void disconnect_vertex(uint32_t vertex_id);
 
+    uint32_t get_max_label_per_vertex() {
+      return m_max_label_per_vertex;
+    }
+
+    uint32_t gen_max_label_freq();
+    uint32_t get_max_label_freq() const;
+
+    uint32_t get_max_degree() const
+    {
+      return m_max_degree;
+    }
+
     void print_current_label_sets()
     {
       INFO_PRINT("m_label_sets: \n");
@@ -211,6 +223,8 @@ namespace Peregrine
     uint32_t vertex_count;
     uint64_t edge_count;
     unsigned forest_count;
+    uint32_t m_max_degree;
+    uint32_t m_max_label_per_vertex;
     bool labelled_graph = false;
     bool m_is_multi_valued = false;
     std::unique_ptr<uint32_t[]> labels;        // set to the #v * MAX_LABELS
@@ -222,6 +236,7 @@ namespace Peregrine
     std::unordered_set<uint32_t> known_labels;
 
     // TODO: maybe we could mask inactive labels
+    uint32_t m_max_label_freq;
     std::unique_ptr<uint32_t[]> m_label_set_ids;
     std::unique_ptr<uint32_t[]> m_label_set_ids_size;
     std::vector<std::unordered_set<uint32_t>> m_label_sets;

@@ -208,7 +208,8 @@
 
 
 # bash run.sh bin/fsm-multi data/fb-3980_v_30_5_uni/ 3 5 16 
-# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_5_uni/ 3 5 16 100 1000
+bash run.sh bin/fsm-multi-batched-OOC-fs data/citeseer_v_30_5_uni/ 3 10 16 10 4000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_5_uni/ 3 5 16 10 2000
 
 
 # bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/random_sy_graphs/example_1/example_1_e.txt /home/ericyuan/Projects/Graph-Mining/Data/random_sy_graphs/example_1/example_1_v_labeled.txt data/example_1_v_labeled is_multi
@@ -234,7 +235,7 @@
 
 
 # bash run.sh bin/fsm-multi-batched-OOC-fs data/example_1_v_labeled 3 0 1 100 3000
-bash run.sh bin/fsm-multi-batched-OOC-fs data/example_2_v_labeled 3 0 16 100 5000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_2_v_labeled 3 0 16 100 5000
 # bash run.sh bin/fsm-multi-batched-OOC-fs data/example_3_v_labeled 3 0 16 50 5000
 # bash run.sh bin/fsm-multi-batched-OOC-fs data/example_4_v_labeled 3 0 1 100 5000
 # bash run.sh bin/fsm-multi-batched-OOC-fs data/example_5_v_labeled 3 0 1 100 1000

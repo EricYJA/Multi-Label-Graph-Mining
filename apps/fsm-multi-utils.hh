@@ -148,6 +148,67 @@ uint64_t estimate_extension_mem_consumption(uint32_t step, uint32_t batch_size, 
     return mem;
 }
 
+uint32_t compute_extension_batch_size_from_mem(uint64_t mem_constraint, uint32_t step, Peregrine::DataGraph &dg)
+{
+    if (step <= 1)
+        return 0;
+
+    uint32_t prev_step = step - 1;
+    auto prev_patterns = Peregrine::PatternGenerator::all(prev_step, false, false);
+    auto cur_patterns = Peregrine::PatternGenerator::all(step, false, false);
+
+    uint64_t max_prev_size = 0, max_prev_ap = 0;
+    for (auto &p : prev_patterns)
+    {
+        max_prev_size = std::max(max_prev_size, p.get_mem_usage());
+        max_prev_ap = std::max(max_prev_ap, Peregrine::AnalyzedPattern(p).get_mem_usage());
+    }
+
+    uint64_t max_cur_size = 0, max_cur_ap = 0;
+    for (auto &p : cur_patterns)
+    {
+        max_cur_size = std::max(max_cur_size, p.get_mem_usage());
+        max_cur_ap = std::max(max_cur_ap, Peregrine::AnalyzedPattern(p).get_mem_usage());
+    }
+
+    auto lr = dg.get_label_range();
+    uint32_t label_range_size = lr.second - lr.first + 1;
+    uint64_t extensions_per = uint64_t(step - 1) * label_range_size + step * (step + 1) / 2;
+
+    uint64_t one_key_bytes = estimate_vector_memory(step + 2, sizeof(uint32_t));
+
+    // static memory, independent from batch size
+    uint64_t static_mem = 0;
+    static_mem += estimate_vector_memory(prev_patterns.size(), max_prev_size + one_key_bytes);
+    static_mem += estimate_vector_memory(prev_patterns.size(), max_prev_ap);
+    static_mem += estimate_vector_memory(cur_patterns.size(), max_cur_size + one_key_bytes);
+    static_mem += estimate_vector_memory(cur_patterns.size(), max_cur_ap);
+
+    // now solve for batch_size, subtracting static memory from constraint first
+    if (mem_constraint <= static_mem)
+        return 0;
+
+    uint64_t available_mem = mem_constraint - static_mem;
+
+    // Memory per batch element
+    uint64_t mem_per_batch = 0;
+    mem_per_batch += max_prev_size;
+    mem_per_batch += max_prev_ap;
+    mem_per_batch += one_key_bytes;
+
+    mem_per_batch += extensions_per * (max_cur_size + one_key_bytes);
+    mem_per_batch += extensions_per * one_key_bytes;
+
+    uint32_t batch_size = available_mem / mem_per_batch;
+
+    if (batch_size < 1) {
+        printf("Warning: batch size is less than 1, setting to 1\n");
+        return 0;
+    }
+
+    return batch_size;
+}
+
 uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, Peregrine::DataGraph &dg)
 {
     std::vector<Peregrine::SmallGraph> unlabeled_patterns = Peregrine::PatternGenerator::all(step, false, false);
@@ -178,7 +239,7 @@ uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, P
     candidate_pattern_mem_bytes += estimate_vector_memory(unlabeled_patterns.size(), max_patterns_size + labeling_key_size);
     candidate_pattern_mem_bytes += estimate_vector_memory(unlabeled_patterns.size(), max_ap_size);
 
-    candidate_pattern_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, max_ap_size);
+    candidate_pattern_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, max_ap_size + labeling_key_size * 2);
     candidate_pattern_mem_bytes += estimate_unordered_map_memory(batch_size * max_num_aut, labeling_key_size, labeling_key_size);
     candidate_pattern_mem_bytes += estimate_vector_memory(batch_size, labeling_key_size * 2);
     candidate_pattern_mem_bytes += estimate_vector_memory(batch_size, labeling_key_size * 2);
@@ -186,8 +247,14 @@ uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, P
     uint64_t matching_mem_bytes = 0;
 
     uint64_t max_roaring_bitmap_size = 0;
+    uint32_t max_match_count = dg.get_max_degree();
+    uint32_t max_cand_count = std::max(dg.get_max_label_freq(), uint32_t(10000));
+    uint32_t max_label_per_vertex = dg.get_max_label_per_vertex();
+
+    printf("max_match_count: %u, max_cand_count: %u, max_label_per_vertex: %u\n", max_match_count, max_cand_count, max_label_per_vertex);
+
     Roaring rbm;
-    for (uint32_t i = 0; i < dg.get_vertex_count(); i++)
+    for (uint32_t i = 0; i < max_match_count; i++)
     {
         rbm.add(i);
     }
@@ -197,14 +264,72 @@ uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, P
 
     matching_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, max_mni_size);
     matching_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, sizeof(uint32_t));
+    matching_mem_bytes += estimate_vector_memory(dg.get_vertex_count() * std::pow(max_label_per_vertex, step + 1), labeling_key_size);
 
     uint64_t mutex_size = 64;
     matching_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, mutex_size);
 
-    uint64_t cand_vector_size = estimate_vector_memory(dg.get_vertex_count(), sizeof(uint32_t));
-    matching_mem_bytes += estimate_vector_memory(step, cand_vector_size);
+    uint64_t cand_vector_size = estimate_vector_memory(max_cand_count, sizeof(uint32_t));
+    uint64_t matcher_vector_size = estimate_vector_memory(dg.get_vertex_count(), labeling_key_size);
+    matching_mem_bytes += estimate_vector_memory(step, matcher_vector_size);
 
     return candidate_pattern_mem_bytes + matching_mem_bytes;
+}
+
+uint32_t compute_matching_batch_size_from_mem(uint64_t mem_constraint, uint32_t step, Peregrine::DataGraph &dg)
+{
+    std::vector<Peregrine::SmallGraph> unlabeled_patterns = Peregrine::PatternGenerator::all(step, false, false);
+
+    uint64_t max_patterns_size = 0, max_ap_size = 0, max_num_aut = 0;
+    for (const auto &pattern : unlabeled_patterns)
+    {
+        uint64_t pattern_size = pattern.get_mem_usage();
+        max_patterns_size = std::max(pattern_size, max_patterns_size);
+
+        Peregrine::AnalyzedPattern ap(pattern);
+        uint64_t ap_size = ap.get_mem_usage();
+        max_ap_size = std::max(ap_size, max_ap_size);
+        max_num_aut = std::max(ap.get_aut_unlabeled_mappings().size(), max_num_aut);
+    }
+
+    uint64_t labeling_key_size = estimate_vector_memory(step + 2, sizeof(uint32_t));
+
+    uint64_t static_mem = 0;
+    static_mem += estimate_vector_memory(unlabeled_patterns.size(), max_patterns_size + labeling_key_size);
+    static_mem += estimate_vector_memory(unlabeled_patterns.size(), max_ap_size);
+
+    uint32_t max_match_count = dg.get_max_degree();
+    uint32_t max_cand_count = std::max(dg.get_max_label_freq(), uint32_t(10000));
+
+    Roaring rbm;
+    for (uint32_t i = 0; i < max_match_count; i++)
+        rbm.add(i);
+    uint64_t max_roaring_bitmap_size = rbm.getSizeInBytes();
+    uint64_t max_mni_size = estimate_vector_memory(step + 1, max_roaring_bitmap_size);
+
+    uint64_t cand_vector_size = estimate_vector_memory(max_cand_count, sizeof(uint32_t));
+
+    uint64_t matching_mem_overhead = 0;
+    matching_mem_overhead += estimate_vector_memory(step, cand_vector_size);
+
+    uint64_t per_batch_mem = 0;
+    per_batch_mem += estimate_unordered_map_memory(1, labeling_key_size, max_ap_size + labeling_key_size * 2);
+    per_batch_mem += estimate_unordered_map_memory(max_num_aut, labeling_key_size, labeling_key_size);
+    per_batch_mem += estimate_vector_memory(1, labeling_key_size * 2) * 2;
+    per_batch_mem += estimate_unordered_map_memory(1, labeling_key_size, max_mni_size);
+    per_batch_mem += estimate_unordered_map_memory(1, labeling_key_size, sizeof(uint32_t));
+    per_batch_mem += estimate_unordered_map_memory(1, labeling_key_size, 64);
+
+    if (mem_constraint <= static_mem + matching_mem_overhead) {
+        printf("Warning: Memory constraint is too low for matching batch size calculation.\n");
+        return 0;
+    }
+
+    uint64_t available_mem = mem_constraint - static_mem - matching_mem_overhead;
+
+    uint32_t batch_size = available_mem / per_batch_mem;
+
+    return batch_size;
 }
 
 /* ----- Use file name and folder for labeling key storage*/
