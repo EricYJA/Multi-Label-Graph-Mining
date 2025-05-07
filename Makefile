@@ -6,7 +6,7 @@ OBJ=core/DataGraph.o core/Graph.o core/PO.o core/utils.o core/PatternGenerator.o
 OUTDIR=bin/
 CC=g++
 
-all: bliss fsm-multi fsm-multi-batched test-bliss convert_data fsm-multi-abstract fsm-multi-batched-OOC fsm-multi-batched-OOC-db fsm-multi-sumpa fsm-multi-batched-OOC-fs fsm-multi-batched-OOC-fs-auto
+all: bliss fsm-multi fsm-multi-batched test-bliss convert_data fsm-multi-abstract fsm-multi-batched-OOC fsm-multi-batched-OOC-db fsm-multi-sumpa fsm-multi-batched-OOC-fs fsm-multi-batched-OOC-fs-auto fsm-multi-oom
 
 tests: test-bliss test-multi-label test-memavailable test-analyzed-pattern test-bliss-perm test-bliss-hash-collision test-extension-detection test-remove-vertices test-canonical-labeling-key test-gen-comp-subgraph test-out-of-core test-out-of-core-batched test-bliss-mem-leak
 
@@ -36,6 +36,9 @@ fsm-multi-batched-OOC-fs: apps/fsm-multi-batched-OOC-fs.cc $(OBJ) core/roaring.o
 
 fsm-multi-batched-OOC-fs-auto: apps/fsm-multi-batched-OOC-fs-auto.cc $(OBJ) core/roaring.o bliss
 	$(CC) apps/fsm-multi-batched-OOC-fs-auto.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+fsm-multi-oom: apps/fsm-multi-oom.cc $(OBJ) core/roaring.o bliss
+	$(CC) apps/fsm-multi-oom.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
 
 fsm-multi-abstract: apps/fsm-multi-abstract.cc $(OBJ) core/roaring.o bliss
 	$(CC) apps/fsm-multi-abstract.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)

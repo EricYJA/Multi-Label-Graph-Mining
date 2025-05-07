@@ -208,7 +208,7 @@
 
 
 # bash run.sh bin/fsm-multi data/fb-3980_v_30_5_uni/ 3 5 16 
-bash run.sh bin/fsm-multi-batched-OOC-fs data/citeseer_v_30_5_uni/ 3 10 16 10 4000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/citeseer_v_30_5_uni/ 3 10 16 10 4000
 # bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_5_uni/ 3 5 16 10 2000
 
 
@@ -244,3 +244,8 @@ bash run.sh bin/fsm-multi-batched-OOC-fs data/citeseer_v_30_5_uni/ 3 10 16 10 40
 # bash run.sh bin/fsm-multi-batched-OOC-fs data/example_8_v_labeled 2 0 1 300 1000
 # bash run.sh bin/fsm-multi-batched-OOC-fs data/example_9_v_labeled 4 0 1 100 1000
 
+
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_e_normalized.txt /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_v_400_1_skewed_gaus_15_1.5.txt data/citeseer_v_400_1_skewed_gaus_15_1.5 is_multi
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_e_normalized.txt /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_v_400_1_skewed_gaus_30_1.5.txt data/citeseer_v_400_1_skewed_gaus_30_1.5 is_multi            
+
+bash run.sh bin/fsm-multi-oom data/citeseer_v_400_1_skewed_gaus_15_1.5 3 0 16
