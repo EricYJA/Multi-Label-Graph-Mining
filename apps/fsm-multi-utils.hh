@@ -209,7 +209,7 @@ uint32_t compute_extension_batch_size_from_mem(uint64_t mem_constraint, uint32_t
     return batch_size;
 }
 
-uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, Peregrine::DataGraph &dg)
+uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, uint32_t max_support, Peregrine::DataGraph &dg)
 {
     std::vector<Peregrine::SmallGraph> unlabeled_patterns = Peregrine::PatternGenerator::all(step, false, false);
 
@@ -254,7 +254,7 @@ uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, P
     printf("max_match_count: %u, max_cand_count: %u, max_label_per_vertex: %u\n", max_match_count, max_cand_count, max_label_per_vertex);
 
     Roaring rbm;
-    for (uint32_t i = 0; i < max_match_count; i++)
+    for (uint32_t i = 0; i < max_support; i++)
     {
         rbm.add(i);
     }
@@ -264,14 +264,14 @@ uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, P
 
     matching_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, max_mni_size);
     matching_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, sizeof(uint32_t));
-    matching_mem_bytes += estimate_vector_memory(dg.get_vertex_count() * std::pow(max_label_per_vertex, step + 1), labeling_key_size);
+    // matching_mem_bytes += estimate_vector_memory(dg.get_vertex_count() * std::pow(max_label_per_vertex, step + 1), labeling_key_size);
 
-    uint64_t mutex_size = 64;
+    uint64_t mutex_size = 120;
     matching_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, mutex_size);
 
     uint64_t cand_vector_size = estimate_vector_memory(max_cand_count, sizeof(uint32_t));
-    uint64_t matcher_vector_size = estimate_vector_memory(dg.get_vertex_count(), labeling_key_size);
-    matching_mem_bytes += estimate_vector_memory(step, matcher_vector_size);
+    uint64_t matcher_vector_size = estimate_vector_memory(dg.get_vertex_count(), cand_vector_size);
+    // matching_mem_bytes += estimate_vector_memory(step + 1, matcher_vector_size);
 
     return candidate_pattern_mem_bytes + matching_mem_bytes;
 }

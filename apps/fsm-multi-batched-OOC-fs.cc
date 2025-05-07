@@ -27,6 +27,8 @@ int main(int argc, char *argv[])
   uint32_t matching_batch_size = std::stoul(argv[6]);  // matching batch size
   bool extension_strategy = Peregrine::PatternGenerator::EDGE_BASED;
 
+  uint32_t max_support = 1;
+
   std::string freq_pattern_folder_name = "bin/freq_patterns";
   std::string cand_pattern_folder_name = "bin/cand_patterns";
 
@@ -109,8 +111,9 @@ int main(int argc, char *argv[])
     uint32_t candidate_pattern_process_counter = 0;
     uint32_t candidate_pattern_process_batch_size = matching_batch_size;
 
-    uint64_t matching_mem_bytes = estimate_matching_mem_consumption(step, matching_batch_size, dg);
+    uint64_t matching_mem_bytes = estimate_matching_mem_consumption(step, matching_batch_size, max_support, dg);
     printf("========== Estimated matching memory consumption: %lu KB\n", matching_mem_bytes / 1024);
+    printf("max support: %u\n", max_support);
 
     uint32_t batch_counter = 0;
 
@@ -306,9 +309,12 @@ int main(int argc, char *argv[])
       INFO_PRINT("Time for Step %u matching: %f s\n", step, (t_match_end - t_match_start) / 1e6);
       INFO_PRINT("Step %u global_MNI_count: %lu\n", step, psupps.size());
 
+      max_support = 1;
+
       std::vector<std::vector<uint32_t>> batched_next_freq_patterns_labeling_key;
       for (const auto &[k, supp] : psupps)
       {
+        max_support = std::max(max_support, supp);
         if (supp >= threshold)
         {
           batched_next_freq_patterns_labeling_key.push_back(k);
@@ -324,6 +330,8 @@ int main(int argc, char *argv[])
           }
         }
       }
+
+      printf("--->>> max_support: %u\n", max_support);
 
       store_labeling_keys_folder(freq_pattern_folder_name, batched_next_freq_patterns_labeling_key);
 

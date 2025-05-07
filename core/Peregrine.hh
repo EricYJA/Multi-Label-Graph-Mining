@@ -65,6 +65,7 @@ namespace Peregrine
     std::atomic<uint64_t> task_ctr(0);
     std::atomic<uint64_t> gcount(0);
     std::vector<uint32_t> c_labels_set_permutation;
+    uint32_t max_MNI_column_size;
 
     uint64_t pf_total_unlabeled_match_count;
     uint64_t pf_total_match_count;
@@ -519,6 +520,11 @@ namespace Peregrine
       return {};
     }
 
+    for (const auto &p : patterns)
+    {
+      Context::max_MNI_column_size = std::max(Context::max_MNI_column_size, p.num_vertices());
+    }
+
     // automatically wrap trivial types so they have .reset() etc
     constexpr bool should_be_wrapped = std::is_trivial<GivenAggValueT>::value;
     using AggValueT = typename std::conditional<should_be_wrapped,
@@ -634,6 +640,11 @@ namespace Peregrine
     if (patterns.empty())
     {
       return {};
+    }
+
+    for (const auto &p : patterns)
+    {
+      Context::max_MNI_column_size = std::max(Context::max_MNI_column_size, p.num_vertices());
     }
 
     Context::pf_total_unlabeled_match_count = 0;
@@ -785,6 +796,11 @@ namespace Peregrine
       return {};
     }
 
+    for (const auto &p : patterns)
+    {
+      Context::max_MNI_column_size = std::max(Context::max_MNI_column_size, p.num_vertices());
+    }
+
     Context::pf_total_unlabeled_match_count = 0;
     Context::pf_total_match_count = 0;
     Context::pf_valid_match_count = 0;
@@ -897,6 +913,11 @@ namespace Peregrine
     if (patterns.empty())
     {
       return {};
+    }
+
+    for (const auto &p : patterns)
+    {
+      Context::max_MNI_column_size = std::max(Context::max_MNI_column_size, p.num_vertices());
     }
 
     Context::pf_total_unlabeled_match_count = 0;

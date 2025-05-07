@@ -115,7 +115,7 @@ int main(int argc, char *argv[])
     printf("========== Matching batch size: %u\n", matching_batch_size);
     uint32_t candidate_pattern_process_batch_size = matching_batch_size;
 
-    uint64_t matching_mem_bytes = estimate_matching_mem_consumption(step, matching_batch_size, dg);
+    uint64_t matching_mem_bytes = estimate_matching_mem_consumption(step, matching_batch_size, 1, dg);
     printf("========== Estimated matching memory consumption: %lu KB\n", matching_mem_bytes / 1024);
 
     uint32_t batch_counter = 0;

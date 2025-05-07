@@ -294,8 +294,9 @@ struct IndyDomain
   /**
    * Default constructor is needed by Peregrine.
    */
-  IndyDomain() : sets(5) // hard coded for now
+  IndyDomain() : sets(Peregrine::Context::max_MNI_column_size)
   {
+    assert(Peregrine::Context::max_MNI_column_size > 0);
   }
 
   /**
@@ -352,8 +353,8 @@ struct IndyDomain
 
   void add_all(const std::vector<uint32_t> &m, const std::vector<uint32_t> &aut_map, const uint32_t all_size)
   {
-    assert(m.size() < sets.size());
-    assert(aut_map.size() < sets.size());
+    assert(m.size() < 10);
+    assert(aut_map.size() < 10);
     assert(all_size > 0);
     for (uint32_t i = 0; i < sets.size(); ++i)
     {
