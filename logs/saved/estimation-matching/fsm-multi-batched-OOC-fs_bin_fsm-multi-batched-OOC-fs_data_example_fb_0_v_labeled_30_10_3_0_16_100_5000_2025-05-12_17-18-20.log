@@ -1,0 +1,4260 @@
+Command: bin/fsm-multi-batched-OOC-fs data/example_fb_0_v_labeled_30_10 3 0 16 100 5000
+Pattern folder initialized at: bin
+Pattern folder initialized at: bin
+proc_mem BASE - VmSize:	   12632 kB
+proc_mem BASE - VmRSS:	    5184 kB
+Data graph has 350 vertices and 2000 edges
+Data graph file size: 17412 B
+Data graph body size: 4350 B
+Connectivity data loaded
+Labels loaded
+IDs loaded
+Max label frequency: 136
+Max degree: 24
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192352
+====3 memopry usage 192376
+Data graph: data/example_fb_0_v_labeled_30_10 estimate size: 244 KB
+#v: 350
+#e: 2000
+Label range: 1 - 30
+3-FSM with threshold 0
+proc_mem before main loop - VmSize:	   12912 kB
+proc_mem before main loop - VmRSS:	    5568 kB
+========== Step 1 Starts ==========
+========== Estimated extension memory consumption: 0 KB
+proc_mem after extension - VmSize:	   12912 kB
+proc_mem after extension - VmRSS:	    5568 kB
+---- > ---- Batch 0: match_upper_bound: 1, max_step_support: 1, max_batch_support: 1
+candidate_pattern_mem_bytes: 21521168
+estimation value of max_support: 1
+col_num: 2
+max_mni_size: 204
+==========> MNI_map size: 1585536
+proc_mem begin batch loop - VmSize:	   12808 kB
+proc_mem begin batch loop - VmRSS:	    5760 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 29628 KB
+-----> global_params_size_bytes: 0 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	   12808 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	    5760 kB
+-----> global_params_size_bytes: 17 KB
+-------- batch 0 starts with candidate_pattern_process_counter: 5000, total size: 0
+proc_mem after loading candidate patterns - VmSize:	   12948 kB
+proc_mem after loading candidate patterns - VmRSS:	    5760 kB
+---> candidate_labeling_mem_bytes: 1638 KB
+proc_mem after labeling generation - VmSize:	   14532 kB
+proc_mem after labeling generation - VmRSS:	    7296 kB
+Step 1: candidate_pattern_labeling_map size: 465
+---- candidate_patterns_labeling_keys size: 465
+proc_mem before aggregator - VmSize:	   14524 kB
+proc_mem before aggregator - VmRSS:	    7296 kB
+proc_mem before agg init - VmSize:	   19304 kB
+proc_mem before agg init - VmRSS:	    8064 kB
+========== Initializing mtx_global map with 465 keys
+Cand pattern labeling keys size: 465
+proc_mem before matching function thread loop - VmSize:	   19436 kB
+proc_mem before matching function thread loop - VmRSS:	    8256 kB
+proc_mem after matching thread added to pool - VmSize:	  805932 kB
+proc_mem after matching thread added to pool - VmRSS:	    8256 kB
+Pattern matching: [1-2]
+proc_mem after batched matching - VmSize:	 1199148 kB
+proc_mem after batched matching - VmRSS:	    8448 kB
+Pattern matching multi finished: [1-2], result: 0
+========== mtx_global map size: 251460, max_val_size: 558, max_col_num: 2, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1199148 kB
+proc_mem after mtx global map update - VmRSS:	    8640 kB
+-------
+ENGINE: match_multi_abstract finished after 0.015227s
+Match multi abstract finished: 465
+total_unlabeled_match_count: 0
+total_match_count: 200000
+valid_match_count: 200000
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 325.96 KB 
+proc_mem after matching - VmSize:	 1100796 kB
+proc_mem after matching - VmRSS:	    8640 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192352
+====3 memopry usage 192376
+VMRSS without base: 8396
+Time for Step 1 matching: 0.017710 s
+Step 1 global_MNI_count: 465
+----- > ----- max_step_support: 1, max_batch_support: 136
+proc_mem after all matching - VmSize:	 1100796 kB
+proc_mem after all matching - VmRSS:	    8640 kB
+Step 1: frequent_patterns size: 465
+========== Step 2 Starts ==========
+========== Estimated extension memory consumption: 3590 KB
+Total frequent patterns: 465
+proc_mem after batch extension - VmSize:	 1105552 kB
+proc_mem after batch extension - VmRSS:	   12828 kB
+VMRSS KB: 12828
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192352
+====3 memopry usage 192376
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192352
+====3 memopry usage 192376
+VMRSS without base: 12584
+batched output candidate_patterns size: 5192
+proc_mem after batch extension - VmSize:	 1105692 kB
+proc_mem after batch extension - VmRSS:	   12920 kB
+VMRSS KB: 12920
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192352
+====3 memopry usage 192376
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192352
+====3 memopry usage 192376
+VMRSS without base: 12676
+batched output candidate_patterns size: 4083
+proc_mem after batch extension - VmSize:	 1105692 kB
+proc_mem after batch extension - VmRSS:	   13304 kB
+VMRSS KB: 13304
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192352
+====3 memopry usage 192376
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192352
+====3 memopry usage 192376
+VMRSS without base: 13060
+batched output candidate_patterns size: 2802
+proc_mem after batch extension - VmSize:	 1105692 kB
+proc_mem after batch extension - VmRSS:	   13304 kB
+VMRSS KB: 13304
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192352
+====3 memopry usage 192376
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192352
+====3 memopry usage 192376
+VMRSS without base: 13060
+batched output candidate_patterns size: 1488
+proc_mem after batch extension - VmSize:	 1105692 kB
+proc_mem after batch extension - VmRSS:	   13304 kB
+VMRSS KB: 13304
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192352
+====3 memopry usage 192376
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192352
+====3 memopry usage 192376
+VMRSS without base: 13060
+batched output candidate_patterns size: 385
+Candidate patterns size: 13950
+proc_mem after extension - VmSize:	 1105692 kB
+proc_mem after extension - VmRSS:	   13304 kB
+---- > ---- Batch 0: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 23701724
+estimation value of max_support: 136
+col_num: 3
+max_mni_size: 1072
+==========> MNI_map size: 5945536
+proc_mem begin batch loop - VmSize:	 1103320 kB
+proc_mem begin batch loop - VmRSS:	    8312 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 36077 KB
+-----> global_params_size_bytes: 1646 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1103320 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	    8312 kB
+-----> global_params_size_bytes: 278 KB
+-------- batch 0 starts with candidate_pattern_process_counter: 5000, total size: 13950
+proc_mem after loading candidate patterns - VmSize:	 1103320 kB
+proc_mem after loading candidate patterns - VmRSS:	    8312 kB
+---> candidate_labeling_mem_bytes: 19864 KB
+proc_mem after labeling generation - VmSize:	 1118004 kB
+proc_mem after labeling generation - VmRSS:	   25400 kB
+Step 2: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1118004 kB
+proc_mem before aggregator - VmRSS:	   25400 kB
+proc_mem before agg init - VmSize:	 1118004 kB
+proc_mem before agg init - VmRSS:	   25400 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1120000 kB
+proc_mem before matching function thread loop - VmRSS:	   27320 kB
+proc_mem after matching thread added to pool - VmSize:	 1218352 kB
+proc_mem after matching thread added to pool - VmRSS:	   27320 kB
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	 1218352 kB
+proc_mem after batched matching - VmRSS:	   32696 kB
+Pattern matching multi finished: [1-2][1-3], result: 0
+========== mtx_global map size: 3907914, max_val_size: 844, max_col_num: 3, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1223168 kB
+proc_mem after mtx global map update - VmRSS:	   33656 kB
+-------
+ENGINE: match_multi_abstract finished after 2.07836s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 8154186
+valid_match_count: 8154186
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 485.96 KB 
+proc_mem after matching - VmSize:	 1124816 kB
+proc_mem after matching - VmRSS:	   33656 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 33412
+Time for Step 2 matching: 2.085777 s
+Step 2 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 1: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 23701724
+estimation value of max_support: 136
+col_num: 3
+max_mni_size: 1072
+==========> MNI_map size: 5945536
+proc_mem begin batch loop - VmSize:	 1124020 kB
+proc_mem begin batch loop - VmRSS:	   31072 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 36077 KB
+-----> global_params_size_bytes: 19872 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1124020 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   31072 kB
+-----> global_params_size_bytes: 278 KB
+-------- batch 1 starts with candidate_pattern_process_counter: 10000, total size: 13950
+proc_mem after loading candidate patterns - VmSize:	 1124020 kB
+proc_mem after loading candidate patterns - VmRSS:	   31072 kB
+---> candidate_labeling_mem_bytes: 19864 KB
+proc_mem after labeling generation - VmSize:	 1124020 kB
+proc_mem after labeling generation - VmRSS:	   32992 kB
+Step 2: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1124020 kB
+proc_mem before aggregator - VmRSS:	   32992 kB
+proc_mem before agg init - VmSize:	 1124020 kB
+proc_mem before agg init - VmRSS:	   32992 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1124156 kB
+proc_mem before matching function thread loop - VmRSS:	   32992 kB
+proc_mem after matching thread added to pool - VmSize:	 1222508 kB
+proc_mem after matching thread added to pool - VmRSS:	   32992 kB
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	 1222508 kB
+proc_mem after batched matching - VmRSS:	   34336 kB
+Pattern matching multi finished: [1-2][1-3], result: 0
+========== mtx_global map size: 3910000, max_val_size: 832, max_col_num: 3, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1223168 kB
+proc_mem after mtx global map update - VmRSS:	   34912 kB
+-------
+ENGINE: match_multi_abstract finished after 1.64979s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 8143718
+valid_match_count: 8143718
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 425.576 KB 
+proc_mem after matching - VmSize:	 1124816 kB
+proc_mem after matching - VmRSS:	   34912 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 34668
+Time for Step 2 matching: 1.656191 s
+Step 2 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 2: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 23701724
+estimation value of max_support: 136
+col_num: 3
+max_mni_size: 1072
+==========> MNI_map size: 5945536
+proc_mem begin batch loop - VmSize:	 1124112 kB
+proc_mem begin batch loop - VmRSS:	   32172 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 36077 KB
+-----> global_params_size_bytes: 19872 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1124112 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   32172 kB
+-----> global_params_size_bytes: 165 KB
+-------- batch 2 starts with candidate_pattern_process_counter: 15000, total size: 13950
+proc_mem after loading candidate patterns - VmSize:	 1124112 kB
+proc_mem after loading candidate patterns - VmRSS:	   32172 kB
+---> candidate_labeling_mem_bytes: 15674 KB
+proc_mem after labeling generation - VmSize:	 1124112 kB
+proc_mem after labeling generation - VmRSS:	   34092 kB
+Step 2: candidate_pattern_labeling_map size: 3950
+---- candidate_patterns_labeling_keys size: 3950
+proc_mem before aggregator - VmSize:	 1124112 kB
+proc_mem before aggregator - VmRSS:	   34092 kB
+proc_mem before agg init - VmSize:	 1124112 kB
+proc_mem before agg init - VmRSS:	   34092 kB
+========== Initializing mtx_global map with 3950 keys
+Cand pattern labeling keys size: 3950
+proc_mem before matching function thread loop - VmSize:	 1124112 kB
+proc_mem before matching function thread loop - VmRSS:	   34092 kB
+proc_mem after matching thread added to pool - VmSize:	 1222464 kB
+proc_mem after matching thread added to pool - VmRSS:	   34284 kB
+Pattern matching: [1-2][1-3]
+proc_mem after batched matching - VmSize:	 1222464 kB
+proc_mem after batched matching - VmRSS:	   34860 kB
+Pattern matching multi finished: [1-2][1-3], result: 0
+========== mtx_global map size: 3086466, max_val_size: 840, max_col_num: 3, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1222464 kB
+proc_mem after mtx global map update - VmRSS:	   34860 kB
+-------
+ENGINE: match_multi_abstract finished after 1.6017s
+Match multi abstract finished: 3950
+total_unlabeled_match_count: 0
+total_match_count: 6425096
+valid_match_count: 6425096
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 455.768 KB 
+proc_mem after matching - VmSize:	 1124112 kB
+proc_mem after matching - VmRSS:	   34860 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 34616
+Time for Step 2 matching: 1.607400 s
+Step 2 global_MNI_count: 3950
+----- > ----- max_step_support: 1, max_batch_support: 136
+proc_mem after all matching - VmSize:	 1124112 kB
+proc_mem after all matching - VmRSS:	   34860 kB
+Step 2: frequent_patterns size: 13950
+========== Step 3 Starts ==========
+========== Estimated extension memory consumption: 7883 KB
+Total frequent patterns: 13950
+proc_mem after batch extension - VmSize:	 1127872 kB
+proc_mem after batch extension - VmRSS:	   37548 kB
+VMRSS KB: 37548
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37304
+batched output candidate_patterns size: 8939
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37464 kB
+VMRSS KB: 37464
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37220
+batched output candidate_patterns size: 8671
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37464 kB
+VMRSS KB: 37464
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37220
+batched output candidate_patterns size: 8758
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37464 kB
+VMRSS KB: 37464
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37220
+batched output candidate_patterns size: 8564
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37464 kB
+VMRSS KB: 37464
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37220
+batched output candidate_patterns size: 8606
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37464 kB
+VMRSS KB: 37464
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37220
+batched output candidate_patterns size: 8449
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37464 kB
+VMRSS KB: 37464
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37220
+batched output candidate_patterns size: 8424
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37464 kB
+VMRSS KB: 37464
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37220
+batched output candidate_patterns size: 8251
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37464 kB
+VMRSS KB: 37464
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37220
+batched output candidate_patterns size: 8217
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37464 kB
+VMRSS KB: 37464
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37220
+batched output candidate_patterns size: 8098
+proc_mem after batch extension - VmSize:	 1128368 kB
+proc_mem after batch extension - VmRSS:	   38040 kB
+VMRSS KB: 38040
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37796
+batched output candidate_patterns size: 8076
+proc_mem after batch extension - VmSize:	 1128368 kB
+proc_mem after batch extension - VmRSS:	   38040 kB
+VMRSS KB: 38040
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37796
+batched output candidate_patterns size: 7864
+proc_mem after batch extension - VmSize:	 1128368 kB
+proc_mem after batch extension - VmRSS:	   38040 kB
+VMRSS KB: 38040
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37796
+batched output candidate_patterns size: 7856
+proc_mem after batch extension - VmSize:	 1128368 kB
+proc_mem after batch extension - VmRSS:	   38040 kB
+VMRSS KB: 38040
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37796
+batched output candidate_patterns size: 7860
+proc_mem after batch extension - VmSize:	 1128368 kB
+proc_mem after batch extension - VmRSS:	   38040 kB
+VMRSS KB: 38040
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37796
+batched output candidate_patterns size: 7638
+proc_mem after batch extension - VmSize:	 1128368 kB
+proc_mem after batch extension - VmRSS:	   38040 kB
+VMRSS KB: 38040
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37796
+batched output candidate_patterns size: 7553
+proc_mem after batch extension - VmSize:	 1128368 kB
+proc_mem after batch extension - VmRSS:	   38040 kB
+VMRSS KB: 38040
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37796
+batched output candidate_patterns size: 7515
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 7458
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 7457
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 7390
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 7122
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 7282
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 7014
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 7077
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 6868
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 6969
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 6758
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 6596
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 6679
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 6569
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 6612
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 6454
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 6307
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 6280
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 6303
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 6220
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 6054
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5892
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5974
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5880
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5850
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5644
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5660
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5606
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5512
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5448
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5327
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5241
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5178
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5126
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5069
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 5069
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 4881
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 4878
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 4836
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 4711
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 4665
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 4541
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 4534
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 4565
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 4500
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 4341
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 4224
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 4143
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 4048
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 3989
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 3956
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 3887
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 3801
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 3770
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 3752
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 3664
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 3671
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 3556
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 3468
+proc_mem after batch extension - VmSize:	 1128756 kB
+proc_mem after batch extension - VmRSS:	   38424 kB
+VMRSS KB: 38424
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38180
+batched output candidate_patterns size: 3481
+proc_mem after batch extension - VmSize:	 1128936 kB
+proc_mem after batch extension - VmRSS:	   38616 kB
+VMRSS KB: 38616
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38372
+batched output candidate_patterns size: 3355
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37484 kB
+VMRSS KB: 37484
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37240
+batched output candidate_patterns size: 3261
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37484 kB
+VMRSS KB: 37484
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37240
+batched output candidate_patterns size: 3216
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37484 kB
+VMRSS KB: 37484
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37240
+batched output candidate_patterns size: 3141
+proc_mem after batch extension - VmSize:	 1129028 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 3160
+proc_mem after batch extension - VmSize:	 1129028 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 3031
+proc_mem after batch extension - VmSize:	 1129028 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 2975
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37484 kB
+VMRSS KB: 37484
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37240
+batched output candidate_patterns size: 2920
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37484 kB
+VMRSS KB: 37484
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37240
+batched output candidate_patterns size: 2891
+proc_mem after batch extension - VmSize:	 1129052 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 2786
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37484 kB
+VMRSS KB: 37484
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37240
+batched output candidate_patterns size: 2795
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37484 kB
+VMRSS KB: 37484
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37240
+batched output candidate_patterns size: 2685
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 2665
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 2578
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 2425
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 2462
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 2421
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 2370
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 2287
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 2285
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 2163
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 2088
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 2151
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 2051
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1942
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1899
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1826
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1807
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1739
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1729
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1662
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1576
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1538
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1447
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1416
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1341
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1287
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1295
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1170
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1193
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1165
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 1052
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 977
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 974
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 839
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 805
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 787
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 740
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 704
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 688
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 569
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 599
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 521
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 461
+proc_mem after batch extension - VmSize:	 1128984 kB
+proc_mem after batch extension - VmRSS:	   38636 kB
+VMRSS KB: 38636
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 38392
+batched output candidate_patterns size: 435
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37392 kB
+VMRSS KB: 37392
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37148
+batched output candidate_patterns size: 371
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37392 kB
+VMRSS KB: 37392
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37148
+batched output candidate_patterns size: 318
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37392 kB
+VMRSS KB: 37392
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37148
+batched output candidate_patterns size: 270
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37392 kB
+VMRSS KB: 37392
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37148
+batched output candidate_patterns size: 241
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37392 kB
+VMRSS KB: 37392
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37148
+batched output candidate_patterns size: 183
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37392 kB
+VMRSS KB: 37392
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37148
+batched output candidate_patterns size: 151
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37392 kB
+VMRSS KB: 37392
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37148
+batched output candidate_patterns size: 120
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37392 kB
+VMRSS KB: 37392
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37148
+batched output candidate_patterns size: 53
+proc_mem after batch extension - VmSize:	 1127900 kB
+proc_mem after batch extension - VmRSS:	   37392 kB
+VMRSS KB: 37392
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+dg KB: 244
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 37148
+batched output candidate_patterns size: 12
+Candidate patterns size: 559210
+proc_mem after extension - VmSize:	 1127900 kB
+proc_mem after extension - VmRSS:	   37392 kB
+---- > ---- Batch 0: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1124760 kB
+proc_mem begin batch loop - VmRSS:	   28692 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 15682 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1124760 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   28692 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 0 starts with candidate_pattern_process_counter: 5000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1124760 kB
+proc_mem after loading candidate patterns - VmRSS:	   28692 kB
+---> candidate_labeling_mem_bytes: 27086 KB
+proc_mem after labeling generation - VmSize:	 1128852 kB
+proc_mem after labeling generation - VmRSS:	   39252 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1128852 kB
+proc_mem before aggregator - VmRSS:	   39252 kB
+proc_mem before agg init - VmSize:	 1128852 kB
+proc_mem before agg init - VmRSS:	   39252 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131096 kB
+proc_mem before matching function thread loop - VmRSS:	   41364 kB
+proc_mem after matching thread added to pool - VmSize:	 1229448 kB
+proc_mem after matching thread added to pool - VmRSS:	   41556 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229448 kB
+proc_mem after batched matching - VmRSS:	   41748 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229448 kB
+proc_mem after batched matching - VmRSS:	   42516 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229448 kB
+proc_mem after batched matching - VmRSS:	   42900 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5080086, max_val_size: 1110, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230120 kB
+proc_mem after mtx global map update - VmRSS:	   43476 kB
+-------
+ENGINE: match_multi_abstract finished after 164.436s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30666141
+valid_match_count: 30666141
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1777.88 KB 
+proc_mem after matching - VmSize:	 1131768 kB
+proc_mem after matching - VmRSS:	   43476 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 43232
+Time for Step 3 matching: 164.443501 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 1: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1130976 kB
+proc_mem begin batch loop - VmRSS:	   40300 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27094 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1130976 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   40300 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 1 starts with candidate_pattern_process_counter: 10000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1130976 kB
+proc_mem after loading candidate patterns - VmRSS:	   40300 kB
+---> candidate_labeling_mem_bytes: 27135 KB
+proc_mem after labeling generation - VmSize:	 1130976 kB
+proc_mem after labeling generation - VmRSS:	   42220 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1130976 kB
+proc_mem before aggregator - VmRSS:	   42220 kB
+proc_mem before agg init - VmSize:	 1130976 kB
+proc_mem before agg init - VmRSS:	   42220 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131108 kB
+proc_mem before matching function thread loop - VmRSS:	   42220 kB
+proc_mem after matching thread added to pool - VmSize:	 1229460 kB
+proc_mem after matching thread added to pool - VmRSS:	   42412 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229460 kB
+proc_mem after batched matching - VmRSS:	   42412 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229460 kB
+proc_mem after batched matching - VmRSS:	   43180 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229460 kB
+proc_mem after batched matching - VmRSS:	   43756 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5080560, max_val_size: 1092, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230156 kB
+proc_mem after mtx global map update - VmRSS:	   44332 kB
+-------
+ENGINE: match_multi_abstract finished after 171.616s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30560704
+valid_match_count: 30560704
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1707.5 KB 
+proc_mem after matching - VmSize:	 1131804 kB
+proc_mem after matching - VmRSS:	   44332 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 44088
+Time for Step 3 matching: 171.623078 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 2: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131012 kB
+proc_mem begin batch loop - VmRSS:	   41088 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27143 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131012 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   41088 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 2 starts with candidate_pattern_process_counter: 15000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131012 kB
+proc_mem after loading candidate patterns - VmRSS:	   41088 kB
+---> candidate_labeling_mem_bytes: 27106 KB
+proc_mem after labeling generation - VmSize:	 1131012 kB
+proc_mem after labeling generation - VmRSS:	   43008 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131012 kB
+proc_mem before aggregator - VmRSS:	   43008 kB
+proc_mem before agg init - VmSize:	 1131012 kB
+proc_mem before agg init - VmRSS:	   43008 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131012 kB
+proc_mem before matching function thread loop - VmRSS:	   43008 kB
+proc_mem after matching thread added to pool - VmSize:	 1229364 kB
+proc_mem after matching thread added to pool - VmRSS:	   43200 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229364 kB
+proc_mem after batched matching - VmRSS:	   43584 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229364 kB
+proc_mem after batched matching - VmRSS:	   44352 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229364 kB
+proc_mem after batched matching - VmRSS:	   44928 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5072374, max_val_size: 1102, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230136 kB
+proc_mem after mtx global map update - VmRSS:	   45504 kB
+-------
+ENGINE: match_multi_abstract finished after 171.546s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30526231
+valid_match_count: 30526231
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1747.69 KB 
+proc_mem after matching - VmSize:	 1131784 kB
+proc_mem after matching - VmRSS:	   45504 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 45260
+Time for Step 3 matching: 171.553603 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 3: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131012 kB
+proc_mem begin batch loop - VmRSS:	   42080 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27114 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131012 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   42080 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 3 starts with candidate_pattern_process_counter: 20000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131012 kB
+proc_mem after loading candidate patterns - VmRSS:	   42080 kB
+---> candidate_labeling_mem_bytes: 27123 KB
+proc_mem after labeling generation - VmSize:	 1131012 kB
+proc_mem after labeling generation - VmRSS:	   44192 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131012 kB
+proc_mem before aggregator - VmRSS:	   44192 kB
+proc_mem before agg init - VmSize:	 1131012 kB
+proc_mem before agg init - VmRSS:	   44192 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131012 kB
+proc_mem before matching function thread loop - VmRSS:	   44192 kB
+proc_mem after matching thread added to pool - VmSize:	 1229364 kB
+proc_mem after matching thread added to pool - VmRSS:	   44192 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229500 kB
+proc_mem after batched matching - VmRSS:	   44384 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229500 kB
+proc_mem after batched matching - VmRSS:	   44576 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229500 kB
+proc_mem after batched matching - VmRSS:	   44576 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5093408, max_val_size: 1108, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230152 kB
+proc_mem after mtx global map update - VmRSS:	   45152 kB
+-------
+ENGINE: match_multi_abstract finished after 172.199s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30688299
+valid_match_count: 30688299
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1717.5 KB 
+proc_mem after matching - VmSize:	 1131800 kB
+proc_mem after matching - VmRSS:	   45152 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 44908
+Time for Step 3 matching: 172.206736 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 4: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131012 kB
+proc_mem begin batch loop - VmRSS:	   42076 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27131 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131012 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   42076 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 4 starts with candidate_pattern_process_counter: 25000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131012 kB
+proc_mem after loading candidate patterns - VmRSS:	   42076 kB
+---> candidate_labeling_mem_bytes: 27123 KB
+proc_mem after labeling generation - VmSize:	 1131012 kB
+proc_mem after labeling generation - VmRSS:	   43996 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131012 kB
+proc_mem before aggregator - VmRSS:	   43996 kB
+proc_mem before agg init - VmSize:	 1131012 kB
+proc_mem before agg init - VmRSS:	   43996 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131012 kB
+proc_mem before matching function thread loop - VmRSS:	   43996 kB
+proc_mem after matching thread added to pool - VmSize:	 1229364 kB
+proc_mem after matching thread added to pool - VmRSS:	   43996 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229364 kB
+proc_mem after batched matching - VmRSS:	   44188 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229364 kB
+proc_mem after batched matching - VmRSS:	   44956 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229364 kB
+proc_mem after batched matching - VmRSS:	   45148 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5087256, max_val_size: 1098, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230152 kB
+proc_mem after mtx global map update - VmRSS:	   45724 kB
+-------
+ENGINE: match_multi_abstract finished after 172.578s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30514332
+valid_match_count: 30514332
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1737.69 KB 
+proc_mem after matching - VmSize:	 1131800 kB
+proc_mem after matching - VmRSS:	   45724 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 45480
+Time for Step 3 matching: 172.585551 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 5: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131004 kB
+proc_mem begin batch loop - VmRSS:	   42444 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27131 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131004 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   42444 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 5 starts with candidate_pattern_process_counter: 30000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131004 kB
+proc_mem after loading candidate patterns - VmRSS:	   42444 kB
+---> candidate_labeling_mem_bytes: 27155 KB
+proc_mem after labeling generation - VmSize:	 1131004 kB
+proc_mem after labeling generation - VmRSS:	   44364 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131004 kB
+proc_mem before aggregator - VmRSS:	   44364 kB
+proc_mem before agg init - VmSize:	 1131004 kB
+proc_mem before agg init - VmRSS:	   44364 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131136 kB
+proc_mem before matching function thread loop - VmRSS:	   44364 kB
+proc_mem after matching thread added to pool - VmSize:	 1229488 kB
+proc_mem after matching thread added to pool - VmRSS:	   44556 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229488 kB
+proc_mem after batched matching - VmRSS:	   44748 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229488 kB
+proc_mem after batched matching - VmRSS:	   44940 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229488 kB
+proc_mem after batched matching - VmRSS:	   45132 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5081920, max_val_size: 1104, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230172 kB
+proc_mem after mtx global map update - VmRSS:	   45708 kB
+-------
+ENGINE: match_multi_abstract finished after 172.286s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30615795
+valid_match_count: 30615795
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1707.5 KB 
+proc_mem after matching - VmSize:	 1131820 kB
+proc_mem after matching - VmRSS:	   45708 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 45464
+Time for Step 3 matching: 172.293924 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 6: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131028 kB
+proc_mem begin batch loop - VmRSS:	   42396 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27163 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131028 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   42396 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 6 starts with candidate_pattern_process_counter: 35000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131028 kB
+proc_mem after loading candidate patterns - VmRSS:	   42396 kB
+---> candidate_labeling_mem_bytes: 27149 KB
+proc_mem after labeling generation - VmSize:	 1131028 kB
+proc_mem after labeling generation - VmRSS:	   44508 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131028 kB
+proc_mem before aggregator - VmRSS:	   44508 kB
+proc_mem before agg init - VmSize:	 1131028 kB
+proc_mem before agg init - VmRSS:	   44508 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131164 kB
+proc_mem before matching function thread loop - VmRSS:	   44508 kB
+proc_mem after matching thread added to pool - VmSize:	 1229516 kB
+proc_mem after matching thread added to pool - VmRSS:	   44508 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229516 kB
+proc_mem after batched matching - VmRSS:	   44508 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229516 kB
+proc_mem after batched matching - VmRSS:	   45084 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229516 kB
+proc_mem after batched matching - VmRSS:	   45276 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5081062, max_val_size: 1100, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230172 kB
+proc_mem after mtx global map update - VmRSS:	   45852 kB
+-------
+ENGINE: match_multi_abstract finished after 172.566s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30569865
+valid_match_count: 30569865
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1737.69 KB 
+proc_mem after matching - VmSize:	 1131820 kB
+proc_mem after matching - VmRSS:	   45852 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 45608
+Time for Step 3 matching: 172.573467 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 7: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131028 kB
+proc_mem begin batch loop - VmRSS:	   42536 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27157 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131028 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   42536 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 7 starts with candidate_pattern_process_counter: 40000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131028 kB
+proc_mem after loading candidate patterns - VmRSS:	   42536 kB
+---> candidate_labeling_mem_bytes: 27092 KB
+proc_mem after labeling generation - VmSize:	 1131028 kB
+proc_mem after labeling generation - VmRSS:	   44648 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131028 kB
+proc_mem before aggregator - VmRSS:	   44648 kB
+proc_mem before agg init - VmSize:	 1131028 kB
+proc_mem before agg init - VmRSS:	   44648 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131028 kB
+proc_mem before matching function thread loop - VmRSS:	   44648 kB
+proc_mem after matching thread added to pool - VmSize:	 1229380 kB
+proc_mem after matching thread added to pool - VmRSS:	   44648 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229380 kB
+proc_mem after batched matching - VmRSS:	   44840 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229380 kB
+proc_mem after batched matching - VmRSS:	   45800 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229380 kB
+proc_mem after batched matching - VmRSS:	   45800 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5088540, max_val_size: 1090, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230128 kB
+proc_mem after mtx global map update - VmRSS:	   46376 kB
+-------
+ENGINE: match_multi_abstract finished after 173.115s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30594932
+valid_match_count: 30594932
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1617.11 KB 
+proc_mem after matching - VmSize:	 1131776 kB
+proc_mem after matching - VmRSS:	   46376 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 46132
+Time for Step 3 matching: 173.122497 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 8: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131028 kB
+proc_mem begin batch loop - VmRSS:	   43140 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27099 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131028 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   43140 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 8 starts with candidate_pattern_process_counter: 45000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131028 kB
+proc_mem after loading candidate patterns - VmRSS:	   43140 kB
+---> candidate_labeling_mem_bytes: 27099 KB
+proc_mem after labeling generation - VmSize:	 1131028 kB
+proc_mem after labeling generation - VmRSS:	   43140 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131028 kB
+proc_mem before aggregator - VmRSS:	   43140 kB
+proc_mem before agg init - VmSize:	 1131028 kB
+proc_mem before agg init - VmRSS:	   43140 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131028 kB
+proc_mem before matching function thread loop - VmRSS:	   45252 kB
+proc_mem after matching thread added to pool - VmSize:	 1229380 kB
+proc_mem after matching thread added to pool - VmRSS:	   45252 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229380 kB
+proc_mem after batched matching - VmRSS:	   45252 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229380 kB
+proc_mem after batched matching - VmRSS:	   45636 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229380 kB
+proc_mem after batched matching - VmRSS:	   45828 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5093292, max_val_size: 1094, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230132 kB
+proc_mem after mtx global map update - VmRSS:	   46212 kB
+-------
+ENGINE: match_multi_abstract finished after 173.229s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30816268
+valid_match_count: 30816268
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1747.69 KB 
+proc_mem after matching - VmSize:	 1131780 kB
+proc_mem after matching - VmRSS:	   46212 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 45968
+Time for Step 3 matching: 173.237028 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 9: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131028 kB
+proc_mem begin batch loop - VmRSS:	   43164 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27107 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131028 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   43164 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 9 starts with candidate_pattern_process_counter: 50000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131028 kB
+proc_mem after loading candidate patterns - VmRSS:	   43164 kB
+---> candidate_labeling_mem_bytes: 27144 KB
+proc_mem after labeling generation - VmSize:	 1131028 kB
+proc_mem after labeling generation - VmRSS:	   45276 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131028 kB
+proc_mem before aggregator - VmRSS:	   45276 kB
+proc_mem before agg init - VmSize:	 1131028 kB
+proc_mem before agg init - VmRSS:	   45276 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131028 kB
+proc_mem before matching function thread loop - VmRSS:	   45276 kB
+proc_mem after matching thread added to pool - VmSize:	 1229380 kB
+proc_mem after matching thread added to pool - VmRSS:	   45468 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229380 kB
+proc_mem after batched matching - VmRSS:	   45468 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229380 kB
+proc_mem after batched matching - VmRSS:	   45660 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229380 kB
+proc_mem after batched matching - VmRSS:	   45660 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5084684, max_val_size: 1100, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230164 kB
+proc_mem after mtx global map update - VmRSS:	   46044 kB
+-------
+ENGINE: match_multi_abstract finished after 173.044s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30648364
+valid_match_count: 30648364
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1627.11 KB 
+proc_mem after matching - VmSize:	 1131812 kB
+proc_mem after matching - VmRSS:	   46044 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 45800
+Time for Step 3 matching: 173.051824 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 10: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131020 kB
+proc_mem begin batch loop - VmRSS:	   42900 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27152 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131020 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   42900 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 10 starts with candidate_pattern_process_counter: 55000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131020 kB
+proc_mem after loading candidate patterns - VmRSS:	   42900 kB
+---> candidate_labeling_mem_bytes: 27132 KB
+proc_mem after labeling generation - VmSize:	 1131020 kB
+proc_mem after labeling generation - VmRSS:	   45012 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131020 kB
+proc_mem before aggregator - VmRSS:	   45012 kB
+proc_mem before agg init - VmSize:	 1131020 kB
+proc_mem before agg init - VmRSS:	   45012 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131020 kB
+proc_mem before matching function thread loop - VmRSS:	   45012 kB
+proc_mem after matching thread added to pool - VmSize:	 1229372 kB
+proc_mem after matching thread added to pool - VmRSS:	   45012 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229372 kB
+proc_mem after batched matching - VmRSS:	   45012 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229372 kB
+proc_mem after batched matching - VmRSS:	   45588 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229372 kB
+proc_mem after batched matching - VmRSS:	   45780 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5070536, max_val_size: 1104, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230152 kB
+proc_mem after mtx global map update - VmRSS:	   46356 kB
+-------
+ENGINE: match_multi_abstract finished after 173.897s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30552292
+valid_match_count: 30552292
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1747.69 KB 
+proc_mem after matching - VmSize:	 1131800 kB
+proc_mem after matching - VmRSS:	   46356 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 46112
+Time for Step 3 matching: 173.904183 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 11: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131020 kB
+proc_mem begin batch loop - VmRSS:	   43080 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27140 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131020 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   43080 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 11 starts with candidate_pattern_process_counter: 60000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131020 kB
+proc_mem after loading candidate patterns - VmRSS:	   43080 kB
+---> candidate_labeling_mem_bytes: 27134 KB
+proc_mem after labeling generation - VmSize:	 1131020 kB
+proc_mem after labeling generation - VmRSS:	   45192 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131020 kB
+proc_mem before aggregator - VmRSS:	   45192 kB
+proc_mem before agg init - VmSize:	 1131020 kB
+proc_mem before agg init - VmRSS:	   45192 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131020 kB
+proc_mem before matching function thread loop - VmRSS:	   45192 kB
+proc_mem after matching thread added to pool - VmSize:	 1229508 kB
+proc_mem after matching thread added to pool - VmRSS:	   45384 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229508 kB
+proc_mem after batched matching - VmRSS:	   45384 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229508 kB
+proc_mem after batched matching - VmRSS:	   46152 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229508 kB
+proc_mem after batched matching - VmRSS:	   46152 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5084686, max_val_size: 1102, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230160 kB
+proc_mem after mtx global map update - VmRSS:	   46728 kB
+-------
+ENGINE: match_multi_abstract finished after 173.284s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30720172
+valid_match_count: 30720172
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1747.69 KB 
+proc_mem after matching - VmSize:	 1131808 kB
+proc_mem after matching - VmRSS:	   46728 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 46484
+Time for Step 3 matching: 173.290413 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 12: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131020 kB
+proc_mem begin batch loop - VmRSS:	   43388 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27142 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131020 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   43388 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 12 starts with candidate_pattern_process_counter: 65000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131020 kB
+proc_mem after loading candidate patterns - VmRSS:	   43388 kB
+---> candidate_labeling_mem_bytes: 27114 KB
+proc_mem after labeling generation - VmSize:	 1131020 kB
+proc_mem after labeling generation - VmRSS:	   45500 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131020 kB
+proc_mem before aggregator - VmRSS:	   45500 kB
+proc_mem before agg init - VmSize:	 1131020 kB
+proc_mem before agg init - VmRSS:	   45500 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131020 kB
+proc_mem before matching function thread loop - VmRSS:	   45500 kB
+proc_mem after matching thread added to pool - VmSize:	 1229372 kB
+proc_mem after matching thread added to pool - VmRSS:	   45692 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229372 kB
+proc_mem after batched matching - VmRSS:	   45692 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229372 kB
+proc_mem after batched matching - VmRSS:	   45884 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229372 kB
+proc_mem after batched matching - VmRSS:	   46268 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5083272, max_val_size: 1102, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230144 kB
+proc_mem after mtx global map update - VmRSS:	   46844 kB
+-------
+ENGINE: match_multi_abstract finished after 173.841s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30603864
+valid_match_count: 30603864
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1737.69 KB 
+proc_mem after matching - VmSize:	 1131792 kB
+proc_mem after matching - VmRSS:	   46844 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 46600
+Time for Step 3 matching: 173.848771 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 13: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1130996 kB
+proc_mem begin batch loop - VmRSS:	   43660 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27122 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1130996 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   43660 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 13 starts with candidate_pattern_process_counter: 70000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1130996 kB
+proc_mem after loading candidate patterns - VmRSS:	   43660 kB
+---> candidate_labeling_mem_bytes: 27134 KB
+proc_mem after labeling generation - VmSize:	 1130996 kB
+proc_mem after labeling generation - VmRSS:	   45772 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1130996 kB
+proc_mem before aggregator - VmRSS:	   45772 kB
+proc_mem before agg init - VmSize:	 1130996 kB
+proc_mem before agg init - VmRSS:	   45772 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131128 kB
+proc_mem before matching function thread loop - VmRSS:	   45772 kB
+proc_mem after matching thread added to pool - VmSize:	 1229480 kB
+proc_mem after matching thread added to pool - VmRSS:	   45772 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229480 kB
+proc_mem after batched matching - VmRSS:	   45772 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229480 kB
+proc_mem after batched matching - VmRSS:	   45964 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229480 kB
+proc_mem after batched matching - VmRSS:	   45964 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5086680, max_val_size: 1108, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230160 kB
+proc_mem after mtx global map update - VmRSS:	   46540 kB
+-------
+ENGINE: match_multi_abstract finished after 183.012s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30488688
+valid_match_count: 30488688
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1677.3 KB 
+proc_mem after matching - VmSize:	 1131808 kB
+proc_mem after matching - VmRSS:	   46540 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 46296
+Time for Step 3 matching: 183.019378 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 14: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131016 kB
+proc_mem begin batch loop - VmRSS:	   43308 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27142 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131016 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   43308 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 14 starts with candidate_pattern_process_counter: 75000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131016 kB
+proc_mem after loading candidate patterns - VmRSS:	   43308 kB
+---> candidate_labeling_mem_bytes: 27139 KB
+proc_mem after labeling generation - VmSize:	 1131016 kB
+proc_mem after labeling generation - VmRSS:	   45228 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131016 kB
+proc_mem before aggregator - VmRSS:	   45228 kB
+proc_mem before agg init - VmSize:	 1131016 kB
+proc_mem before agg init - VmRSS:	   45228 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131016 kB
+proc_mem before matching function thread loop - VmRSS:	   45228 kB
+proc_mem after matching thread added to pool - VmSize:	 1229504 kB
+proc_mem after matching thread added to pool - VmRSS:	   45228 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229504 kB
+proc_mem after batched matching - VmRSS:	   45420 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229504 kB
+proc_mem after batched matching - VmRSS:	   45804 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229504 kB
+proc_mem after batched matching - VmRSS:	   45996 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5082882, max_val_size: 1100, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230164 kB
+proc_mem after mtx global map update - VmRSS:	   46572 kB
+-------
+ENGINE: match_multi_abstract finished after 173.21s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30609354
+valid_match_count: 30609354
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1737.69 KB 
+proc_mem after matching - VmSize:	 1131812 kB
+proc_mem after matching - VmRSS:	   46572 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 46328
+Time for Step 3 matching: 173.216639 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 15: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131016 kB
+proc_mem begin batch loop - VmRSS:	   43440 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27146 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131016 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   43440 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 15 starts with candidate_pattern_process_counter: 80000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131016 kB
+proc_mem after loading candidate patterns - VmRSS:	   43440 kB
+---> candidate_labeling_mem_bytes: 27175 KB
+proc_mem after labeling generation - VmSize:	 1131016 kB
+proc_mem after labeling generation - VmRSS:	   45744 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131016 kB
+proc_mem before aggregator - VmRSS:	   45744 kB
+proc_mem before agg init - VmSize:	 1131016 kB
+proc_mem before agg init - VmRSS:	   45744 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131148 kB
+proc_mem before matching function thread loop - VmRSS:	   45744 kB
+proc_mem after matching thread added to pool - VmSize:	 1229500 kB
+proc_mem after matching thread added to pool - VmRSS:	   45744 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229500 kB
+proc_mem after batched matching - VmRSS:	   46128 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229500 kB
+proc_mem after batched matching - VmRSS:	   46512 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229500 kB
+proc_mem after batched matching - VmRSS:	   46704 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5078518, max_val_size: 1084, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230188 kB
+proc_mem after mtx global map update - VmRSS:	   47280 kB
+-------
+ENGINE: match_multi_abstract finished after 173.37s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30441938
+valid_match_count: 30441938
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1697.5 KB 
+proc_mem after matching - VmSize:	 1131836 kB
+proc_mem after matching - VmRSS:	   47280 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 47036
+Time for Step 3 matching: 173.377641 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 16: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131044 kB
+proc_mem begin batch loop - VmRSS:	   44060 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27183 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131044 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   44060 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 16 starts with candidate_pattern_process_counter: 85000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131044 kB
+proc_mem after loading candidate patterns - VmRSS:	   44060 kB
+---> candidate_labeling_mem_bytes: 27112 KB
+proc_mem after labeling generation - VmSize:	 1131044 kB
+proc_mem after labeling generation - VmRSS:	   45980 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131044 kB
+proc_mem before aggregator - VmRSS:	   45980 kB
+proc_mem before agg init - VmSize:	 1131044 kB
+proc_mem before agg init - VmRSS:	   45980 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131044 kB
+proc_mem before matching function thread loop - VmRSS:	   45980 kB
+proc_mem after matching thread added to pool - VmSize:	 1229396 kB
+proc_mem after matching thread added to pool - VmRSS:	   46172 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229396 kB
+proc_mem after batched matching - VmRSS:	   46172 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229396 kB
+proc_mem after batched matching - VmRSS:	   46172 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229396 kB
+proc_mem after batched matching - VmRSS:	   46172 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5091768, max_val_size: 1100, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230144 kB
+proc_mem after mtx global map update - VmRSS:	   46748 kB
+-------
+ENGINE: match_multi_abstract finished after 173.852s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30662890
+valid_match_count: 30662890
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1717.5 KB 
+proc_mem after matching - VmSize:	 1131792 kB
+proc_mem after matching - VmRSS:	   46748 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 46504
+Time for Step 3 matching: 173.859084 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 17: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131044 kB
+proc_mem begin batch loop - VmRSS:	   43424 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27119 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131044 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   43424 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 17 starts with candidate_pattern_process_counter: 90000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131044 kB
+proc_mem after loading candidate patterns - VmRSS:	   43424 kB
+---> candidate_labeling_mem_bytes: 27139 KB
+proc_mem after labeling generation - VmSize:	 1131044 kB
+proc_mem after labeling generation - VmRSS:	   45536 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131044 kB
+proc_mem before aggregator - VmRSS:	   45536 kB
+proc_mem before agg init - VmSize:	 1131044 kB
+proc_mem before agg init - VmRSS:	   45536 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131044 kB
+proc_mem before matching function thread loop - VmRSS:	   45536 kB
+proc_mem after matching thread added to pool - VmSize:	 1229396 kB
+proc_mem after matching thread added to pool - VmRSS:	   45728 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229396 kB
+proc_mem after batched matching - VmRSS:	   45920 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229396 kB
+proc_mem after batched matching - VmRSS:	   46304 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229396 kB
+proc_mem after batched matching - VmRSS:	   46304 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5106482, max_val_size: 1096, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230168 kB
+proc_mem after mtx global map update - VmRSS:	   46880 kB
+-------
+ENGINE: match_multi_abstract finished after 173.593s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30816295
+valid_match_count: 30816295
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1777.88 KB 
+proc_mem after matching - VmSize:	 1131816 kB
+proc_mem after matching - VmRSS:	   46880 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 46636
+Time for Step 3 matching: 173.600069 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 18: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131044 kB
+proc_mem begin batch loop - VmRSS:	   43652 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27147 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131044 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   43652 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 18 starts with candidate_pattern_process_counter: 95000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131044 kB
+proc_mem after loading candidate patterns - VmRSS:	   43652 kB
+---> candidate_labeling_mem_bytes: 27140 KB
+proc_mem after labeling generation - VmSize:	 1131044 kB
+proc_mem after labeling generation - VmRSS:	   45764 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131044 kB
+proc_mem before aggregator - VmRSS:	   45764 kB
+proc_mem before agg init - VmSize:	 1131044 kB
+proc_mem before agg init - VmRSS:	   45764 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131044 kB
+proc_mem before matching function thread loop - VmRSS:	   45764 kB
+proc_mem after matching thread added to pool - VmSize:	 1229396 kB
+proc_mem after matching thread added to pool - VmRSS:	   45764 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229396 kB
+proc_mem after batched matching - VmRSS:	   45956 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229396 kB
+proc_mem after batched matching - VmRSS:	   46148 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229396 kB
+proc_mem after batched matching - VmRSS:	   46148 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5081358, max_val_size: 1100, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230164 kB
+proc_mem after mtx global map update - VmRSS:	   46724 kB
+-------
+ENGINE: match_multi_abstract finished after 174.036s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30466210
+valid_match_count: 30466210
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1737.69 KB 
+proc_mem after matching - VmSize:	 1131812 kB
+proc_mem after matching - VmRSS:	   46724 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 46480
+Time for Step 3 matching: 174.043570 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 19: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131024 kB
+proc_mem begin batch loop - VmRSS:	   43520 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27148 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131024 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   43520 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 19 starts with candidate_pattern_process_counter: 100000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131024 kB
+proc_mem after loading candidate patterns - VmRSS:	   43520 kB
+---> candidate_labeling_mem_bytes: 27127 KB
+proc_mem after labeling generation - VmSize:	 1131024 kB
+proc_mem after labeling generation - VmRSS:	   43520 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131024 kB
+proc_mem before aggregator - VmRSS:	   43520 kB
+proc_mem before agg init - VmSize:	 1131024 kB
+proc_mem before agg init - VmRSS:	   43520 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131024 kB
+proc_mem before matching function thread loop - VmRSS:	   45632 kB
+proc_mem after matching thread added to pool - VmSize:	 1229376 kB
+proc_mem after matching thread added to pool - VmRSS:	   45824 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229376 kB
+proc_mem after batched matching - VmRSS:	   46016 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229376 kB
+proc_mem after batched matching - VmRSS:	   46400 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229376 kB
+proc_mem after batched matching - VmRSS:	   46400 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5080608, max_val_size: 1096, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230152 kB
+proc_mem after mtx global map update - VmRSS:	   46976 kB
+-------
+ENGINE: match_multi_abstract finished after 173.129s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30775933
+valid_match_count: 30775933
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1617.11 KB 
+proc_mem after matching - VmSize:	 1131800 kB
+proc_mem after matching - VmRSS:	   46976 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 46732
+Time for Step 3 matching: 173.137454 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 20: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131024 kB
+proc_mem begin batch loop - VmRSS:	   43816 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27135 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131024 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   43816 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 20 starts with candidate_pattern_process_counter: 105000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131024 kB
+proc_mem after loading candidate patterns - VmRSS:	   43816 kB
+---> candidate_labeling_mem_bytes: 27145 KB
+proc_mem after labeling generation - VmSize:	 1131024 kB
+proc_mem after labeling generation - VmRSS:	   45928 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131024 kB
+proc_mem before aggregator - VmRSS:	   45928 kB
+proc_mem before agg init - VmSize:	 1131024 kB
+proc_mem before agg init - VmRSS:	   45928 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131024 kB
+proc_mem before matching function thread loop - VmRSS:	   45928 kB
+proc_mem after matching thread added to pool - VmSize:	 1229512 kB
+proc_mem after matching thread added to pool - VmRSS:	   45928 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229512 kB
+proc_mem after batched matching - VmRSS:	   46120 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229512 kB
+proc_mem after batched matching - VmRSS:	   46504 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229512 kB
+proc_mem after batched matching - VmRSS:	   46504 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5083872, max_val_size: 1090, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230168 kB
+proc_mem after mtx global map update - VmRSS:	   47080 kB
+-------
+ENGINE: match_multi_abstract finished after 174.176s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30428492
+valid_match_count: 30428492
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1697.5 KB 
+proc_mem after matching - VmSize:	 1131816 kB
+proc_mem after matching - VmRSS:	   47080 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 46836
+Time for Step 3 matching: 174.183022 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 21: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131024 kB
+proc_mem begin batch loop - VmRSS:	   43796 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27153 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131024 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   43796 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 21 starts with candidate_pattern_process_counter: 110000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131024 kB
+proc_mem after loading candidate patterns - VmRSS:	   43796 kB
+---> candidate_labeling_mem_bytes: 27119 KB
+proc_mem after labeling generation - VmSize:	 1131024 kB
+proc_mem after labeling generation - VmRSS:	   45908 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131024 kB
+proc_mem before aggregator - VmRSS:	   45908 kB
+proc_mem before agg init - VmSize:	 1131024 kB
+proc_mem before agg init - VmRSS:	   45908 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131024 kB
+proc_mem before matching function thread loop - VmRSS:	   45908 kB
+proc_mem after matching thread added to pool - VmSize:	 1229376 kB
+proc_mem after matching thread added to pool - VmRSS:	   45908 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229376 kB
+proc_mem after batched matching - VmRSS:	   46100 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229376 kB
+proc_mem after batched matching - VmRSS:	   46292 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229376 kB
+proc_mem after batched matching - VmRSS:	   46292 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5068282, max_val_size: 1104, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230148 kB
+proc_mem after mtx global map update - VmRSS:	   46868 kB
+-------
+ENGINE: match_multi_abstract finished after 173.741s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30585665
+valid_match_count: 30585665
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1777.88 KB 
+proc_mem after matching - VmSize:	 1131796 kB
+proc_mem after matching - VmRSS:	   46868 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 46624
+Time for Step 3 matching: 173.749330 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 22: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131024 kB
+proc_mem begin batch loop - VmRSS:	   43736 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27127 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131024 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   43736 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 22 starts with candidate_pattern_process_counter: 115000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131024 kB
+proc_mem after loading candidate patterns - VmRSS:	   43736 kB
+---> candidate_labeling_mem_bytes: 27110 KB
+proc_mem after labeling generation - VmSize:	 1131024 kB
+proc_mem after labeling generation - VmRSS:	   45848 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131024 kB
+proc_mem before aggregator - VmRSS:	   45848 kB
+proc_mem before agg init - VmSize:	 1131024 kB
+proc_mem before agg init - VmRSS:	   45848 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131024 kB
+proc_mem before matching function thread loop - VmRSS:	   45848 kB
+proc_mem after matching thread added to pool - VmSize:	 1229376 kB
+proc_mem after matching thread added to pool - VmRSS:	   45848 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229376 kB
+proc_mem after batched matching - VmRSS:	   45848 kB
+Pattern matching multi finished: [1-2][1-3][2-3], result: 0
+Pattern matching: [1-2][1-4][2-3]
+proc_mem after batched matching - VmSize:	 1229376 kB
+proc_mem after batched matching - VmRSS:	   46616 kB
+Pattern matching multi finished: [1-2][1-4][2-3], result: 0
+Pattern matching: [1-2][1-3][1-4]
+proc_mem after batched matching - VmSize:	 1229376 kB
+proc_mem after batched matching - VmRSS:	   46616 kB
+Pattern matching multi finished: [1-2][1-3][1-4], result: 0
+========== mtx_global map size: 5086140, max_val_size: 1092, max_col_num: 4, max_card: 136
+proc_mem after mtx global map update - VmSize:	 1230144 kB
+proc_mem after mtx global map update - VmRSS:	   47192 kB
+-------
+ENGINE: match_multi_abstract finished after 174.323s
+Match multi abstract finished: 5000
+total_unlabeled_match_count: 0
+total_match_count: 30735807
+valid_match_count: 30735807
+local_total_MNI_count: 0
+local_total_MNI_size: 0 KB 
+local_max_MNI_count: 0
+local_thread_max_MNI_count: 0
+local_max_MNI_size: 0 KB 
+agg_mem_size: 1737.69 KB 
+proc_mem after matching - VmSize:	 1131792 kB
+proc_mem after matching - VmRSS:	   47192 kB
+====0 memopry usage 1000
+====0 memopry usage 5212
+====1 memopry usage 34540
+====2 memopry usage 192468
+====3 memopry usage 192492
+VMRSS without base: 46948
+Time for Step 3 matching: 174.330481 s
+Step 3 global_MNI_count: 5000
+----- > ----- max_step_support: 1, max_batch_support: 136
+---- > ---- Batch 23: match_upper_bound: 136, max_step_support: 1, max_batch_support: 136
+candidate_pattern_mem_bytes: 31065016
+estimation value of max_support: 136
+col_num: 4
+max_mni_size: 1400
+==========> MNI_map size: 7605536
+proc_mem begin batch loop - VmSize:	 1131024 kB
+proc_mem begin batch loop - VmRSS:	   44020 kB
+base_memory_byte: 5568 KB
+========== Estimated matching memory consumption with base: 44951 KB
+-----> global_params_size_bytes: 27118 KB
+proc_mem before loading candidate patterns after clear data structures - VmSize:	 1131024 kB
+proc_mem before loading candidate patterns after clear data structures - VmRSS:	   44020 kB
+-----> global_params_size_bytes: 297 KB
+-------- batch 23 starts with candidate_pattern_process_counter: 120000, total size: 559210
+proc_mem after loading candidate patterns - VmSize:	 1131024 kB
+proc_mem after loading candidate patterns - VmRSS:	   44020 kB
+---> candidate_labeling_mem_bytes: 27177 KB
+proc_mem after labeling generation - VmSize:	 1131024 kB
+proc_mem after labeling generation - VmRSS:	   46132 kB
+Step 3: candidate_pattern_labeling_map size: 5000
+---- candidate_patterns_labeling_keys size: 5000
+proc_mem before aggregator - VmSize:	 1131024 kB
+proc_mem before aggregator - VmRSS:	   46132 kB
+proc_mem before agg init - VmSize:	 1131024 kB
+proc_mem before agg init - VmRSS:	   46132 kB
+========== Initializing mtx_global map with 5000 keys
+Cand pattern labeling keys size: 5000
+proc_mem before matching function thread loop - VmSize:	 1131156 kB
+proc_mem before matching function thread loop - VmRSS:	   46132 kB
+proc_mem after matching thread added to pool - VmSize:	 1229508 kB
+proc_mem after matching thread added to pool - VmRSS:	   46132 kB
+Pattern matching: [1-2][1-3][2-3]
+proc_mem after batched matching - VmSize:	 1229508 kB
+proc_mem after batched matching - VmRSS:	   46132 kB

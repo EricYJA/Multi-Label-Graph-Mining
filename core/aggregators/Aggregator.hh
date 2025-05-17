@@ -53,7 +53,8 @@ namespace Peregrine
         : values(nworkers),
           handles(nworkers),
           flag({false, false}),
-          viewer(vf)
+          viewer(vf),
+          max_MNI_column_size(0)
     {
     }
 
@@ -71,6 +72,7 @@ namespace Peregrine
     std::atomic<flag_t> flag;
     ViewFunc viewer;
     tbb::concurrent_unordered_map<AggKeyT, ViewType, std::hash<AggKeyT>> latest_result;
+    uint64_t max_MNI_column_size;
 
     uint64_t pf_total_unlabeled_match_count;
     uint64_t pf_total_match_count;
@@ -98,7 +100,7 @@ namespace Peregrine
         key_mutexes.emplace(key, std::make_unique<std::mutex>());
 
         // Eric test code, make AggValueT full in the beginning
-        // mtx_global[key].add_all(std::vector<uint32_t>(key.size(), 1), std::vector<uint32_t>(key.size(), 1), 3279);
+        // mtx_global[key].add_all(std::vector<uint32_t>(key.size(), 1), std::vector<uint32_t>(key.size(), 1), 180);
       }
     }
 
@@ -205,6 +207,7 @@ namespace Peregrine
           {
             global[i] += v;
             latest_result[i] = viewer(global[i]);
+            max_MNI_column_size = std::max(max_MNI_column_size, global[i].get_max_cardinality());
           }
           val.store({map, false});
         }
@@ -216,7 +219,26 @@ namespace Peregrine
       for (auto &[i, v] : mtx_global)
       {
         latest_result[i] = viewer(v);
+        max_MNI_column_size = std::max(max_MNI_column_size, v.get_max_cardinality());
+        v.opt_roaring_mem_layout();
       }
+
+      uint64_t mem_size = 0;
+      uint64_t max_val_size = 0;
+      uint32_t max_col_num = 0;
+      uint32_t max_card = 0;
+      for (auto &kv : mtx_global) {
+        // The pair (key + vector)
+        mem_size += sizeof(kv);
+        // The memory for the vector's internal array
+        mem_size += kv.first.capacity() * sizeof(uint32_t);
+        mem_size += kv.second.get_mem_size();
+        max_val_size = std::max(max_val_size, kv.second.get_mem_size());
+        max_col_num = std::max(max_col_num, uint32_t(kv.second.sets.size()));
+        max_card = std::max(max_card, uint32_t(kv.second.get_max_cardinality()));
+      }
+      
+      printf("========== mtx_global map size: %lu, max_val_size: %lu, max_col_num: %u, max_card: %u\n", mem_size, max_val_size, max_col_num, max_card);
     }
 
     void reset()
@@ -235,6 +257,8 @@ namespace Peregrine
       global.clear();
       latest_result.clear();
 
+      max_MNI_column_size = 0;
+
       // cmp_exchg isn't really necessary but
       flag_t expected = OFF();
       flag.compare_exchange_strong(expected, ON());
@@ -252,9 +276,6 @@ namespace Peregrine
   {
     using ViewType = decltype(std::declval<ViewFunc>()(std::declval<AggValueT>()));
     using Aggregator = MapAggregator<AggKeyT, AggValueT, onthefly, stoppable, ViewFunc, Output>;
-
-    // Set a threshold to trigger a merge.
-    static constexpr size_t LOCAL_THRESHOLD = 100000;
 
     std::unordered_map<AggKeyT, AggValueT> curr;
     std::unordered_map<AggKeyT, AggValueT> other;
@@ -358,13 +379,15 @@ namespace Peregrine
       for (uint32_t i = 0; i < v.size(); ++i)
       {
         // optimistic check without locking
-        if (global_val.peek_col(aut[i], v[i]))
+        if (global_val.peek_col(aut[i], v[i])) {
           continue;
-
+        }
+          
         // only lock around the add_col call
         std::lock_guard<std::mutex> guard(*mtx_ptr);
-        if (!global_val.peek_col(aut[i], v[i]))
+        if (!global_val.peek_col(aut[i], v[i])) {
           global_val.add_col(aut[i], v[i]);
+        }
       }
     }
 

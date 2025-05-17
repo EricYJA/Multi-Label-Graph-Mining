@@ -789,6 +789,7 @@ namespace Peregrine
                  uint32_t nworkers,
                  PF &&process,
                  std::vector<std::vector<uint32_t>> &cand_pattern_labeling_keys,
+                 uint64_t& max_MNI_col_size,
                  VF viewer = default_viewer<GivenAggValueT>)
   {
     if (patterns.empty())
@@ -863,7 +864,7 @@ namespace Peregrine
         multi.emplace_back(p);
       }
 
-      result = match_multi_cand_mtx<AggKeyT, AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, multi, cand_pattern_labeling_keys);
+      result = match_multi_cand_mtx<AggKeyT, AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, multi, cand_pattern_labeling_keys, max_MNI_col_size);
 
       INFO_PRINT("Match multi abstract finished: %ld\n", result.size());
     }
@@ -1419,7 +1420,7 @@ namespace Peregrine
 
   template <typename AggKeyT, typename AggValueT, OnTheFlyOption OnTheFly, StoppableOption Stoppable, OutputOption Output, typename PF, typename VF>
   std::vector<std::pair<Peregrine::Pattern, uint32_t>>
-  match_multi_cand_mtx(PF &&process, VF &&viewer, uint32_t nworkers, const std::vector<SmallGraph> &patterns, std::vector<std::vector<uint32_t>> &cand_pattern_labeling_keys)
+  match_multi_cand_mtx(PF &&process, VF &&viewer, uint32_t nworkers, const std::vector<SmallGraph> &patterns, std::vector<std::vector<uint32_t>> &cand_pattern_labeling_keys, uint64_t& max_MNI_col_size)
   {
     std::vector<std::pair<Peregrine::Pattern, uint32_t>> results;
 
@@ -1434,13 +1435,17 @@ namespace Peregrine
 
     Context::current_pattern = std::make_shared<AnalyzedPattern>(AnalyzedPattern(dg->rbi));
 
-    DEBUG_PRINT("Check automorphism mapping: %s, size: %d\n", utils::vec_to_string(Context::current_pattern->aut_map).c_str(), Context::current_pattern->nautsets);
+    print_proc_mem("proc_mem before aggregator - ");
 
     MapAggregator<AggKeyT, AggValueT, OnTheFly, Stoppable, decltype(viewer), Output> aggregator(nworkers, viewer);
+
+    print_proc_mem("proc_mem before agg init - ");
 
     aggregator.mtx_init_global_map(cand_pattern_labeling_keys);
 
     INFO_PRINT("Cand pattern labeling keys size: %ld\n", cand_pattern_labeling_keys.size());
+
+    print_proc_mem("proc_mem before matching function thread loop - ");
 
     for (uint32_t i = 0; i < nworkers; ++i)
     {
@@ -1458,6 +1463,8 @@ namespace Peregrine
                         std::ref(aggregator),
                         std::ref(process));
     }
+
+    print_proc_mem("proc_mem after matching thread added to pool - ");
 
     std::thread agg_thread;
     if constexpr (OnTheFly == ON_THE_FLY)
@@ -1596,6 +1603,10 @@ namespace Peregrine
       results.emplace_back(k, v);
       // INFO_PRINT("Latest Result after mtx: %s, %ld\n", SmallGraph(patterns[pattern_index], k).to_string().c_str(), v);
     }
+
+    print_proc_mem("proc_mem after mtx global map update - ");
+
+    max_MNI_col_size = aggregator.max_MNI_column_size;
 
     auto t2 = utils::get_timestamp();
 

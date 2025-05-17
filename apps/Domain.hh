@@ -360,7 +360,8 @@ struct IndyDomain
     {
       for (uint32_t j = 0; j < all_size; ++j)
       {
-        sets[i].add(j);
+        // Eric: hach for different sparsity pattern
+        sets[i].add(j * 2);
       }
     }
   }
@@ -391,9 +392,20 @@ struct IndyDomain
       m = std::max(m, sets[i].cardinality());
     }
 
-    DEBUG_PRINT("Support: %ld, Max: %ld\n", s, m);
-
     return s;
+  }
+
+  uint64_t get_max_cardinality()
+  {
+    uint64_t m = sets.front().cardinality();
+    for (uint32_t i = 1; i < sets.size(); ++i)
+    {
+      if (sets[i].cardinality() == 0)
+        continue; // skip empty sets
+      m = std::max(m, sets[i].cardinality());
+    }
+
+    return m;
   }
 
   const std::vector<Roaring> &get_sets() const
@@ -410,6 +422,13 @@ struct IndyDomain
     }
 
     return s;
+  }
+
+  void opt_roaring_mem_layout() {
+    for (auto &set : sets) {
+      set.runOptimize();
+      set.shrinkToFit();
+    }
   }
 
   std::vector<Roaring> sets;

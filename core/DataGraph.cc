@@ -661,9 +661,6 @@ namespace Peregrine
     memory_usage += m_labels_mapping.capacity() * sizeof(uint32_t);
 
     memory_usage = memory_usage * 1.3; // add 30% for the binary files loaded 
-
-    memory_usage = memory_usage + 5 * 1024 * 1024; // add 5MB for the allocator overhead
-
     return memory_usage;
   }
 

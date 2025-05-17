@@ -84,6 +84,98 @@ uint64_t estimate_unordered_map_memory(uint64_t num_elements,
     return buckets_bytes + num_elements * node_size;
 }
 
+// Estimate CRoaring memory (in bytes) for n inserted values in [0, m)
+std::size_t estimateRoaringMemory(std::size_t n, std::size_t m)
+{
+    auto nextPowerOfTwo = [](std::size_t x)
+    {
+        std::size_t p = 1;
+        while (p < x)
+        {
+            p <<= 1;
+        }
+        return p;
+    };
+
+    // Constants for a 64-bit build
+    const std::size_t CHUNK_SIZE = 1 << 16;          // values per 16-bit chunk
+    const std::size_t ARRAY_THRESHOLD = 4096;        // max entries in ArrayContainer
+    const std::size_t BITMAP_BYTES = CHUNK_SIZE / 8; // 8192 bytes
+    const std::size_t CONTAINER_HEADER = 16;         // ArrayContainer or BitmapContainer struct
+    const std::size_t ROARING_HEADER = 40;           // roaring_bitmap_t itself
+    const std::size_t PTR_SIZE = 8;                  // bytes per pointer
+    const std::size_t KEY_SIZE = 2;                  // bytes per 16-bit key
+    const std::size_t TYPECODE_SIZE = 1;             // one byte per container
+
+    // Number of possible chunks in [0,m)
+    std::size_t numChunks = (m + CHUNK_SIZE - 1) / CHUNK_SIZE;
+    // The bitmap will only allocate containers for chunks that actually get data
+    std::size_t usedChunks = std::min(n, numChunks);
+    if (usedChunks == 0)
+    {
+        // empty bitmap: only the header
+        return ROARING_HEADER;
+    }
+
+    // Top-level arrays grow by doubling
+    std::size_t allocSlots = nextPowerOfTwo(usedChunks);
+    // start with the base header
+    std::size_t total = ROARING_HEADER + allocSlots * (PTR_SIZE + KEY_SIZE + TYPECODE_SIZE);
+
+    // Distribute n values as evenly as possible over usedChunks
+    std::size_t baseCount = n / usedChunks;
+    std::size_t remainder = n % usedChunks;
+
+    for (std::size_t i = 0; i < usedChunks; ++i)
+    {
+        // some containers get one extra element to account for the remainder
+        std::size_t cnt = (i < remainder ? baseCount + 1 : baseCount);
+        if (cnt > ARRAY_THRESHOLD)
+        {
+            // switch to BitmapContainer
+            total += CONTAINER_HEADER + BITMAP_BYTES;
+        }
+        else
+        {
+            // stay in ArrayContainer with capacity = next power of two
+            std::size_t cap = nextPowerOfTwo(cnt);
+            total += CONTAINER_HEADER + cap * sizeof(uint16_t);
+        }
+    }
+
+    return total;
+}
+
+uint64_t estimate_bitmap_overhead(
+    uint64_t num_bitmap,  // number of entries
+    uint32_t num_element, // number of roaring bitmap per entry
+    uint32_t element_range, // range of elements
+    uint32_t num_threads) // metadata overhead per container
+{
+    uint64_t mem_size = 0;
+
+    uint64_t bitmap_size = 0;
+    Roaring bm;
+    for (uint32_t i = 0; i < num_element; i++)
+    {
+        bm.add(i);
+    }
+    // bitmap_size = bm.getSizeInBytes();
+    bitmap_size = estimateRoaringMemory(num_element, element_range) + sizeof(Roaring);
+
+    printf("bitmap size: %lu\n", bm.getSizeInBytes());
+
+    printf("bitmap array size: %lu\n", estimate_vector_memory(num_element, sizeof(uint16_t)));
+
+    printf("bitmap estimate size: %lu\n", estimateRoaringMemory(num_element, element_range));
+
+    printf("bitmap struct size: %lu\n", sizeof(Roaring));
+
+    mem_size += estimate_vector_memory(num_bitmap, bitmap_size);
+
+    return mem_size;
+}
+
 uint64_t estimate_extension_mem_consumption(uint32_t step, uint32_t batch_size, Peregrine::DataGraph &dg)
 {
     if (step <= 1)
@@ -201,7 +293,8 @@ uint32_t compute_extension_batch_size_from_mem(uint64_t mem_constraint, uint32_t
 
     uint32_t batch_size = available_mem / mem_per_batch;
 
-    if (batch_size < 1) {
+    if (batch_size < 1)
+    {
         printf("Warning: batch size is less than 1, setting to 1\n");
         return 0;
     }
@@ -209,7 +302,7 @@ uint32_t compute_extension_batch_size_from_mem(uint64_t mem_constraint, uint32_t
     return batch_size;
 }
 
-uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, uint32_t max_support, Peregrine::DataGraph &dg)
+uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, uint32_t max_support, uint32_t num_threads, Peregrine::DataGraph &dg)
 {
     std::vector<Peregrine::SmallGraph> unlabeled_patterns = Peregrine::PatternGenerator::all(step, false, false);
 
@@ -236,42 +329,66 @@ uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, u
 
     uint64_t candidate_pattern_mem_bytes = 0;
 
-    candidate_pattern_mem_bytes += estimate_vector_memory(unlabeled_patterns.size(), max_patterns_size + labeling_key_size);
-    candidate_pattern_mem_bytes += estimate_vector_memory(unlabeled_patterns.size(), max_ap_size);
+    candidate_pattern_mem_bytes += estimate_vector_memory(unlabeled_patterns.size(), max_patterns_size + labeling_key_size + sizeof(Peregrine::SmallGraph));
+    candidate_pattern_mem_bytes += estimate_vector_memory(unlabeled_patterns.size(), max_ap_size + sizeof(Peregrine::AnalyzedPattern));
 
-    candidate_pattern_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, max_ap_size + labeling_key_size * 2);
+    candidate_pattern_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, max_ap_size + sizeof(Peregrine::AnalyzedPattern) + labeling_key_size * 2);
     candidate_pattern_mem_bytes += estimate_unordered_map_memory(batch_size * max_num_aut, labeling_key_size, labeling_key_size);
     candidate_pattern_mem_bytes += estimate_vector_memory(batch_size, labeling_key_size * 2);
     candidate_pattern_mem_bytes += estimate_vector_memory(batch_size, labeling_key_size * 2);
 
+    printf("candidate_pattern_mem_bytes: %lu\n", candidate_pattern_mem_bytes);
+
     uint64_t matching_mem_bytes = 0;
+
+    /*MapAggregator*/
+    auto dummy_fn = [](IndyDomain x)
+    { return 0; };
+    using FnType = decltype(dummy_fn);
+
+    matching_mem_bytes += sizeof(Peregrine::MapAggregator<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE, FnType, Peregrine::NONE>(num_threads, dummy_fn));
 
     uint64_t max_roaring_bitmap_size = 0;
     uint32_t max_match_count = dg.get_max_degree();
-    uint32_t max_cand_count = std::max(dg.get_max_label_freq(), uint32_t(10000));
     uint32_t max_label_per_vertex = dg.get_max_label_per_vertex();
 
-    printf("max_match_count: %u, max_cand_count: %u, max_label_per_vertex: %u\n", max_match_count, max_cand_count, max_label_per_vertex);
+    // max_support = 197;
+    printf("estimation value of max_support: %u\n", max_support);
 
     Roaring rbm;
     for (uint32_t i = 0; i < max_support; i++)
     {
         rbm.add(i);
     }
-    max_roaring_bitmap_size = rbm.getSizeInBytes();
+    max_roaring_bitmap_size = rbm.getSizeInBytes() + sizeof(Roaring);
 
-    uint64_t max_mni_size = estimate_vector_memory(step + 1, max_roaring_bitmap_size);
+    uint64_t max_mni_size = estimate_vector_memory(step + 1, max_roaring_bitmap_size) + sizeof(IndyDomain);
+    printf("col_num: %u\n", step + 1);
+    printf("max_mni_size: %lu\n", max_mni_size);
+    printf("==========> MNI_map size: %lu\n", estimate_unordered_map_memory(batch_size, labeling_key_size, max_mni_size));
 
+    // global map
     matching_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, max_mni_size);
     matching_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, sizeof(uint32_t));
-    // matching_mem_bytes += estimate_vector_memory(dg.get_vertex_count() * std::pow(max_label_per_vertex, step + 1), labeling_key_size);
 
-    uint64_t mutex_size = 120;
+    // global mutex for global_map
+    uint64_t mutex_size = sizeof(std::mutex) + sizeof(std::unique_lock<std::mutex>);
     matching_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, mutex_size);
 
-    uint64_t cand_vector_size = estimate_vector_memory(max_cand_count, sizeof(uint32_t));
-    uint64_t matcher_vector_size = estimate_vector_memory(dg.get_vertex_count(), cand_vector_size);
-    // matching_mem_bytes += estimate_vector_memory(step + 1, matcher_vector_size);
+    // item vector
+    matching_mem_bytes += estimate_vector_memory(num_threads, sizeof(Peregrine::MapAggItem<Peregrine::Pattern, IndyDomain>));
+
+    // AggHandle pointer vector
+    matching_mem_bytes += estimate_vector_memory(num_threads, sizeof(Peregrine::MapAggHandle<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE, FnType, Peregrine::NONE> *));
+
+    /* MapAggHandle */
+    matching_mem_bytes += num_threads * sizeof(Peregrine::MapAggHandle<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE, FnType, Peregrine::NONE>);
+
+    /* Matcher */
+    matching_mem_bytes += sizeof(Peregrine::Matcher<false, Peregrine::UNSTOPPABLE, FnType>) * num_threads;
+
+    uint64_t cand_vector_size = estimate_vector_memory(dg.get_vertex_count(), sizeof(uint32_t));
+    matching_mem_bytes += estimate_vector_memory(step + 3, cand_vector_size) * num_threads;
 
     return candidate_pattern_mem_bytes + matching_mem_bytes;
 }
@@ -299,7 +416,6 @@ uint32_t compute_matching_batch_size_from_mem(uint64_t mem_constraint, uint32_t 
     static_mem += estimate_vector_memory(unlabeled_patterns.size(), max_ap_size);
 
     uint32_t max_match_count = dg.get_max_degree();
-    uint32_t max_cand_count = std::max(dg.get_max_label_freq(), uint32_t(10000));
 
     Roaring rbm;
     for (uint32_t i = 0; i < max_match_count; i++)
@@ -307,7 +423,7 @@ uint32_t compute_matching_batch_size_from_mem(uint64_t mem_constraint, uint32_t 
     uint64_t max_roaring_bitmap_size = rbm.getSizeInBytes();
     uint64_t max_mni_size = estimate_vector_memory(step + 1, max_roaring_bitmap_size);
 
-    uint64_t cand_vector_size = estimate_vector_memory(max_cand_count, sizeof(uint32_t));
+    uint64_t cand_vector_size = estimate_vector_memory(max_match_count, sizeof(uint32_t));
 
     uint64_t matching_mem_overhead = 0;
     matching_mem_overhead += estimate_vector_memory(step, cand_vector_size);
@@ -320,7 +436,8 @@ uint32_t compute_matching_batch_size_from_mem(uint64_t mem_constraint, uint32_t 
     per_batch_mem += estimate_unordered_map_memory(1, labeling_key_size, sizeof(uint32_t));
     per_batch_mem += estimate_unordered_map_memory(1, labeling_key_size, 64);
 
-    if (mem_constraint <= static_mem + matching_mem_overhead) {
+    if (mem_constraint <= static_mem + matching_mem_overhead)
+    {
         printf("Warning: Memory constraint is too low for matching batch size calculation.\n");
         return 0;
     }

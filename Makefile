@@ -2,13 +2,13 @@ ROOT_DIR:=$(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 LDFLAGS=-L/usr/local/lib -lpthread -latomic -Ltbb2020/lib/intel64/gcc4.8 -ltbb -lsqlite3
 BLISS_LDFLAGS=-L$(ROOT_DIR)/core/bliss-0.77/ -lbliss -Wl,-rpath,$(ROOT_DIR)/core/bliss-0.77
 CFLAGS=-O0 -g -std=c++2a -Wall -Wextra -Wpedantic -fPIC -fconcepts -I$(ROOT_DIR)/core/ -Itbb2020/include -I/usr/include/sqlite3 -DINFO
-OBJ=core/DataGraph.o core/Graph.o core/PO.o core/utils.o core/PatternGenerator.o core/pattern_analyzer.o $(ROOT_DIR)/core/showg.o
+OBJ=core/DataGraph.o core/Graph.o core/PO.o core/utils.o core/PatternGenerator.o core/pattern_analyzer.o $(ROOT_DIR)/core/showg.o 
 OUTDIR=bin/
 CC=g++
 
 all: bliss fsm-multi fsm-multi-batched test-bliss convert_data fsm-multi-abstract fsm-multi-batched-OOC fsm-multi-batched-OOC-db fsm-multi-sumpa fsm-multi-batched-OOC-fs fsm-multi-batched-OOC-fs-auto fsm-multi-oom
 
-tests: test-bliss test-multi-label test-memavailable test-analyzed-pattern test-bliss-perm test-bliss-hash-collision test-extension-detection test-remove-vertices test-canonical-labeling-key test-gen-comp-subgraph test-out-of-core test-out-of-core-batched test-bliss-mem-leak
+tests: test-bliss test-multi-label test-memavailable test-analyzed-pattern test-bliss-perm test-bliss-hash-collision test-extension-detection test-remove-vertices test-canonical-labeling-key test-gen-comp-subgraph test-out-of-core test-out-of-core-batched test-bliss-mem-leak test-bitmap-single-thread test-bitmap-multi-thread test-bitmap-multi-thread-random test-bitmap-multi-thread-random-1 test-bitmap-multi-thread-overhead
 
 core/roaring.o: core/roaring/roaring.c
 	gcc -c core/roaring/roaring.c -o $@ -O3 -Wall -Wextra -Wpedantic -fPIC 
@@ -102,6 +102,22 @@ test-out-of-core-batched: tests/test-out-of-core-batched.cc $(OBJ) core/roaring.
 
 test-bliss-mem-leak: tests/test-bliss-mem-leak.cc $(OBJ) core/roaring.o bliss
 	$(CC) -g tests/test-bliss-mem-leak.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-bitmap-single-thread: tests/test-bitmap-single-thread.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-bitmap-single-thread.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-bitmap-multi-thread: tests/test-bitmap-multi-thread.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-bitmap-multi-thread.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-bitmap-multi-thread-overhead: tests/test-bitmap-multi-thread-overhead.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-bitmap-multi-thread-overhead.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-bitmap-multi-thread-random: tests/test-bitmap-multi-thread-random.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-bitmap-multi-thread-random.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
+test-bitmap-multi-thread-random-1: tests/test-bitmap-multi-thread-random-1.cc $(OBJ) core/roaring.o bliss
+	$(CC) -g tests/test-bitmap-multi-thread-random-1.cc $(OBJ) core/roaring.o -o $(OUTDIR)/$@ $(BLISS_LDFLAGS) $(LDFLAGS) $(CFLAGS)
+
 
 bliss:
 	make -C ./core/bliss-0.77

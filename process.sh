@@ -198,6 +198,10 @@
 
 # bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_e_normalized.txt /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_v_30_15_uni_normalized.txt data/citeseer_v_30_15_uni is_multi
 
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_e_normalized.txt /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_v_30_20_uni_normalized.txt data/citeseer_v_30_20_uni is_multi
+
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_e_normalized.txt /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_v_30_25_uni_normalized.txt data/citeseer_v_30_25_uni is_multi
+
 # bash run.sh bin/fsm-multi-batched-OOC-fs data/citeseer_v_30_5_uni/ 3 0 16 100 1000
 # bash run.sh bin/fsm-multi-batched-OOC-fs data/citeseer_v_30_10_uni/ 3 0 16 100 1000
 # bash run.sh bin/fsm-multi-batched-OOC-fs data/citeseer_v_30_15_uni/ 3 0 16 100 1000
@@ -248,4 +252,210 @@
 # bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_e_normalized.txt /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_v_400_1_skewed_gaus_15_1.5.txt data/citeseer_v_400_1_skewed_gaus_15_1.5 is_multi
 # bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_e_normalized.txt /home/ericyuan/Projects/Graph-Mining/Data/final-eval-data/citeseer_v_400_1_skewed_gaus_30_1.5.txt data/citeseer_v_400_1_skewed_gaus_30_1.5 is_multi            
 
-bash run.sh bin/fsm-multi-oom data/citeseer_v_400_1_skewed_gaus_15_1.5 3 0 16
+# bash run.sh bin/fsm-multi-oom data/citeseer_v_400_1_skewed_gaus_15_1.5 3 0 16
+
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/citeseer_v_30_5_uni/ 3 5 16 100 5000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/citeseer_v_30_10_uni/ 3 5 16 100 5000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/citeseer_v_30_15_uni/ 3 5 16 100 5000
+
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_5_uni/ 3 0 16 100 5000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_10_uni/ 3 0 16 100 5000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_15_uni/ 3 0 16 100 5000
+
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/random_sy_graphs/example_fb_0/example_fb_0_e.txt /home/ericyuan/Projects/Graph-Mining/Data/random_sy_graphs/example_fb_0/example_fb_0_v_labeled_30_5.txt data/example_fb_0_v_labeled_30_5 is_multi
+
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/random_sy_graphs/example_fb_0/example_fb_0_e.txt /home/ericyuan/Projects/Graph-Mining/Data/random_sy_graphs/example_fb_0/example_fb_0_v_labeled_30_10.txt data/example_fb_0_v_labeled_30_10 is_multi
+
+# bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/random_sy_graphs/example_fb_0/example_fb_0_e.txt /home/ericyuan/Projects/Graph-Mining/Data/random_sy_graphs/example_fb_0/example_fb_0_v_labeled_30_15.txt data/example_fb_0_v_labeled_30_15 is_multi
+
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_fb_0_v_labeled_30_5 3 0 16 100 5000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_fb_0_v_labeled_30_10 3 0 16 100 5000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/example_fb_0_v_labeled_30_15 3 0 16 100 5000
+
+
+
+# bash run.sh bin/test-bitmap-single-thread 1000 100 300 16
+# bash run.sh bin/test-bitmap-single-thread 2000 100 300 16
+# bash run.sh bin/test-bitmap-single-thread 4000 100 300 16
+# bash run.sh bin/test-bitmap-single-thread 8000 100 300 16
+# bash run.sh bin/test-bitmap-single-thread 16000 100 300 16
+# bash run.sh bin/test-bitmap-single-thread 32000 100 300 16
+# bash run.sh bin/test-bitmap-single-thread 64000 100 300 16
+# bash run.sh bin/test-bitmap-single-thread 128000 100 300 16
+
+# bash run.sh bin/test-bitmap-multi-thread 1000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread 2000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread 4000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread 8000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread 16000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread 32000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread 64000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread 128000 100 300 16
+
+# bash run.sh bin/test-bitmap-multi-thread-overhead 1000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 2000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 4000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 8000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 16000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 32000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 64000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 128000 100 300 16
+
+### For bitmap range test
+# bash run.sh bin/test-bitmap-multi-thread 1000 100 100 16
+# bash run.sh bin/test-bitmap-multi-thread 2000 100 100 16
+# bash run.sh bin/test-bitmap-multi-thread 4000 100 100 16
+# bash run.sh bin/test-bitmap-multi-thread 8000 100 100 16
+# bash run.sh bin/test-bitmap-multi-thread 16000 100 100 16
+# bash run.sh bin/test-bitmap-multi-thread 32000 100 100 16
+# bash run.sh bin/test-bitmap-multi-thread 64000 100 100 16
+# bash run.sh bin/test-bitmap-multi-thread 128000 100 100 16
+
+# bash run.sh bin/test-bitmap-multi-thread-overhead 1000 100 100 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 2000 100 100 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 4000 100 100 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 8000 100 100 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 16000 100 100 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 32000 100 100 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 64000 100 100 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 128000 100 100 16
+
+### For capacity test
+# bash run.sh bin/test-bitmap-multi-thread 16000 100 500 16
+# bash run.sh bin/test-bitmap-multi-thread 32000 100 500 16
+# bash run.sh bin/test-bitmap-multi-thread 64000 100 500 16
+# bash run.sh bin/test-bitmap-multi-thread 128000 100 500 16
+
+# bash run.sh bin/test-bitmap-multi-thread 16000 200 500 16
+# bash run.sh bin/test-bitmap-multi-thread 32000 200 500 16
+# bash run.sh bin/test-bitmap-multi-thread 64000 200 500 16
+# bash run.sh bin/test-bitmap-multi-thread 128000 200 500 16
+
+# bash run.sh bin/test-bitmap-multi-thread 16000 300 500 16
+# bash run.sh bin/test-bitmap-multi-thread 32000 300 500 16
+# bash run.sh bin/test-bitmap-multi-thread 64000 300 500 16
+# bash run.sh bin/test-bitmap-multi-thread 128000 300 500 16
+
+# bash run.sh bin/test-bitmap-multi-thread 16000 400 500 16
+# bash run.sh bin/test-bitmap-multi-thread 32000 400 500 16
+# bash run.sh bin/test-bitmap-multi-thread 64000 400 500 16
+# bash run.sh bin/test-bitmap-multi-thread 128000 400 500 16
+
+# bash run.sh bin/test-bitmap-multi-thread 16000 128 2000 16
+# bash run.sh bin/test-bitmap-multi-thread 32000 128 2000 16
+# bash run.sh bin/test-bitmap-multi-thread 64000 128 2000 16
+# bash run.sh bin/test-bitmap-multi-thread 128000 128 2000 16
+
+# bash run.sh bin/test-bitmap-multi-thread 16000 256 2000 16
+# bash run.sh bin/test-bitmap-multi-thread 32000 256 2000 16
+# bash run.sh bin/test-bitmap-multi-thread 64000 256 2000 16
+# bash run.sh bin/test-bitmap-multi-thread 128000 256 2000 16
+
+# bash run.sh bin/test-bitmap-multi-thread 16000 512 2000 16
+# bash run.sh bin/test-bitmap-multi-thread 32000 512 2000 16
+# bash run.sh bin/test-bitmap-multi-thread 64000 512 2000 16
+# bash run.sh bin/test-bitmap-multi-thread 128000 512 2000 16
+
+# bash run.sh bin/test-bitmap-multi-thread 16000 1024 2000 16
+# bash run.sh bin/test-bitmap-multi-thread 32000 1024 2000 16
+# bash run.sh bin/test-bitmap-multi-thread 64000 1024 2000 16
+# bash run.sh bin/test-bitmap-multi-thread 128000 1024 2000 16
+
+# bash run.sh bin/test-bitmap-multi-thread-overhead 16000 100 500 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 32000 100 500 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 64000 100 500 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 128000 100 500 16
+
+# bash run.sh bin/test-bitmap-multi-thread-overhead 16000 200 500 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 32000 200 500 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 64000 200 500 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 128000 200 500 16
+
+# bash run.sh bin/test-bitmap-multi-thread-overhead 16000 300 500 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 32000 300 500 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 64000 300 500 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 128000 300 500 16
+
+# bash run.sh bin/test-bitmap-multi-thread-overhead 16000 400 500 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 32000 400 500 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 64000 400 500 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 128000 400 500 16
+
+bash run.sh bin/test-bitmap-multi-thread-overhead 16000 128 2000 16
+bash run.sh bin/test-bitmap-multi-thread-overhead 32000 128 2000 16
+bash run.sh bin/test-bitmap-multi-thread-overhead 64000 128 2000 16
+bash run.sh bin/test-bitmap-multi-thread-overhead 128000 128 2000 16
+
+bash run.sh bin/test-bitmap-multi-thread-overhead 16000 256 2000 16
+bash run.sh bin/test-bitmap-multi-thread-overhead 32000 256 2000 16
+bash run.sh bin/test-bitmap-multi-thread-overhead 64000 256 2000 16
+bash run.sh bin/test-bitmap-multi-thread-overhead 128000 256 2000 16
+
+bash run.sh bin/test-bitmap-multi-thread-overhead 16000 512 2000 16
+bash run.sh bin/test-bitmap-multi-thread-overhead 32000 512 2000 16
+bash run.sh bin/test-bitmap-multi-thread-overhead 64000 512 2000 16
+bash run.sh bin/test-bitmap-multi-thread-overhead 128000 512 2000 16
+
+bash run.sh bin/test-bitmap-multi-thread-overhead 16000 1024 2000 16
+bash run.sh bin/test-bitmap-multi-thread-overhead 32000 1024 2000 16
+bash run.sh bin/test-bitmap-multi-thread-overhead 64000 1024 2000 16
+bash run.sh bin/test-bitmap-multi-thread-overhead 128000 1024 2000 16
+
+### For number of threads test
+# bash run.sh bin/test-bitmap-multi-thread 16000 100 300 1
+# bash run.sh bin/test-bitmap-multi-thread 32000 100 300 1
+# bash run.sh bin/test-bitmap-multi-thread 64000 100 300 1
+# bash run.sh bin/test-bitmap-multi-thread 128000 100 300 1
+
+# bash run.sh bin/test-bitmap-multi-thread 16000 100 300 2
+# bash run.sh bin/test-bitmap-multi-thread 32000 100 300 2
+# bash run.sh bin/test-bitmap-multi-thread 64000 100 300 2
+# bash run.sh bin/test-bitmap-multi-thread 128000 100 300 2
+
+# bash run.sh bin/test-bitmap-multi-thread 16000 100 300 4
+# bash run.sh bin/test-bitmap-multi-thread 32000 100 300 4
+# bash run.sh bin/test-bitmap-multi-thread 64000 100 300 4
+# bash run.sh bin/test-bitmap-multi-thread 128000 100 300 4
+
+# bash run.sh bin/test-bitmap-multi-thread 16000 100 300 8
+# bash run.sh bin/test-bitmap-multi-thread 32000 100 300 8
+# bash run.sh bin/test-bitmap-multi-thread 64000 100 300 8
+# bash run.sh bin/test-bitmap-multi-thread 128000 100 300 8
+
+# bash run.sh bin/test-bitmap-multi-thread 16000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread 32000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread 64000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread 128000 100 300 16
+
+# bash run.sh bin/test-bitmap-multi-thread-overhead 16000 100 300 1
+# bash run.sh bin/test-bitmap-multi-thread-overhead 32000 100 300 1
+# bash run.sh bin/test-bitmap-multi-thread-overhead 64000 100 300 1
+# bash run.sh bin/test-bitmap-multi-thread-overhead 128000 100 300 1
+
+# bash run.sh bin/test-bitmap-multi-thread-overhead 16000 100 300 2
+# bash run.sh bin/test-bitmap-multi-thread-overhead 32000 100 300 2
+# bash run.sh bin/test-bitmap-multi-thread-overhead 64000 100 300 2
+# bash run.sh bin/test-bitmap-multi-thread-overhead 128000 100 300 2
+
+# bash run.sh bin/test-bitmap-multi-thread-overhead 16000 100 300 4
+# bash run.sh bin/test-bitmap-multi-thread-overhead 32000 100 300 4
+# bash run.sh bin/test-bitmap-multi-thread-overhead 64000 100 300 4
+# bash run.sh bin/test-bitmap-multi-thread-overhead 128000 100 300 4
+
+# bash run.sh bin/test-bitmap-multi-thread-overhead 16000 100 300 8
+# bash run.sh bin/test-bitmap-multi-thread-overhead 32000 100 300 8
+# bash run.sh bin/test-bitmap-multi-thread-overhead 64000 100 300 8
+# bash run.sh bin/test-bitmap-multi-thread-overhead 128000 100 300 8
+
+# bash run.sh bin/test-bitmap-multi-thread-overhead 16000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 32000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 64000 100 300 16
+# bash run.sh bin/test-bitmap-multi-thread-overhead 128000 100 300 16
+
+# bash run.sh bin/test-bitmap-multi-thread-overhead 16000 100 300 20
+# bash run.sh bin/test-bitmap-multi-thread-overhead 32000 100 300 20
+# bash run.sh bin/test-bitmap-multi-thread-overhead 64000 100 300 20
+# bash run.sh bin/test-bitmap-multi-thread-overhead 128000 100 300 20
+
+
+

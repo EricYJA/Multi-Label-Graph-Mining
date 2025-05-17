@@ -115,7 +115,7 @@ int main(int argc, char *argv[])
     printf("========== Matching batch size: %u\n", matching_batch_size);
     uint32_t candidate_pattern_process_batch_size = matching_batch_size;
 
-    uint64_t matching_mem_bytes = estimate_matching_mem_consumption(step, matching_batch_size, 1, dg);
+    uint64_t matching_mem_bytes = estimate_matching_mem_consumption(step, matching_batch_size, 1, nthreads, dg);
     printf("========== Estimated matching memory consumption: %lu KB\n", matching_mem_bytes / 1024);
 
     uint32_t batch_counter = 0;
@@ -302,7 +302,8 @@ int main(int argc, char *argv[])
       //   printf("candidate_patterns_labeling_keys: %s\n", utils::vec_to_string(k).c_str());
       // }
 
-      auto psupps = Peregrine::match_cand_mtx<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, unlabeled_patterns, nthreads, multi_label_process, candidate_patterns_labeling_keys, view);
+      uint64_t dummy = 0;
+      auto psupps = Peregrine::match_cand_mtx<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, unlabeled_patterns, nthreads, multi_label_process, candidate_patterns_labeling_keys, dummy, view);
 
       print_proc_mem("proc_mem after matching - ");
       printf("VMRSS without base: %lu\n", get_proc_vmrss_kb() - dg.get_estimate_memory_usage() / 1024);
