@@ -100,7 +100,7 @@ namespace Peregrine
         key_mutexes.emplace(key, std::make_unique<std::mutex>());
 
         // Eric test code, make AggValueT full in the beginning
-        // mtx_global[key].add_all(std::vector<uint32_t>(key.size(), 1), std::vector<uint32_t>(key.size(), 1), 180);
+        // mtx_global[key].add_all(std::vector<uint32_t>(key.size(), 1), std::vector<uint32_t>(key.size(), 1), 350);
       }
     }
 

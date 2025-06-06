@@ -907,8 +907,7 @@ namespace Peregrine
                        const std::vector<SmallGraph> &original_patterns,
                        uint32_t nworkers,
                        PF &&process,
-                       std::vector<SmallGraph> &expanding_patterns,
-                       std::vector<uint32_t> &expanding_patterns_max_sup,
+                       uint32_t step,
                        VF viewer = default_viewer<GivenAggValueT>)
   {
     if (patterns.empty())
@@ -916,10 +915,7 @@ namespace Peregrine
       return {};
     }
 
-    for (const auto &p : patterns)
-    {
-      Context::max_MNI_column_size = std::max(Context::max_MNI_column_size, p.num_vertices());
-    }
+    Context::max_MNI_column_size = step + 1;
 
     Context::pf_total_unlabeled_match_count = 0;
     Context::pf_total_match_count = 0;
@@ -1008,7 +1004,7 @@ namespace Peregrine
 
       result = match_single<AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, single);
       auto vector_result = match_vector<AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, vector);
-      auto multi_result = match_multi_abstract_sumpa<AggKeyT, AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, multi, expanding_patterns, expanding_patterns_max_sup, original_patterns);
+      auto multi_result = match_multi_abstract_sumpa<AggKeyT, AggValueT, OnTheFly, Stoppable, Output>(process, view, nworkers, multi, original_patterns);
 
       assert(result.empty());
       assert(vector_result.empty());
@@ -1629,7 +1625,7 @@ namespace Peregrine
 
   template <typename AggKeyT, typename AggValueT, OnTheFlyOption OnTheFly, StoppableOption Stoppable, OutputOption Output, typename PF, typename VF>
   ResultType<Output, VF, AggKeyT, AggValueT>
-  match_multi_abstract_sumpa(PF &&process, VF &&viewer, uint32_t nworkers, const std::vector<SmallGraph> &patterns, std::vector<SmallGraph> &expanding_patterns, std::vector<uint32_t> &expanding_patterns_max_sup, const std::vector<SmallGraph> &original_patterns)
+  match_multi_abstract_sumpa(PF &&process, VF &&viewer, uint32_t nworkers, const std::vector<SmallGraph> &patterns, const std::vector<SmallGraph> &original_patterns)
   {
     ResultType<Output, VF, AggKeyT, AggValueT> results;
 
@@ -1776,13 +1772,6 @@ namespace Peregrine
 
         uint32_t curr_sup = v;
         max_sup = std::max(max_sup, curr_sup);
-      }
-
-      // record the unlabeled patterns we need to expand from abstract labels to real labels
-      if (aggregator.latest_result.size() > 0)
-      {
-        expanding_patterns.push_back(p);
-        expanding_patterns_max_sup.push_back(max_sup);
       }
 
       Context::pf_total_unlabeled_match_count += aggregator.pf_total_unlabeled_match_count;

@@ -110,8 +110,17 @@ def parse_log_file(input_path, output_path):
             ratios = [r for r in data['ratios'] if r is not None]
             avg_ratio = sum(ratios) / len(ratios) if ratios else None
 
+            print(f'Step {step} - Avg Ratio: {avg_ratio}')
+            print(ratios)
+            if step == 3:
+                break;
+
+
             # find batch with largest diff
             max_b = max(data['batches'], key=lambda b: b.get('diff', 0))
+
+            # find batch with second largest diff
+            max_b = max(data['batches'], key=lambda b: b.get('diff', 0) if b != max_b else 0)
 
             # compute step-wide max_support
             supports = [b.get('max_support', 0) for b in data['batches']]
@@ -135,7 +144,7 @@ def parse_log_file(input_path, output_path):
 
 if __name__ == '__main__':
     # change these paths as needed
-    INPUT_LOG = 'logs/fsm-multi-batched-OOC-fs_bin_fsm-multi-batched-OOC-fs_data_example_fb_0_v_labeled_30_15_3_0_16_100_5000_2025-05-12_19-58-35.log'
+    INPUT_LOG = 'logs/fsm-multi-batched-OOC-fs_bin_fsm-multi-batched-OOC-fs_data_fb-3980_v_100_20_uni__3_0_16_100_5000_2025-05-20_14-04-38.log'
     OUTPUT_CSV = 'logs/metrics.csv'
     parse_log_file(INPUT_LOG, OUTPUT_CSV)
     print(f'Extraction complete. Results written to {OUTPUT_CSV}.')

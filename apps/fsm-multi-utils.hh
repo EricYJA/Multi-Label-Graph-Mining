@@ -330,7 +330,7 @@ uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, u
     uint64_t candidate_pattern_mem_bytes = 0;
 
     candidate_pattern_mem_bytes += estimate_vector_memory(unlabeled_patterns.size(), max_patterns_size + labeling_key_size + sizeof(Peregrine::SmallGraph));
-    candidate_pattern_mem_bytes += estimate_vector_memory(unlabeled_patterns.size(), max_ap_size + sizeof(Peregrine::AnalyzedPattern));
+    candidate_pattern_mem_bytes += estimate_vector_memory(unlabeled_patterns.size(), max_ap_size + labeling_key_size + sizeof(Peregrine::AnalyzedPattern));
 
     candidate_pattern_mem_bytes += estimate_unordered_map_memory(batch_size, labeling_key_size, max_ap_size + sizeof(Peregrine::AnalyzedPattern) + labeling_key_size * 2);
     candidate_pattern_mem_bytes += estimate_unordered_map_memory(batch_size * max_num_aut, labeling_key_size, labeling_key_size);
@@ -352,15 +352,12 @@ uint64_t estimate_matching_mem_consumption(uint32_t step, uint32_t batch_size, u
     uint32_t max_match_count = dg.get_max_degree();
     uint32_t max_label_per_vertex = dg.get_max_label_per_vertex();
 
-    // max_support = 197;
     printf("estimation value of max_support: %u\n", max_support);
 
-    Roaring rbm;
-    for (uint32_t i = 0; i < max_support; i++)
-    {
-        rbm.add(i);
-    }
-    max_roaring_bitmap_size = rbm.getSizeInBytes() + sizeof(Roaring);
+    max_roaring_bitmap_size = estimateRoaringMemory(max_support, dg.get_vertex_count()) + sizeof(Roaring);
+
+    // adding the thread arena overhead
+    max_roaring_bitmap_size = max_roaring_bitmap_size * 15 / 10;
 
     uint64_t max_mni_size = estimate_vector_memory(step + 1, max_roaring_bitmap_size) + sizeof(IndyDomain);
     printf("col_num: %u\n", step + 1);

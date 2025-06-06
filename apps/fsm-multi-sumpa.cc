@@ -341,6 +341,13 @@ int main(int argc, char *argv[])
       auto t_mapping_end = utils::get_timestamp();
       a.pf_update_match_param(1, 1, (t_mapping_end - t_mapping_start));
       labels.push_back(pattern_id);
+
+      // printf("multi_label_opt_mapping: pattern_id: %u, labels: %s, v_seq: %s, aut_map_arr: %s\n",
+      //        pattern_id,
+      //        utils::vec_to_string(labels).c_str(),
+      //        utils::vec_to_string(v_seq).c_str(),
+      //        utils::vec_to_string(aut_map_arr).c_str());
+
       a.map_with_aut(labels, v_seq, aut_map_arr);
       labels.pop_back();
 
@@ -611,6 +618,9 @@ int main(int argc, char *argv[])
             {
               current_labels[i] = dg.all_labels_span(complete_match[i])[perm_idxs[i]];
             }
+
+            // printf("Current labels: %s\n", utils::vec_to_string(current_labels).c_str());
+
             multi_label_opt_mapping(a, complete_match, pattern_id, current_labels);
 
             for (int32_t i = static_cast<int32_t>(n) - 1; i >= 0; --i)
@@ -639,7 +649,7 @@ int main(int argc, char *argv[])
     /* ---------- Matching and Filtering Result ---------- */
     std::vector<Peregrine::SmallGraph> reduced_patterns = ps_m_scheme.get_reduced_patterns();
     auto t_match_start = utils::get_timestamp();
-    auto psupps = Peregrine::match_abstract_sumpa<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, reduced_patterns, unlabeled_patterns, nthreads, multi_label_process, ul_expanding_patterns, ul_expanding_patterns_max_sup, view);
+    auto psupps = Peregrine::match_abstract_sumpa<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, reduced_patterns, unlabeled_patterns, nthreads, multi_label_process, step, view);
     auto t_match_end = utils::get_timestamp();
     INFO_PRINT("Time for Step %u matching: %f s\n", step, (t_match_end - t_match_start) / 1e6);
 

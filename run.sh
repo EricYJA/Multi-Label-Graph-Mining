@@ -27,11 +27,11 @@ $COMMAND > >(tee -a $LOG_FILE) 2>&1 &
 # Get the PID of the program
 PID=$!
 
-# Monitor memory usage every 3 seconds and append it to the log file
-while kill -0 $PID 2>/dev/null; do
-    echo "$(date +'%Y-%m-%d %H:%M:%S') Memory Usage: $(ps -o rss= -p $PID) KB" | tee -a $LOG_FILE
-    sleep 0.5
-done
+# # Monitor memory usage every 3 seconds and append it to the log file
+# while kill -0 $PID 2>/dev/null; do
+#     echo "$(date +'%Y-%m-%d %H:%M:%S') Memory Usage: $(ps -o rss= -p $PID) KB" | tee -a $LOG_FILE
+#     sleep 0.5
+# done
 
 # Wait for the program to finish
 wait $PID

@@ -256,7 +256,7 @@ int main(int argc, char *argv[])
 
       if (step == 1)
       {
-        uint32_t label_rannge = 30;
+        uint32_t label_rannge = 200;
         for (uint32_t i = 1; i <= label_rannge; i++)
         {
           for (uint32_t j = i; j <= label_rannge; j++)
@@ -441,6 +441,12 @@ int main(int argc, char *argv[])
 
       std::vector<std::pair<Peregrine::Pattern, uint32_t>> psupps;
 
+      //dummy matching function substitute
+      // for (uint32_t i = 0; i < candidate_patterns_labeling_keys.size(); ++i)
+      // {
+      //   psupps.push_back({candidate_patterns_labeling_keys[i], 0});
+      // }
+
       // psupps = Peregrine::match_cand_mtx<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, unlabeled_patterns, nthreads, dummy_process, candidate_patterns_labeling_keys, max_batch_support, view);
 
       psupps = Peregrine::match_cand_mtx<Peregrine::Pattern, IndyDomain, Peregrine::AT_THE_END, Peregrine::UNSTOPPABLE>(dg, unlabeled_patterns, nthreads, multi_label_process, candidate_patterns_labeling_keys, max_batch_support, view);
@@ -479,14 +485,14 @@ int main(int argc, char *argv[])
 
     print_proc_mem("proc_mem after all matching - ");
 
-    uint32_t next_freq_patterns_size = count_pattern_folder(freq_pattern_folder_name);
-    printf("Step %u: frequent_patterns size: %u\n", step, next_freq_patterns_size);
+    // uint32_t next_freq_patterns_size = count_pattern_folder(freq_pattern_folder_name);
+    // printf("Step %u: frequent_patterns size: %u\n", step, next_freq_patterns_size);
 
-    if (next_freq_patterns_size == 0)
-    {
-      INFO_PRINT("No frequent patterns to extend at size: %u \n", step);
-      break;
-    }
+    // if (next_freq_patterns_size == 0)
+    // {
+    //   INFO_PRINT("No frequent patterns to extend at size: %u \n", step);
+    //   break;
+    // }
 
     if (step == k)
     {
