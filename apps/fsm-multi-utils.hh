@@ -147,10 +147,10 @@ std::size_t estimateRoaringMemory(std::size_t n, std::size_t m)
 }
 
 uint64_t estimate_bitmap_overhead(
-    uint64_t num_bitmap,  // number of entries
-    uint32_t num_element, // number of roaring bitmap per entry
+    uint64_t num_bitmap,    // number of entries
+    uint32_t num_element,   // number of roaring bitmap per entry
     uint32_t element_range, // range of elements
-    uint32_t num_threads) // metadata overhead per container
+    uint32_t num_threads)   // metadata overhead per container
 {
     uint64_t mem_size = 0;
 
@@ -1804,7 +1804,8 @@ void gen_all_candidate_labeling(std::unordered_map<std::vector<uint32_t>, std::v
         assert(unlabeled_pattern_idx != INVALID32 && "Candidate pattern not found in the unlabeled patterns");
         assert(unlabeled_pattern_idx == unlabeled_patterns[unlabeled_pattern_idx].get_unlabeled_pattern_idx());
 
-        Peregrine::SmallGraph &template_pattern = unlabeled_patterns[unlabeled_pattern_idx];
+        Peregrine::SmallGraph template_pattern = Peregrine::SmallGraph(unlabeled_patterns[unlabeled_pattern_idx], std::vector<uint32_t>(unlabeled_patterns[unlabeled_pattern_idx].num_vertices(), 0));
+        template_pattern.set_labelling(Peregrine::Graph::LABELLED);
 
         std::vector<uint32_t> isomorphic_labeling(template_pattern.num_vertices());
         template_pattern.generate_labeling_from_isomorphic_structure(cp, isomorphic_labeling);
@@ -1813,6 +1814,7 @@ void gen_all_candidate_labeling(std::unordered_map<std::vector<uint32_t>, std::v
         auto result = ap_tp.get_canonical_labeling_and_vseq(isomorphic_labeling, std::vector<uint32_t>(cp.num_vertices()));
 
         Peregrine::SmallGraph current(template_pattern, result.first);
+        Peregrine::AnalyzedPattern current_ap(current);
         // INFO_PRINT("Current graph: %s\n", current.to_string().c_str());
 
         // get all the automorphism mappings
@@ -1852,7 +1854,7 @@ void gen_all_candidate_labeling(std::unordered_map<std::vector<uint32_t>, std::v
         labeling_key.push_back(unlabeled_pattern_idx);
 
         // generate the analyzed pattern from canonical labeling
-        candidate_pattern_labeling_map[labeling_key] = Peregrine::AnalyzedPattern(Peregrine::SmallGraph(template_pattern, result.first));
+        candidate_pattern_labeling_map[labeling_key] = current_ap;
     }
 }
 
@@ -1867,7 +1869,8 @@ void gen_all_candidate_labeling_from_keys(std::unordered_map<std::vector<uint32_
         auto &cp_labeling_key = candidate_patterns_labeling_keys[i];
         uint32_t unlabeled_pattern_idx = cp_labeling_key.back();
 
-        Peregrine::SmallGraph &template_pattern = unlabeled_patterns[unlabeled_pattern_idx];
+        Peregrine::SmallGraph template_pattern = Peregrine::SmallGraph(unlabeled_patterns[unlabeled_pattern_idx], std::vector<uint32_t>(unlabeled_patterns[unlabeled_pattern_idx].num_vertices(), 0));
+        template_pattern.set_labelling(Peregrine::Graph::LABELLED);
 
         std::vector<uint32_t> canonical_labeling = cp_labeling_key;
         canonical_labeling.pop_back();
