@@ -258,9 +258,9 @@
 # bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_10_uni/ 3 0 16 100 5000
 # bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_30_15_uni/ 3 0 16 100 5000
 
-bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_100_20_uni/ 3 0 16 100 5000
-bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_100_50_uni/ 3 0 16 100 5000
-bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_100_80_uni/ 3 0 16 100 5000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_100_20_uni/ 3 0 16 100 5000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_100_50_uni/ 3 0 16 100 5000
+# bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_100_80_uni/ 3 0 16 100 5000
 
 # bin/convert_data /home/ericyuan/Projects/Graph-Mining/Data/random_sy_graphs/example_fb_0/example_fb_0_e.txt /home/ericyuan/Projects/Graph-Mining/Data/random_sy_graphs/example_fb_0/example_fb_0_v_labeled_30_5.txt data/example_fb_0_v_labeled_30_5 is_multi
 
@@ -463,3 +463,9 @@ bash run.sh bin/fsm-multi-batched-OOC-fs data/fb-3980_v_100_80_uni/ 3 0 16 100 5
 
 
 # // TODO: try to run with 50 labels per vertex or more 
+
+bin/convert_data /home/ericycc/Projects/Graph-Mining/Data/eval-final/fb-0-sampled-25/0_e_normalized_25_sampled.txt /home/ericycc/Projects/Graph-Mining/Data/eval-final/fb-0-sampled-25/0_v_normalized_25_sampled.txt data/eval-final/fb-0-sampled-25 is_multi
+bin/convert_data /home/ericycc/Projects/Graph-Mining/Data/eval-final/fb-0-sampled-50/0_e_normalized_50_sampled.txt /home/ericycc/Projects/Graph-Mining/Data/eval-final/fb-0-sampled-50/0_v_normalized_50_sampled.txt data/eval-final/fb-0-sampled-50 is_multi
+bin/convert_data /home/ericycc/Projects/Graph-Mining/Data/eval-final/fb-0-sampled-75/0_e_normalized_75_sampled.txt /home/ericycc/Projects/Graph-Mining/Data/eval-final/fb-0-sampled-75/0_v_normalized_75_sampled.txt data/eval-final/fb-0-sampled-75 is_multi
+
+

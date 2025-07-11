@@ -243,8 +243,6 @@ int main(int argc, char *argv[])
     // for filtering the labeling permutation
     const auto multi_label_opt_mapping = [&](auto &&a, auto &&cm, std::vector<uint32_t> &labels)
     {
-      auto t_mapping_start = utils::get_timestamp();
-
       std::vector v_seq = std::move(cm.mapping);
 
       std::vector<uint32_t> aut_map_arr;
@@ -301,8 +299,6 @@ int main(int argc, char *argv[])
 
         if (candidate_perm_map.find(raw_candidate_pattern_key) == candidate_perm_map.end())
         {
-          auto t_mapping_end = utils::get_timestamp();
-          a.pf_update_match_param(1, 0, (t_mapping_end - t_mapping_start));
           return false;
         }
 
@@ -330,10 +326,8 @@ int main(int argc, char *argv[])
         aut_map_arr = candidate_pattern_labeling_map[candidate_pattern_key].aut_map;
       }
 
-      assert(aut_map_arr.size() == cm.mapping.size());
-
-      auto t_mapping_end = utils::get_timestamp();
-      a.pf_update_match_param(1, 1, (t_mapping_end - t_mapping_start));
+      // // create dummy aut_map_arr
+      // std::vector<uint32_t> dummy_aut_map_arr(v_seq.size(), 0);
 
       a.map_with_aut(labels, v_seq, aut_map_arr);
 
